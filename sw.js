@@ -1,4 +1,4 @@
-const CACHE = 'sentiero-gemini-lab-271-2';
+const CACHE = 'sentiero-gemini-lab-271-3';
 const LAB_CACHE_PREFIX = 'sentiero-gemini-lab-';
 /* v168: nella lista restavano sette file audio che l'app non suona dalla v101 (audio spento in
    blocco) e uno, d-major.mp3, che nel repo non c'e mai stato: a ogni installazione partivano

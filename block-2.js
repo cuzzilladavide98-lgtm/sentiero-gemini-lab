@@ -1,0 +1,1 @@
+try{document.body.setAttribute('data-sez','parla');}catch(_){}

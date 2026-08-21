@@ -1,4 +1,4 @@
-# Known Issues — Gemini Lab 2
+# Known Issues — Gemini Lab 3
 
 ## RESOLVED — Baseline static assets
 
@@ -12,27 +12,26 @@ Google's Gemini API Additional Terms currently state that API Clients made avail
 
 The key is separated from Sentiero state and is never exported/logged, but it still lives in browser storage. Any successful same-origin script/XSS or a person with sufficient device/browser access can potentially obtain it. Google's production guidance recommends a backend proxy.
 
-## HIGH — Real API behavior pending
+## HIGH — Real API behavior partially verified
 
-No real key was used during automated work. Pending real tests:
+Physical-iPhone tests with the user’s own key have now passed for connection, one ordinary structured distillation and one high-risk grief/`peso` case. Still pending:
 
-- connection test;
-- structured distillation contract;
-- `peso` golden cases against Gemini;
+- broader `peso` golden/adversarial set against Gemini;
 - observer/fruit/whisper quality;
 - OCR image request;
 - 429/quota behavior from an actual project.
 
-## HIGH — iPhone/PWA pending
+## HIGH — iPhone/PWA partially verified
 
-Not executed on physical Safari/PWA:
+The user has executed the LAB on a physical iPhone and completed real Gemini calls. Lab 2 exposed two concrete UI defects: microphone start/stop friction and toast overlap with the bottom bar. Lab 3 fixes both but they remain **pending re-test on the physical device**.
 
-- Add to Home Screen;
-- service worker upgrade from mainline/LAB coexistence;
-- standalone safe areas;
-- microphone permission/dictation;
-- camera/photo picker;
+Still pending or not fully verified:
+
+- Lab 3 microphone tap-to-start / tap-to-stop on iPhone;
+- Lab 3 toast lane above bottom navigation on short screen;
+- camera/photo picker + OCR;
 - offline reload;
+- service-worker upgrade/coexistence behavior;
 - abort while backgrounding the PWA.
 
 ## MEDIUM — Free-tier limits are not hardcoded

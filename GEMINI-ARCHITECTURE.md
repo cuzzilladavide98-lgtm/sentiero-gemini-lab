@@ -100,3 +100,22 @@ This separation prevents an export from accidentally carrying the key. It does *
 ## PWA boundary
 
 The LAB uses `sentiero-gemini-lab-*` storage/cache namespaces. The service worker deletes only LAB caches, reads only its named LAB cache, and bypasses `generativelanguage.googleapis.com` entirely.
+
+
+## Voice interaction boundary
+
+The speech-recognition engine is not part of Gemini and remains a browser/device capability. Lab 3 changes only its interaction state machine:
+
+```text
+Tap #1 -> start + hands-free recording
+Tap #2 -> stop -> existing review/collect flow
+
+Optional retained gestures:
+hold/release -> stop
+swipe up -> keep open
+swipe left -> discard + undo
+```
+
+The gesture-end decision is centralized in pure `esitoFineGestoVoce(...)` so touch semantics can be regression-tested without microphone hardware.
+
+Toast placement uses the PWA navigation geometry (`--barra-h`) as an invariant; notification UI must render above the fixed bottom bar, including short iPhone layouts.

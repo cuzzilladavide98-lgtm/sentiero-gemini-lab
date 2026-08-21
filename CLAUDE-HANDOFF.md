@@ -104,15 +104,23 @@ Generative content is sent directly from the browser to Google using the user's 
 
 ## 18. Tests
 
-See `TEST-REPORT.md`. Static, syntax, eradication, secret/cache isolation and deterministic `peso` tests pass. Real Gemini/iPhone tests remain pending.
+See `TEST-REPORT.md`. Static, syntax, eradication, secret/cache isolation and deterministic `peso` tests pass. Real iPhone tests additionally passed Gemini connection, one ordinary distillation and one grief/`peso` case. Lab 3 adds automated microphone-gesture and toast-position contracts; those two UI fixes still require physical-device re-test.
 
 ## 19. Manual testing
 
-Static/install-package prerequisites are now present. Real-key and physical-iPhone execution is still pending; suggested sequence is in the section below.
+User-run physical-iPhone results received on 2026-08-21:
+
+- **PASS** connection test, app reported `gemini-3.5-flash-lite`;
+- **PASS** “Domani alle 18 voglio fare una passeggiata di mezz’ora” -> diary preserved + one scheduled quest at 18:00 + duration detail;
+- **PASS** grief/`peso` input -> diary preserved, no synthetic quest;
+- **FAIL UX in Lab 2** microphone start/stop was harder than it should be;
+- **FAIL UX in Lab 2** toast could sit under the bottom navigation.
+
+Lab 3 changes the primary microphone gesture to tap-to-start / tap-to-stop while retaining swipe-up/left advanced gestures, and moves toast into a safe lane above `--barra-h`. These two fixes are pending focused iPhone re-test. The old hidden double-tap ensō export was not dropped: it was moved to a visible `Altro › Dati` action because double tap now conflicts with the primary microphone gesture.
 
 ## 20. Known issues
 
-See `KNOWN-ISSUES.md`. The missing-asset blocker is resolved; remaining blockers concern real API/iPhone execution and the EEA/public-distribution model.
+See `KNOWN-ISSUES.md`. The missing-asset blocker is resolved. Real API/iPhone validation is now partial rather than absent; microphone/toast Lab 3 re-test, OCR/offline/quota tests and the EEA/public-distribution model remain open.
 
 ## 21. Diff summary
 

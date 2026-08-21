@@ -134,3 +134,63 @@ PASS:
 1. Real Gemini calls/OCR/real-project quota behavior still require the user's own key locally.
 2. Physical iPhone Safari/PWA behavior still requires real-device execution.
 3. EEA/public distribution and client-side BYOK constraints remain unchanged.
+
+
+## 2026-08-21 — gemini-lab.3 microphone UX + toast safe-area milestone
+
+### Real-device feedback received
+
+The user executed Lab 2 on a physical iPhone and reported:
+
+- Gemini connection test: **PASS**, UI reported `gemini-3.5-flash-lite`;
+- real distillation: **PASS** for “Domani alle 18 voglio fare una passeggiata di mezz'ora” — diary text preserved, one scheduled quest created for the next day at 18:00, duration detail preserved, no duplicate observed;
+- `peso` grief case: **PASS** — diary text preserved and no synthetic quest/action created;
+- microphone interaction: **FAIL UX** — starting/stopping required too much gesture precision; swipe-up lock was the only interaction perceived as reliable;
+- in-app toast placement: **FAIL UX** — toast could render under the fixed bottom navigation and only a fragment was visible.
+
+### Microphone interaction correction
+
+The primary voice interaction is now deliberately banal:
+
+```text
+first tap  -> start + remain open
+second tap -> stop
+```
+
+The recently added advanced gestures are preserved rather than deleted:
+
+- long press + release -> stop, for compatibility with the old press-to-talk path;
+- swipe up -> keep recording open;
+- swipe left beyond discard threshold -> discard with undo;
+- iOS `pointercancel` during an upward gesture -> keep open instead of losing the recording.
+- the old double-tap-on-microphone ensō export conflicted directly with the new primary tap semantics, so the export function was preserved and moved to a visible `Altro › Dati › Salva l’ensō di oggi` action instead of being silently deleted.
+
+The end-of-gesture policy is centralized in pure `esitoFineGestoVoce(...)`, making the state transition testable without microphone hardware. User-facing copy, onboarding/start page and guide now teach tap-to-start / tap-to-stop first; advanced gestures are optional.
+
+### Toast correction
+
+The bug was structural, not cosmetic:
+
+- bottom navigation: `z-index:60`;
+- Lab 2 toast: `z-index:50`;
+- short-screen media rule moved the toast down to `safe-area + 22px`, directly into the navigation zone.
+
+Lab 3 anchors the toast to `calc(var(--barra-h) + gap)` and raises it to `z-index:80`. The short-screen rule now preserves the same invariant. The toast therefore owns a lane **above** the bottom bar rather than competing with it.
+
+### PWA generation
+
+- APP version: `v60S.271.1-gemini-lab.3 · 2026-08-21`.
+- LAB service-worker cache: `sentiero-gemini-lab-271-3`.
+- language-generation stamp aligned to Lab 3.
+
+### Automated verification
+
+PASS:
+
+- all pre-existing static/provider/schema/export/`peso` tests;
+- `mic_ux_contract.js`: tap-open, second-tap state, long-press compatibility, swipe-up lock, iOS pointercancel lock, left-discard priority, lateral-movement disambiguation;
+- toast contract: positioned above `--barra-h`, stack order above bottom navigation, old short-screen under-bar rule absent.
+
+### Still requires the user's physical iPhone
+
+The code-level correction is complete, but microphone gestures and toast geometry are interaction/layout features. Lab 3 must be re-tested on the real iPhone before marking these two regressions resolved.

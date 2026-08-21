@@ -1,0 +1,187 @@
+{
+  "format": 2,
+  "version": "v60S.271.1-gemini-lab.3 · 2026-08-21",
+  "baseline": "v60S.271.1 · 2026-08-20",
+  "cache": "sentiero-gemini-lab-271-3",
+  "assets_restored": true,
+  "export_secret_policy": "Gemini/provider keys are omitted from JSON export by centralized serializer; same-device export/import does not modify the dedicated key store.",
+  "manual_device_results": {
+    "gemini_connection": "PASS — user iPhone, gemini-3.5-flash-lite",
+    "ordinary_distillation": "PASS — diary preserved, next-day 18:00 quest, duration detail, no duplicate observed",
+    "peso_grief_case": "PASS — diary preserved, no synthetic quest",
+    "lab2_microphone_ux": "FAIL reported; fixed in Lab 3, re-test pending",
+    "lab2_toast_lane": "FAIL reported; fixed in Lab 3, re-test pending"
+  },
+  "lab3_ux": {
+    "microphone_primary": "tap to start / tap to stop",
+    "advanced_voice_gestures": "long hold/release, swipe-up lock, swipe-left discard retained",
+    "enso_export": "preserved via visible Altro > Dati action; removed only from conflicting mic double-tap trigger",
+    "toast": "bottom derives from --barra-h and z-index is above bottom nav"
+  },
+  "files": {
+    "ASSET-RESTORATION.md": {
+      "bytes": 757,
+      "sha256": "2fd47259d07fb3b67dbfca3e845bd444837943bf1998e04b10636fa8fd6cd844"
+    },
+    "CLAUDE-HANDOFF.md": {
+      "bytes": 9506,
+      "sha256": "f8eb12034254119f3e49731ca7766a21b277ff11189c835c4ee23b547498c1f0"
+    },
+    "GEMINI-ARCHITECTURE.md": {
+      "bytes": 4243,
+      "sha256": "2af5cb1cd36586a7e14e90363b44f7d5612d20359b27909c5ace2d0eb13eb974"
+    },
+    "GEMINI-MIGRATION-LOG.md": {
+      "bytes": 12501,
+      "sha256": "e7e1bb827ed20e5a4f7f60a8a069d77480e843110cd832c2e3c77220703288a3"
+    },
+    "KNOWN-ISSUES.md": {
+      "bytes": 2391,
+      "sha256": "9d7f38342b68cb4b0ae799a5a923f953c1ec5b37d178e73491a65c1fb253e21c"
+    },
+    "LICENSE-Lora-OFL.txt": {
+      "bytes": 4563,
+      "sha256": "948aed765160f7b974105606c21994715a171f89fca48e57bf1e0a23aca0bef1"
+    },
+    "MANIFEST-gemini-lab.1.json": {
+      "bytes": 1929,
+      "sha256": "9a25a22557577084fdff717adca295b327c86f9419a436b975e34ffdb3d1bc3c"
+    },
+    "MANIFEST-gemini-lab.2.json": {
+      "bytes": 5399,
+      "sha256": "c8b61fded757d814b5073f9e8f395e5a82742d60acefb3c606eabd4487abacb9"
+    },
+    "MANIFEST-v271.1.json": {
+      "bytes": 2134,
+      "sha256": "125d7b94808da392642f2dcd637e2f1fb7ad0ca27cb2f0956cde34de52110a52"
+    },
+    "TEST-REPORT.md": {
+      "bytes": 5055,
+      "sha256": "d5357af81a6825475f5a7aa7fa6395306ac41af95d8c1d89c81c5bd95af95833"
+    },
+    "guida.html": {
+      "bytes": 29841,
+      "sha256": "6d41449c192f3c00a9762c47ccbb5952ed6d528535101c528b0b89e7b41e422f"
+    },
+    "icon-180.png": {
+      "bytes": 26585,
+      "sha256": "259c0011f3246ea87673286db747662a328650dbc7cc732bc2b8b08c4812933f"
+    },
+    "icon-192.png": {
+      "bytes": 29674,
+      "sha256": "c00616a553124e53b17ead7be8537972a71fb313fb31504159f65ca35f9a428f"
+    },
+    "icon-512.png": {
+      "bytes": 210463,
+      "sha256": "aac9a1b9c260ac71cf72e1b959a29d09547105dd5f3eba2d01d5ddbeb46c02ae"
+    },
+    "index.html": {
+      "bytes": 1244481,
+      "sha256": "1c7a75adc5b9a819c75e78386d8b6c84a65a5681220cc19fb5353e21c199cec8"
+    },
+    "inizia.html": {
+      "bytes": 13991,
+      "sha256": "ccda07a1cbb3f761332c2349cf3314a489c58aee4d21688dc989a54b8e67bf3a"
+    },
+    "lingue/base-it.json": {
+      "bytes": 13204,
+      "sha256": "d6070c61fd90d623703dfd81eaeb547d74c4ad41537b8988c45180378d30663d"
+    },
+    "lingue/en.json": {
+      "bytes": 21032,
+      "sha256": "004893604704999849f6e2a0764a46d7029aa83ee45df71b81e97b630b1856f3"
+    },
+    "manifest.json": {
+      "bytes": 744,
+      "sha256": "8e9927a6742bd882a35c3fe481bc91c6f1a70dc05a83446856deb179e160d3a4"
+    },
+    "privacy.html": {
+      "bytes": 18425,
+      "sha256": "bca184aee99579837d97dcdf9ad310f9794019edf019aec21235e9d4fd99c6f4"
+    },
+    "splash-1125x2436.png": {
+      "bytes": 169939,
+      "sha256": "97f20c3c955757f18075c5e759fd8e18f68e87c3ef16633ea145c17073d26ac2"
+    },
+    "splash-1170x2532.png": {
+      "bytes": 174006,
+      "sha256": "2330b7b61c50e6f5fb807dee4344ed188d7fb86ccd79f9f47473978ddb22b8b6"
+    },
+    "splash-1179x2556.png": {
+      "bytes": 173708,
+      "sha256": "53d88ad2e8bbdbe5c3f40034b9eb487907b6bd70840c87562d22ab8dfb0dfd36"
+    },
+    "splash-1290x2796.png": {
+      "bytes": 187983,
+      "sha256": "0ca598a6fedb9951e8c20864d77e38995337999038a34f60ef8c7aef1e472393"
+    },
+    "splash-750x1334.png": {
+      "bytes": 104787,
+      "sha256": "25665200d6517fa87e62de038a00746b2348c196788dd2e57babd88d765d7740"
+    },
+    "splash-828x1792.png": {
+      "bytes": 139435,
+      "sha256": "19b649e1f63a6f4d3ac565f93dd52b93bc1eff3abc819ff7a173834e147a226c"
+    },
+    "sw.js": {
+      "bytes": 4788,
+      "sha256": "de053680bda28cca12e982f0d1e54863b4ba38a798b193ec8ffa808011fa7f16"
+    },
+    "tests/README.md": {
+      "bytes": 759,
+      "sha256": "b4d0b3baeadc94f8cb7a48b56aac70767846cfa0ccdbed27a0c07864ca63fb3a"
+    },
+    "tests/adapter.test.js": {
+      "bytes": 5398,
+      "sha256": "b0bfb9dfcc214698f5434337f6992f02327114b47bcb54e79c23fc46cd4e3dab"
+    },
+    "tests/asset_contract.py": {
+      "bytes": 1169,
+      "sha256": "0c4d4e8c56f3d10c90fbcc48485efca657fcd24dfb138f67c208f213d49d1059"
+    },
+    "tests/contracts.test.js": {
+      "bytes": 5083,
+      "sha256": "3b133938af48152ac70d595bb1b39f4c2074f84d849cd0ae7292a6859a2c40a8"
+    },
+    "tests/export_secret_contract.js": {
+      "bytes": 1899,
+      "sha256": "29299078bb999061add388e488fa364d2b70eb346fba1f1ce6053197b0f6dfac"
+    },
+    "tests/extracted/block-0.js": {
+      "bytes": 1281,
+      "sha256": "47718eb30dde34f851b50806d643f82c054c4aeca36b7093c2281d88b46e8f81"
+    },
+    "tests/extracted/block-1.js": {
+      "bytes": 1012295,
+      "sha256": "216e1528866f1f1ae62ad8592678ff4a6097ab79e75054be0269681babac7fa3"
+    },
+    "tests/extracted/block-2.js": {
+      "bytes": 62,
+      "sha256": "c05de338c0b536aca43c0fdf029ce03b1ca45700d5675682d0cca7c17945a624"
+    },
+    "tests/mic_ux_contract.js": {
+      "bytes": 2279,
+      "sha256": "273952b4ad081345cd6f072708b4b92ee7b522af80061449f68e5466cc3e0850"
+    },
+    "tests/migrate_gemini.py": {
+      "bytes": 43264,
+      "sha256": "1a622b0b41cbdcf42c327beae215440cb87d6f9f01e97c37bec1930b7d889b43"
+    },
+    "tests/migrate_support.py": {
+      "bytes": 9506,
+      "sha256": "379f4dc4502ea2d9442af282412d2ae6e2b4c704f51c660354826d8f3a8cecba"
+    },
+    "tests/peso_contract.js": {
+      "bytes": 1405,
+      "sha256": "2d1414d21ce79cd372b788925d6e5206710c291f1f1c02dc0dddb1242f9c1eef"
+    },
+    "tests/static_audit.py": {
+      "bytes": 6696,
+      "sha256": "8bf8c5b3f544b6351e32f1cc35c3931bbbeb5767c473aa55c405763a222aa3bd"
+    },
+    "tests/static_checks.py": {
+      "bytes": 3269,
+      "sha256": "3dbdc12eb39993df765ddca5c70959314edcdcad8cbebc4b9d983db2f34c0bcf"
+    }
+  }
+}
