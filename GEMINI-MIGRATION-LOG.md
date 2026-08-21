@@ -431,3 +431,13 @@ The user tested the actual `gemini-lab.6` Home Screen PWA after the 19:00 Stanza
 ### Verification
 
 Automated suites pass after the correction: baseline hashes, syntax, Anthropic/local-ML eradication, provider contracts, media endpoint routing, model fallback including preferred-model 403, OCR data-flow, `peso`, microphone, offline/state contracts, ensō, LCD/OLED isolation and assets. Physical iPhone re-test is still required for both Lab 7 LCD perception and real OCR.
+
+## 2026-08-21 — gemini-lab.8
+
+- Confermati su iPhone reale Lab 7 LCD e OCR Bilanciato; diagnostica: 2/2 operazioni Gemini riuscite, zero retry.
+- LCD: ulteriore sottrazione di emissione su microfono e satelliti (niente respiro/halo/scie/rivelazione a scintille in `theme-lcd`); OLED non toccato.
+- Gemini profiles: Massimo/Bilanciato/Veloce sono ora tre comportamenti distinti anche per reasoning e fallback, non solo etichette UI.
+- OCR: prompt prima dell'immagine; `resolution` Gemini 3 impostata a high (Max/Balanced) o medium (Fast); preprocessing differenziato 2200/.90, 1800/.86, 1400/.80.
+- Diagnostica: aggiunti ms, token input/output/thinking, profilo e media resolution per le ultime operazioni, senza contenuti utente.
+- Banco righe: conserva profilo/modello/latency/token per confronti A/B sullo stesso pacchetto reale.
+- Aggiunto `AI-TASK-MATRIX.md` con call map completa del runtime.

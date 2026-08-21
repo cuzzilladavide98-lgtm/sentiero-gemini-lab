@@ -66,3 +66,9 @@ Still pending or not fully verified:
 ## MEDIUM — Free-tier limits are not hardcoded
 
 Google applies rate limits per project/tier and exposes current limits in AI Studio. LAB deliberately handles 429/quota generically instead of embedding numbers that can change.
+
+## Lab 8 — punti ancora da verificare
+
+- L'aumento di fedeltà OCR (`resolution: high` + preprocessing maggiore) è conforme alla documentazione Gemini 3, ma il guadagno sulla calligrafia reale va misurato sul dispositivo: **PENDING A/B**.
+- Il tema LCD è ora ulteriormente sottrattivo; le rifiniture restano una valutazione percettiva dell'utente e non devono trascinare modifiche nell'OLED.
+- Frutto, capitolo mensile, desiderio/pietre, observer/observer-distill e alcune chiamate rare non hanno ancora tutte un PASS fisico nella branch Gemini; i contratti e fallback sono coperti automaticamente, ma resta il protocollo manuale progressivo.

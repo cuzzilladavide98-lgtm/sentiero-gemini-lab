@@ -1,0 +1,305 @@
+{
+  "format": 2,
+  "version": "v60S.271.1-gemini-lab.8 · 2026-08-21",
+  "baseline": "v60S.271.1 · 2026-08-20",
+  "cache": "sentiero-gemini-lab-271-8",
+  "assets_restored": true,
+  "manual_device_results": {
+    "gemini_connection": "PASS — physical iPhone, gemini-3.5-flash-lite",
+    "ordinary_distillation": "PASS — diary preserved, next-day quest/time/detail correct",
+    "peso_grief_case": "PASS — diary preserved, no synthetic quest",
+    "toast": "PASS — physical iPhone",
+    "microphone_two_consecutive": "PASS — physical iPhone Home Screen PWA",
+    "offline_reopen": "PASS — physical iPhone Home Screen PWA",
+    "offline_microphone_diary": "PASS — transcript preserved to Diary",
+    "offline_manual_quests": "PASS — manually entered quests retained in Oggi",
+    "lab6_lcd": "FAIL — physical iPhone: perceptually unchanged; acceptance invalidated",
+    "lab6_stanza_ocr": "FAIL — Gemini request failed before token accounting",
+    "lab7_lcd": "PASS — physical iPhone: subtractive dark-matte direction visibly works; minor details requested",
+    "lab7_stanza_ocr": "PASS — Balanced / gemini-3.5-flash-lite; difficult handwriting mostly read, not perfect",
+    "lab7_gemini_diag": "2 operations / 2 API requests / 2 success / 0 fail / 0 retry / 3405 input / 248 output",
+    "lab8_lcd": "PENDING — refinement re-test",
+    "lab8_ocr_ab": "PENDING — compare Balanced vs Max on similar difficult handwriting"
+  },
+  "lab8_changes": {
+    "lcd": "removed residual microphone halo/breathing, satellite trails and decorative reveal sparks only in theme-lcd",
+    "profiles": "Max=3.7-first/deeper; Balanced=Lite-first+3.7 fallback; Fast=Lite-only/reduced reasoning",
+    "ocr": "text prompt before image; Gemini 3 media resolution high/medium; profile-specific preprocessing",
+    "diagnostics": "safe per-call latency, input/output/thinking tokens, profile and media resolution",
+    "bench": "observer-line replay now records profile/model/latency/token metrics for A/B comparison",
+    "documentation": "AI-TASK-MATRIX.md added"
+  },
+  "automated_suite": "PASS — baseline/static, adapter, structured contracts, secret isolation, microphone, OCR, persistence, peso, ensō, LCD scope/delta/subtraction, assets, API profiles",
+  "files": [
+    {
+      "path": "AI-TASK-MATRIX.md",
+      "bytes": 3048,
+      "sha256": "6e99dd8890f8bfab9b8839eb29ecbb0b0e79d2eb286b8f99a15ad5f664d1671e"
+    },
+    {
+      "path": "ASSET-RESTORATION.md",
+      "bytes": 757,
+      "sha256": "2fd47259d07fb3b67dbfca3e845bd444837943bf1998e04b10636fa8fd6cd844"
+    },
+    {
+      "path": "CLAUDE-HANDOFF.md",
+      "bytes": 13146,
+      "sha256": "5017cc4d54462ff14c8954a6b8fba7cf19893031999a9c369b26fc531239c6bc"
+    },
+    {
+      "path": "GEMINI-ARCHITECTURE.md",
+      "bytes": 8186,
+      "sha256": "90184b18c61b244c7fa749286ce0306526b102a34898a97f220ff3176483863f"
+    },
+    {
+      "path": "GEMINI-MIGRATION-LOG.md",
+      "bytes": 26363,
+      "sha256": "ac8ca3acf972c2e02633140ed67631792cd0f97ffc4594bcdda66112ceb539bc"
+    },
+    {
+      "path": "KNOWN-ISSUES.md",
+      "bytes": 5481,
+      "sha256": "e6ec48a41f92b7e2ec695a4f921503119d14e5f78584867e89765f3cf16e3308"
+    },
+    {
+      "path": "LICENSE-Lora-OFL.txt",
+      "bytes": 4563,
+      "sha256": "948aed765160f7b974105606c21994715a171f89fca48e57bf1e0a23aca0bef1"
+    },
+    {
+      "path": "MANIFEST-gemini-lab.1.json",
+      "bytes": 1929,
+      "sha256": "9a25a22557577084fdff717adca295b327c86f9419a436b975e34ffdb3d1bc3c"
+    },
+    {
+      "path": "MANIFEST-gemini-lab.2.json",
+      "bytes": 5399,
+      "sha256": "c8b61fded757d814b5073f9e8f395e5a82742d60acefb3c606eabd4487abacb9"
+    },
+    {
+      "path": "MANIFEST-gemini-lab.3.json",
+      "bytes": 6945,
+      "sha256": "f583f954651438c7d1cad548a37053be26f920aa67808d75da5a3e1125a9c67c"
+    },
+    {
+      "path": "MANIFEST-gemini-lab.4.json",
+      "bytes": 7486,
+      "sha256": "d850edb31c6164305f747d4ac7bab702c4fb439aa3ebb610172ef42eed2c39b5"
+    },
+    {
+      "path": "MANIFEST-gemini-lab.5.json",
+      "bytes": 7956,
+      "sha256": "c11e83662669668c4cd1c978c99b3e39fad28e55e757f549664ef0038d66afed"
+    },
+    {
+      "path": "MANIFEST-gemini-lab.6.json",
+      "bytes": 8898,
+      "sha256": "dd873ecf1b2ed6a416b184e293913096ec518f274040f9e134a0f67e79780448"
+    },
+    {
+      "path": "MANIFEST-gemini-lab.7.json",
+      "bytes": 10174,
+      "sha256": "a60affea26d77a17bbf26d3490fdd8cd158a9fd82ada26b410a4e8d9f4ad8ba2"
+    },
+    {
+      "path": "MANIFEST-v271.1.json",
+      "bytes": 2134,
+      "sha256": "125d7b94808da392642f2dcd637e2f1fb7ad0ca27cb2f0956cde34de52110a52"
+    },
+    {
+      "path": "TEST-REPORT.md",
+      "bytes": 10135,
+      "sha256": "7f5f92f2972c46c29e2a17219f42a5e3db39ef109bafffb7c61abdb65d563ab2"
+    },
+    {
+      "path": "guida.html",
+      "bytes": 30110,
+      "sha256": "b5d5b2dcb18ba1fe3bff7a7147189596e4c35e3a10e030d62b5bcd3789b4c2d1"
+    },
+    {
+      "path": "icon-180.png",
+      "bytes": 26585,
+      "sha256": "259c0011f3246ea87673286db747662a328650dbc7cc732bc2b8b08c4812933f"
+    },
+    {
+      "path": "icon-192.png",
+      "bytes": 29674,
+      "sha256": "c00616a553124e53b17ead7be8537972a71fb313fb31504159f65ca35f9a428f"
+    },
+    {
+      "path": "icon-512.png",
+      "bytes": 210463,
+      "sha256": "aac9a1b9c260ac71cf72e1b959a29d09547105dd5f3eba2d01d5ddbeb46c02ae"
+    },
+    {
+      "path": "index.html",
+      "bytes": 1245847,
+      "sha256": "5bf45a52a41ff2e9d0e1507cd67ed46b5d870fe3b9a5501e471e87e1c950e4f5"
+    },
+    {
+      "path": "inizia.html",
+      "bytes": 14045,
+      "sha256": "7ef9ff6cd7d249c35167c190783495b07db32591068e532b65fb6cd253bdc9e6"
+    },
+    {
+      "path": "lingue/base-it.json",
+      "bytes": 13204,
+      "sha256": "95974b6bf42a1236d64d16643778ba25883bd917157a0ff8808d3277443e61e6"
+    },
+    {
+      "path": "lingue/en.json",
+      "bytes": 21032,
+      "sha256": "004893604704999849f6e2a0764a46d7029aa83ee45df71b81e97b630b1856f3"
+    },
+    {
+      "path": "manifest.json",
+      "bytes": 744,
+      "sha256": "8e9927a6742bd882a35c3fe481bc91c6f1a70dc05a83446856deb179e160d3a4"
+    },
+    {
+      "path": "privacy.html",
+      "bytes": 19067,
+      "sha256": "5a0012ae0cb0aaa5cd7815a800b7cda1d7934f4a6739974b7ca4df7f66438e0f"
+    },
+    {
+      "path": "splash-1125x2436.png",
+      "bytes": 169939,
+      "sha256": "97f20c3c955757f18075c5e759fd8e18f68e87c3ef16633ea145c17073d26ac2"
+    },
+    {
+      "path": "splash-1170x2532.png",
+      "bytes": 174006,
+      "sha256": "2330b7b61c50e6f5fb807dee4344ed188d7fb86ccd79f9f47473978ddb22b8b6"
+    },
+    {
+      "path": "splash-1179x2556.png",
+      "bytes": 173708,
+      "sha256": "53d88ad2e8bbdbe5c3f40034b9eb487907b6bd70840c87562d22ab8dfb0dfd36"
+    },
+    {
+      "path": "splash-1290x2796.png",
+      "bytes": 187983,
+      "sha256": "0ca598a6fedb9951e8c20864d77e38995337999038a34f60ef8c7aef1e472393"
+    },
+    {
+      "path": "splash-750x1334.png",
+      "bytes": 104787,
+      "sha256": "25665200d6517fa87e62de038a00746b2348c196788dd2e57babd88d765d7740"
+    },
+    {
+      "path": "splash-828x1792.png",
+      "bytes": 139435,
+      "sha256": "19b649e1f63a6f4d3ac565f93dd52b93bc1eff3abc819ff7a173834e147a226c"
+    },
+    {
+      "path": "sw.js",
+      "bytes": 4788,
+      "sha256": "e8a8100d8310e39fc1f18a1bb4ee8f64cdbe5492d64566c5ff1f23cbe7d03006"
+    },
+    {
+      "path": "tests/README.md",
+      "bytes": 1529,
+      "sha256": "80eb84ba07abebc2d3732de9cdee9998616240383aa0aed387019c81e0abce71"
+    },
+    {
+      "path": "tests/adapter.test.js",
+      "bytes": 6583,
+      "sha256": "cc553e2a18972fec8a3e4e10899aff596c3d364cdb10458e1dcc816326450feb"
+    },
+    {
+      "path": "tests/api_profiles_contract.js",
+      "bytes": 1406,
+      "sha256": "d384b1a4f0e50f88cfb0adac832a35ba357b5cd67cae833d30b356a2785a7145"
+    },
+    {
+      "path": "tests/asset_contract.py",
+      "bytes": 1169,
+      "sha256": "0c4d4e8c56f3d10c90fbcc48485efca657fcd24dfb138f67c208f213d49d1059"
+    },
+    {
+      "path": "tests/contracts.test.js",
+      "bytes": 5083,
+      "sha256": "3b133938af48152ac70d595bb1b39f4c2074f84d849cd0ae7292a6859a2c40a8"
+    },
+    {
+      "path": "tests/enso_auto_contract.js",
+      "bytes": 2024,
+      "sha256": "85fa34b9874e6466fd1f24f7f6e0562cce065d073e55efd25eda833cb1fa9aba"
+    },
+    {
+      "path": "tests/export_secret_contract.js",
+      "bytes": 1899,
+      "sha256": "29299078bb999061add388e488fa364d2b70eb346fba1f1ce6053197b0f6dfac"
+    },
+    {
+      "path": "tests/extracted/block-0.js",
+      "bytes": 1306,
+      "sha256": "5bbef5703832994891bd053a614d0e156fb78800a4e8df8b84025bfd155fceb4"
+    },
+    {
+      "path": "tests/extracted/block-1.js",
+      "bytes": 1009210,
+      "sha256": "3d1d13583e8a4a9c6701cb7599b32733a92723b64df2b61e0ef74a7e9f6a325e"
+    },
+    {
+      "path": "tests/extracted/block-2.js",
+      "bytes": 62,
+      "sha256": "c05de338c0b536aca43c0fdf029ce03b1ca45700d5675682d0cca7c17945a624"
+    },
+    {
+      "path": "tests/lcd_scope_contract.py",
+      "bytes": 1658,
+      "sha256": "72cc77d4c66e827802a7b75c5485603e7a2ff15dff8b14323d87efaae96b6d58"
+    },
+    {
+      "path": "tests/lcd_subtractive_contract.js",
+      "bytes": 1715,
+      "sha256": "e70993b71d0e269423d0a14f11373c72db5a53d27f8ae717accba5c018e7e398"
+    },
+    {
+      "path": "tests/lcd_visual_delta_contract.py",
+      "bytes": 1481,
+      "sha256": "5ccd299d56454ecb43b178fbaf5df429253a7684afc82d3504472168ef6baf63"
+    },
+    {
+      "path": "tests/mic_ux_contract.js",
+      "bytes": 2767,
+      "sha256": "516010b371a4d67e636302afa52411ff9ddb55de6c1f01167403ad41e0c48e24"
+    },
+    {
+      "path": "tests/migrate_gemini.py",
+      "bytes": 43264,
+      "sha256": "1a622b0b41cbdcf42c327beae215440cb87d6f9f01e97c37bec1930b7d889b43"
+    },
+    {
+      "path": "tests/migrate_support.py",
+      "bytes": 9506,
+      "sha256": "379f4dc4502ea2d9442af282412d2ae6e2b4c704f51c660354826d8f3a8cecba"
+    },
+    {
+      "path": "tests/ocr_contract.js",
+      "bytes": 2890,
+      "sha256": "613212ec3baf1e65e5dfdcb96b4142fcd61d7113f089102d041d6b7a7cc658ec"
+    },
+    {
+      "path": "tests/persistence_contract.js",
+      "bytes": 1043,
+      "sha256": "6ce05d34dd6a51cc7f2192f7d4b8bbc154182773f7f9d3502fbfc093449f11fe"
+    },
+    {
+      "path": "tests/peso_contract.js",
+      "bytes": 1405,
+      "sha256": "2d1414d21ce79cd372b788925d6e5206710c291f1f1c02dc0dddb1242f9c1eef"
+    },
+    {
+      "path": "tests/static_audit.py",
+      "bytes": 6696,
+      "sha256": "bc9ca9f194b767e90e1f7997de8343c7b810d7cc2336ead164735e309b2bb842"
+    },
+    {
+      "path": "tests/static_checks.py",
+      "bytes": 4511,
+      "sha256": "754cc3b3b7443aea07b8408c27a4a46f521783dbf0ed081002c5848fd4456813"
+    }
+  ]
+}

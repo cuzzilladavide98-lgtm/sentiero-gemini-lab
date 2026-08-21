@@ -186,3 +186,11 @@ Lab 6 additionally promotes LCD ink rendering from experiment to default LCD beh
 ### Lab 7 correction note for reviewer
 
 Do not treat Lab 6's automated LCD/OCR PASS labels as evidence. Physical testing invalidated them. Diagnostic evidence confirms the user was on Lab 6 / SW 271006, so cache staleness is not an explanation. Review Lab 7 specifically for: (a) the retirement of runtime `theme-carta` in favor of `theme-lcd`; (b) media endpoint selection; (c) distinct Balanced vs Max heavy routing; (d) 403/400/404 fallback semantics; and (e) safe diagnostic observability without content leakage.
+
+### Lab 8 delta
+
+- Lab 7 è stato validato fisicamente per LCD e OCR Bilanciato.
+- Lab 8 aggiunge un secondo passaggio sottrattivo LCD senza toccare OLED.
+- Gemini profiles sono ora semanticamente distinti: Max = 3.7-first/deeper; Balanced = Lite-first + 3.7 fallback; Fast = Lite-only/reduced thinking.
+- OCR segue le current Gemini image best practices: prompt before image and explicit media resolution; see `AI-TASK-MATRIX.md`.
+- Safe diagnostics now support empirical A/B comparison using latency and token counts without recording user prompts/responses/key.

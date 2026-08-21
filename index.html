@@ -2446,6 +2446,43 @@ body.theme-lcd .stella{box-shadow:none !important;filter:none !important}
 /* LCD non e "light mode": modali e superfici nate per il buio rimangono scure,
    soltanto opache e piatte. */
 body.theme-lcd #giardino-rito{background:rgba(21,22,18,.92);backdrop-filter:none;-webkit-backdrop-filter:none}
+/* Lab 8 — ULTIMI INDIZI DI EMISSIONE.
+   Il cielo era gia diventato pigmento, ma microfono e satelliti conservavano
+   ancora respiri, aloni e scie del tema OLED. Sul LCD lo stato resta leggibile
+   con geometria + colore, non con luce simulata. */
+body.theme-lcd #mic:not(.rec):not(.arming):not(.sealed) svg,
+body.theme-lcd .mic-glyph{animation:none !important;filter:none !important}
+body.theme-lcd #mic::before{
+  background:none !important;box-shadow:none !important;filter:none !important;
+  animation:none !important;border:1px solid rgba(181,138,67,.25)
+}
+body.theme-lcd #mic.rec::before{
+  background:none !important;animation:none !important;border:1.5px solid rgba(168,107,80,.48)
+}
+body.theme-lcd #mic.rec::after{
+  animation:none !important;transform:none !important;opacity:.55 !important;
+  border-color:rgba(168,107,80,.52) !important
+}
+body.theme-lcd #mic.rec .mic-glyph,
+body.theme-lcd #mic.arming .mic-glyph{animation:none !important}
+body.theme-lcd #notte-luce .nucleo::before{
+  background:var(--notte) !important;box-shadow:none !important;animation:none !important
+}
+body.theme-lcd #notte-luce .nucleo::after,
+body.theme-lcd #notte-luce::before,
+body.theme-lcd #notte-luce::after{display:none !important}
+body.theme-lcd #terra-luce .nucleo::before{
+  background:var(--terra) !important;box-shadow:none !important;animation:none !important
+}
+body.theme-lcd .notte-scia,
+body.theme-lcd .terra-scia{display:none !important}
+body.theme-lcd #notte-fiore{
+  background:hsl(var(--notte-h) 48% 48%) !important;filter:none !important;box-shadow:none !important
+}
+body.theme-lcd #terra-fiore{
+  background:hsl(var(--terra-h) 52% 42%) !important;filter:none !important;box-shadow:none !important
+}
+body.theme-lcd .riv-fx .rs{display:none !important}
 /* LCD-LAB-OVERRIDES-END */
 </style>
 </head>
@@ -3384,7 +3421,11 @@ function sanitizeBanco(arr){
              prima:clampStr(e.prima,300),dopo:clampStr(e.dopo,300)};
     if(!v.iso) continue;
     if(e.model) v.model=clampStr(e.model,40);
+    if(e.profile) v.profile=clampStr(e.profile,12);
     if(Number.isFinite(e.ms)) v.ms=Math.round(e.ms);
+    if(Number.isFinite(e.tin)) v.tin=Math.round(e.tin);
+    if(Number.isFinite(e.tout)) v.tout=Math.round(e.tout);
+    if(Number.isFinite(e.think)) v.think=Math.round(e.think);
     if(e.pkg&&typeof e.pkg==='object'&&!Array.isArray(e.pkg)){
       try{ const j=JSON.stringify(e.pkg); if(j.length<=LIMITS.PKGB) v.pkg=JSON.parse(j); }catch(_){}
     }
@@ -4010,7 +4051,7 @@ function pruneForSpace(state){
 /* ======================================================================
    STATO E UTILITÀ
    ====================================================================== */
-const APP_VERSION='v60S.271.1-gemini-lab.7 · 2026-08-21';
+const APP_VERSION='v60S.271.1-gemini-lab.8 · 2026-08-21';
 
 
 /* ══ COSA E CAMBIATO ══════════════════════════════════════════════════════
@@ -6110,9 +6151,10 @@ function diagnosticaSicura(){
       fallite:rr.filter(e=>e.msg!=='ok').length,
       inputToken:rr.reduce((n,e)=>n+(Number.isFinite(e.tin)?e.tin:0),0),
       outputToken:rr.reduce((n,e)=>n+(Number.isFinite(e.tout)?e.tout:0),0),
+      thinkingToken:rr.reduce((n,e)=>n+(Number.isFinite(e.think)?e.think:0),0),
       retry:rr.reduce((n,e)=>{ const m=String(e.salti||'').match(/retry:(\d+)/); return n+(m?Number(m[1]):0); },0)
     };
-    d.geminiUltimi=rr.slice(-8).map(e=>({task:String(e.task||'').slice(0,24),model:String(e.model||'').slice(0,32),msg:String(e.msg||'').slice(0,32),http:Number(e.http)||0,api:Number(e.api)||0,salti:String(e.salti||'').slice(0,64)}));
+    d.geminiUltimi=rr.slice(-8).map(e=>({task:String(e.task||'').slice(0,24),model:String(e.model||'').slice(0,32),profile:String(e.profile||'').slice(0,12),resolution:String(e.resolution||'').slice(0,12),msg:String(e.msg||'').slice(0,32),ms:Number(e.ms)||0,tin:Number(e.tin)||0,tout:Number(e.tout)||0,think:Number(e.think)||0,http:Number(e.http)||0,api:Number(e.api)||0,salti:String(e.salti||'').slice(0,64)}));
   }catch(_){}
   try{ scatolaScrivi(); d.scatola={voci:SCATOLA_VOCI,sessione:_scatolaSes,nastro:_scatola.slice(-SCATOLA_TETTO)}; }catch(_){}
   return d;
@@ -7528,15 +7570,18 @@ function addDiary(testo,born,done,raw,seme,dom,peso){
 }
 
 /* ══ GEMINI LAB — MODEL ROUTING + CONTRATTI ═════════════════════════════════
-   I task frequenti partono da Flash-Lite; i task che leggono molto contesto,
-   devono proteggere `peso`, o vedono immagini partono da 3.7 Flash. La scelta
-   Massimo/Bilanciato/Veloce cambia solo l'ordine della catena, non il dominio. */
+   Il dominio non conosce Google. Il profilo decide modello, profondita di
+   pensiero e - per OCR - fedelta visiva. Massimo privilegia qualita, Bilanciato
+   parte dal Flash-Lite gia validato su iPhone e conserva 3.7 come fallback,
+   Veloce usa una sola strada economica. */
 const AI_CHAINS={
-  /* Lab 7: prima Max e Bilanciato erano IDENTICI sui task heavy, quindi cambiare
-     leva non cambiava affatto l'OCR. Ora la leva ha un effetto reale. */
+  /* Lab 8 — TRE PROFILI, TRE COMPORTAMENTI REALI.
+     Massimo privilegia 3.7; Bilanciato parte dal Flash-Lite che ha gia superato
+     distillazione e OCR su iPhone reale, con 3.7 come rete di qualita; Veloce
+     non apre una seconda strada: usa soltanto Flash-Lite e riduce il pensiero. */
   max:{heavy:['gemini-3.7-flash','gemini-3.5-flash-lite'],cheap:['gemini-3.7-flash','gemini-3.5-flash-lite']},
   balanced:{heavy:['gemini-3.5-flash-lite','gemini-3.7-flash'],cheap:['gemini-3.5-flash-lite','gemini-3.7-flash']},
-  fast:{heavy:['gemini-3.5-flash-lite','gemini-3.7-flash'],cheap:['gemini-3.5-flash-lite','gemini-3.7-flash']}
+  fast:{heavy:['gemini-3.5-flash-lite'],cheap:['gemini-3.5-flash-lite']}
 };
 const AI_HEAVY_TASKS=new Set(['distill','observer','fruit','ocr','observer-distill']);
 function aiModels(task){
@@ -7637,6 +7682,7 @@ function renderBanco(){
       +'<div style="font-size:12px;letter-spacing:.14em;text-transform:uppercase;opacity:.55">'+escapeHtml(x.task||'')+' · '+escapeHtml(String(x.iso||'').slice(0,16).replace('T',' '))+'</div>'
       +'<div style="font-size:14px;opacity:.6;margin-top:6px">prima: '+escapeHtml(x.prima||'(silenzio)')+'</div>'
       +'<div style="font-size:15px;margin-top:4px;color:var(--accent)">dopo: '+escapeHtml(x.dopo||'(silenzio)')+'</div>'
+      +'<div style="font-size:11px;opacity:.42;margin-top:5px">'+escapeHtml(x.profile||'')+(x.model?' · '+escapeHtml(x.model):'')+(x.ms?' · '+x.ms+' ms':'')+(x.tin?' · '+x.tin+' in':'')+(x.tout?' · '+x.tout+' out':'')+(x.think?' · '+x.think+' pensiero':'')+'</div>'
       +(uguale?'<div style="font-size:12px;opacity:.45;margin-top:4px">identica</div>':'')
       +'</div>';
   });
@@ -7657,7 +7703,8 @@ async function eseguiBanco(){
     try{ res=await askObserverLine(e.pkg); }catch(_){ res=null; }
     S.banco=(S.banco||[]).concat([{iso:new Date().toISOString(),ver:APP_VERSION.slice(0,24),
       task:clampStr(e.task||'',120),prima:clampStr(e.riga||'',300),
-      dopo:clampStr((res&&res.riga)||'',300),model:(res&&res.model)||'',ms:Date.now()-t0,pkg:e.pkg}]).slice(-24);
+      dopo:clampStr((res&&res.riga)||'',300),model:(res&&res.model)||'',profile:(S.settings&&S.settings.aiModel)||'balanced',
+      ms:Date.now()-t0,tin:(res&&res.tin)||0,tout:(res&&res.tout)||0,think:(res&&res.thought)||0,pkg:e.pkg}]).slice(-24);
     fatti++; save(); renderBanco();
     await new Promise(s=>setTimeout(s,400));   /* il banco non ha fretta: e un laboratorio, non una spunta */
   }
@@ -7904,7 +7951,7 @@ async function scriviFrutto(S,tk){
   if(!pkg.fatte_ieri.length&&!pkg.mancate_ieri.length) return {silenzio:true,perche:'ieri vuoto'};
   const res=await aiCall({system:FRUTTO_SYS,user:'DATI (JSON):\n'+JSON.stringify(pkg),
     task:'fruit',schema:AI_SCHEMAS.fruit,maxOutputTokens:900,reasoning:'medium',timeout:60000,priority:25});
-  const meta={model:(res&&res.model)||null,tin:(res&&res.tin)||0,tout:(res&&res.tout)||0,salti:(res&&res.salti)||undefined};
+  const meta={model:(res&&res.model)||null,tin:(res&&res.tin)||0,tout:(res&&res.tout)||0,thought:(res&&res.thought)||0,salti:(res&&res.salti)||undefined};
   if(!res||res.err) return {errore:res?res.err:'nulla',meta:meta};
   const testo=scrostaProtocollo(res.text);
   let riga=(res.json&&typeof res.json.frutto==='string')?res.json.frutto.trim():'';
@@ -10018,8 +10065,16 @@ function _geminiQuotaKind(detail){
   const d=String(detail||'');
   return /per day|daily|rpd|requests per day|quota.*day/i.test(d)?'quota':'limite';
 }
+function _aiProfileReasoning(task,requested){
+  const mode=(S.settings&&S.settings.aiModel)||'balanced';
+  const r=['minimal','low','medium','high'].includes(requested)?requested:null;
+  if(mode==='fast') return AI_HEAVY_TASKS.has(task)?'low':'minimal';
+  if(mode==='max'&&AI_HEAVY_TASKS.has(task)) return task==='ocr'?'medium':'high';
+  return r;
+}
 function _aiThinkingFor(model,requested){
   let r=['minimal','low','medium','high'].includes(requested)?requested:null;
+  /* 3.7 Flash supporta low/medium/high, non minimal. */
   if(model==='gemini-3.7-flash'&&r==='minimal') r='low';
   return r;
 }
@@ -10057,6 +10112,7 @@ function _schemaValueOk(v,sc){
 }
 function _geminiLog(task,res){
   try{ regCantiere('gemini',{task:task||'',model:res.model||'',ms:res.durationMs||0,tin:res.tin||0,tout:res.tout||0,
+    think:res.thought||0,profile:(S.settings&&S.settings.aiModel)||'balanced',resolution:task==='ocr'?_ocrMediaResolution():'',
     salti:[res.salti||'',res.retries?('retry:'+res.retries):''].filter(Boolean).join(' ').slice(0,80),
     api:res.attempts||0,http:res.http||0,msg:res.err?('errore:'+res.err):'ok'}); }catch(_){}
 }
@@ -10097,7 +10153,7 @@ async function _geminiRun(opt){
       if(opt.system) body.system_instruction=String(opt.system);
       const gc={};
       if(Number.isFinite(opt.maxOutputTokens)) gc.max_output_tokens=Math.max(1,Math.round(opt.maxOutputTokens));
-      { const tl=_aiThinkingFor(model,opt.reasoning); if(tl) gc.thinking_level=tl; }
+      { const tl=_aiThinkingFor(model,_aiProfileReasoning(task,opt.reasoning)); if(tl) gc.thinking_level=tl; }
       if(Object.keys(gc).length) body.generation_config=gc;
       if(opt.schema) body.response_format={type:'text',mime_type:'application/json',schema:opt.schema};
       let r=null,data=null;
@@ -10477,13 +10533,27 @@ const OCR_SYS =
 'SE NELL IMMAGINE NON C E NESSUN TESTO: rispondi soltanto con la parola VUOTO.\n'+
 'Rispondi SOLO con la trascrizione. Nessuna virgoletta attorno, nessuna intestazione, nessuna spiegazione.';
 
+function _ocrMediaResolution(){
+  /* Google raccomanda HIGH per le immagini quando serve leggere testo fine.
+     Veloce sceglie MEDIUM per ridurre token/latency; Bilanciato e Massimo danno
+     al modello tutti i dettagli utili, senza fingere che piu pixel siano gratis. */
+  return ((S.settings&&S.settings.aiModel)==='fast')?'medium':'high';
+}
+function _ocrPrepProfile(){
+  const m=(S.settings&&S.settings.aiModel)||'balanced';
+  if(m==='max') return {lato:2200,q:.90};
+  if(m==='fast') return {lato:1400,q:.80};
+  return {lato:1800,q:.86};
+}
 async function leggiPagina(dataUrl,segnale){
   const m=/^data:(image\/(?:jpeg|png|webp|gif));base64,(.+)$/.exec(String(dataUrl||''));
   if(!m) return {err:'immagine'};
   const res=await aiCall({
     system:OCR_SYS,
-    user:[{type:'image',mime_type:m[1],data:m[2]},
-          {type:'text',text:'Trascrivi questa pagina.'}],
+    /* Best practice Gemini: per un'immagine con testo, l'istruzione viene PRIMA
+       dell'immagine. `resolution` e il controllo multimodale nativo Gemini 3. */
+    user:[{type:'text',text:'Trascrivi questa pagina esattamente, senza riassumere.'},
+          {type:'image',mime_type:m[1],data:m[2],resolution:_ocrMediaResolution()}],
     task:'ocr',media:true,maxOutputTokens:4000,reasoning:'low',timeout:60000,priority:40,signal:segnale||undefined});
   if(res&&res.err) return res;
   let t=String((res&&res.text)||'').trim();
@@ -10498,15 +10568,15 @@ async function leggiPagina(dataUrl,segnale){
      illeggibile per il modello quanto per una persona. createImageBitmap con
      imageOrientation:'from-image' lo risolve dove c e; dove non c e, i browser
      recenti gia raddrizzano da soli disegnando su canvas.
-   · la misura: 1600 punti sul lato lungo. Sotto, la scrittura a mano piccola
-     comincia a perdersi; sopra, si pagano token per pixel che non aggiungono
-     una lettera.
-   · la compressione: JPEG 0.82. Gli artefatti a questa qualita non toccano il
-     tratto, e il peso scende di un ordine di grandezza.
+   · la misura: e un PROFILO, non una costante. Veloce 1400, Bilanciato 1800,
+     Massimo 2200 sul lato lungo: una pagina difficile puo conservare piu tratto
+     senza imporre quel peso a ogni foto.
+   · la compressione segue lo stesso profilo: JPEG .80 / .86 / .90.
+   · la risoluzione che Gemini dedica alla visione e separata dai pixel inviati:
+     Bilanciato e Massimo chiedono HIGH; Veloce MEDIUM.
    E la cosa da non fare: tenersi copie. Il bitmap si chiude, il canvas si
    azzera, l URL oggetto si revoca. Sentiero salva una nota, non un archivio
    fotografico. */
-const OCR_LATO=1600, OCR_Q=0.82;
 async function preparaFoto(file){
   let bmp=null,url=null,cv=null;
   try{
@@ -10521,13 +10591,14 @@ async function preparaFoto(file){
       w=src.naturalWidth; h=src.naturalHeight;
     }
     if(!w||!h) throw new Error('immagine');
-    const k=Math.min(1,OCR_LATO/Math.max(w,h));
+    const _op=_ocrPrepProfile();
+    const k=Math.min(1,_op.lato/Math.max(w,h));
     cv=document.createElement('canvas');
     cv.width=Math.max(1,Math.round(w*k)); cv.height=Math.max(1,Math.round(h*k));
     const cx=cv.getContext('2d');
     cx.fillStyle='#fff'; cx.fillRect(0,0,cv.width,cv.height);   /* i PNG trasparenti non diventano pagine nere */
     cx.drawImage(src,0,0,cv.width,cv.height);
-    return cv.toDataURL('image/jpeg',OCR_Q);
+    return cv.toDataURL('image/jpeg',_op.q);
   } finally {
     try{ if(bmp&&bmp.close) bmp.close(); }catch(_){}
     try{ if(url) URL.revokeObjectURL(url); }catch(_){}
@@ -11181,6 +11252,9 @@ function regCantiere(tipo,dati){
       if(dati.model) v.model=clampStr(dati.model,40);                  /* v139: il costo del battito resta agli atti */
       if(Number.isFinite(dati.tin)) v.tin=Math.round(dati.tin);
       if(Number.isFinite(dati.tout)) v.tout=Math.round(dati.tout);
+      if(Number.isFinite(dati.think)) v.think=Math.round(dati.think);
+      if(dati.profile) v.profile=clampStr(dati.profile,12);
+      if(dati.resolution) v.resolution=clampStr(dati.resolution,12);
       if(Number.isFinite(dati.api)&&dati.api>=0&&dati.api<20) v.api=Math.round(dati.api);
       if(Number.isFinite(dati.http)&&dati.http>=100&&dati.http<=599) v.http=Math.round(dati.http);
       if(dati.effort) v.effort=clampStr(dati.effort,10);           /* v155: la leva com'era posizionata a quel battito */
@@ -15411,9 +15485,9 @@ function renderSettings(){
   /* Gemini Lab: la nota dice la catena vera,
      quella che parte davvero: se lo schermo mente sul motore, la telemetria non serve a niente. */
   if(mnote) mnote.textContent={
-    max:'Massimo: Gemini 3.7 Flash per ogni voce; Flash-Lite resta il ripiego.',
-    balanced:'Bilanciato: 3.7 Flash per distillazione, osservatrice e foto; Flash-Lite per le voci brevi.',
-    fast:'Veloce: Flash-Lite parte per primo; 3.7 Flash resta il ripiego.'}[mdl];
+    max:'Massimo: 3.7 Flash parte per primo, piu ragionamento sui lavori complessi e foto ad alta risoluzione; Flash-Lite resta il ripiego.',
+    balanced:'Bilanciato: Flash-Lite parte per primo e 3.7 Flash interviene se serve; le foto restano ad alta risoluzione.',
+    fast:'Veloce: solo Flash-Lite, meno ragionamento e foto a risoluzione media per ridurre attesa e consumo.'}[mdl];
   /* lista suoni personalizzati */
   const sfxEl=document.querySelector('#list-sfx');
   if(!SFX.length){ sfxEl.innerHTML='<p class="empty">Nessun suono caricato: combo e sigillo usano il tema sonoro.</p>'; }

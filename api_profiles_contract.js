@@ -1,0 +1,12 @@
+const fs=require('fs'), path=require('path'), assert=require('assert');
+const h=fs.readFileSync(path.join(__dirname,'..','index.html'),'utf8');
+assert(h.includes("max:{heavy:['gemini-3.7-flash','gemini-3.5-flash-lite'],cheap:['gemini-3.7-flash','gemini-3.5-flash-lite']}"),'Max must prefer 3.7');
+assert(h.includes("balanced:{heavy:['gemini-3.5-flash-lite','gemini-3.7-flash'],cheap:['gemini-3.5-flash-lite','gemini-3.7-flash']}"),'Balanced must prefer Lite with 3.7 fallback');
+assert(h.includes("fast:{heavy:['gemini-3.5-flash-lite'],cheap:['gemini-3.5-flash-lite']}"),'Fast must be Lite-only');
+assert(h.includes("if(mode==='fast') return AI_HEAVY_TASKS.has(task)?'low':'minimal'"),'Fast reasoning budget must be reduced');
+assert(h.includes("if(mode==='max'&&AI_HEAVY_TASKS.has(task)) return task==='ocr'?'medium':'high'"),'Max heavy work must raise reasoning');
+assert(h.includes("resolution:_ocrMediaResolution()"),'OCR must declare Gemini media resolution');
+assert(h.includes("thinkingToken:rr.reduce"),'diagnostics must aggregate thinking tokens');
+assert(h.includes("profile:String(e.profile||'').slice(0,12)"),'diagnostics must preserve safe profile metadata');
+assert(h.includes("resolution:String(e.resolution||'').slice(0,12)"),'diagnostics must preserve safe media resolution metadata');
+console.log('PASS: three Gemini profiles are behaviorally distinct and diagnostics can compare them');

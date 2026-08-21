@@ -163,3 +163,22 @@ The Stanza/OCR physical test remains pending until the real evening gate opens.
 - safe diagnostics expose last technical Gemini task/model/status records without prompt/response/key.
 
 Automated regression suite: PASS. Physical Lab 7 LCD/OCR acceptance: **PENDING**.
+
+## Lab 8 — API profiles / multimodal fidelity / LCD subtraction
+
+### Risultati manuali ereditati dal Lab 7
+
+- LCD sottrattivo: **PASS su iPhone reale**, con richiesta di ulteriori rifiniture minori.
+- OCR Bilanciato: **PASS su iPhone reale** anche su calligrafia difficile; trascrizione non perfetta ma utilizzabile.
+- Diagnostica dopo la prova: 2 operazioni Gemini, 2 richieste, 2 successi, 0 fallimenti, 0 retry, 3405 token input, 248 output.
+
+### Nuovi contratti automatici Lab 8
+
+- tre profili Gemini realmente distinti;
+- OCR text-before-image;
+- media resolution high/medium esplicita;
+- preprocessing immagine differenziato per profilo;
+- diagnostica per-call con profilo, latency, input/output/thinking token e risoluzione;
+- LCD elimina halo del microfono, scie satelliti e scintille decorative senza modificare OLED.
+
+Tutti i test automatici della migration continuano a passare. Le modifiche OCR Lab 8 richiedono comunque confronto fisico A/B sullo stesso tipo di pagina prima di dichiarare un miglioramento qualitativo.

@@ -172,3 +172,9 @@ The LCD lane follows a subtraction rule:
 ## Media endpoint
 
 Lab 7 separates transport version from domain routing: ordinary text/structured calls retain the already device-proven `https://generativelanguage.googleapis.com/v1/interactions`; media/OCR uses `https://generativelanguage.googleapis.com/v1beta/interactions`, matching Google's current REST multimodal examples. Both remain behind the same provider-neutral `aiCall()` adapter.
+
+## Lab 8 — profile fidelity
+
+La leva Massimo/Bilanciato/Veloce controlla ora tre dimensioni: ordine dei modelli, thinking level e fedeltà multimodale. Questo evita un difetto emerso in Lab 6/7: una leva visibile che non cambiava davvero il lavoro eseguito.
+
+Per OCR il dominio continua a chiedere semplicemente `task:'ocr'`; il provider layer riceve un image content block con `resolution` Gemini 3. La preparazione locale conserva più dettaglio in Max e meno in Fast, mentre il testo corretto dall'utente rimane la fonte di verità.

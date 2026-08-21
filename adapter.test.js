@@ -19,6 +19,7 @@ function make(fetchImpl){
   const logs=[]; const calls=[];
   const ctx={console,AbortController,setTimeout,clearTimeout,Math,
     navigator:{onLine:true},window:{AbortController},
+    S:{settings:{aiModel:'balanced'}},AI_HEAVY_TASKS:new Set(['distill','observer','fruit','ocr','observer-distill']),_ocrMediaResolution:()=> 'high',
     GEMINI_KEY:'test-key-not-real',
     fetch:async(url,opt)=>{ calls.push({url,opt}); return fetchImpl(url,opt,calls.length); },
     regCantiere:(tipo,dati)=>logs.push({tipo,...dati}),

@@ -13,3 +13,7 @@ assert(idx.includes("document.body.classList.add('theme-lcd','ink-mondo','ink-gi
 assert(!idx.includes("classList.add('theme-carta','ink-mondo'"),'legacy paper theme must not be prepainted');
 assert(idx.includes("document.body.classList.remove('theme-carta')"),'runtime must retire legacy paper class');
 console.log('PASS: LCD is automatic subtractive/ink mode and OLED remains outside its scoped lane');
+assert(lane.includes('body.theme-lcd #mic::before'),'LCD must explicitly flatten microphone halo');
+assert(lane.includes('body.theme-lcd .notte-scia'),'LCD must remove violet satellite trail');
+assert(lane.includes('body.theme-lcd .terra-scia'),'LCD must remove blue satellite trail');
+assert(lane.includes('body.theme-lcd .riv-fx .rs{display:none !important}'),'LCD must remove decorative reveal sparks');
