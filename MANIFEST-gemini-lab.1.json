@@ -1,0 +1,64 @@
+{
+  "format": 1,
+  "version": "v60S.271.1-gemini-lab.1 · 2026-08-21",
+  "baseline": "v60S.271.1 · 2026-08-20",
+  "files": {
+    "index.html": {
+      "bytes": 1242409,
+      "sha256": "128c90c7f239d55e553ea490146db322d03d79e67977f9d88a5e3a3ce77a0794"
+    },
+    "sw.js": {
+      "bytes": 4788,
+      "sha256": "b09039ad6f8a56e0d2f6bed2eed1a3920c3d2bf6d56d4db757179d62bb008081"
+    },
+    "manifest.json": {
+      "bytes": 744,
+      "sha256": "8e9927a6742bd882a35c3fe481bc91c6f1a70dc05a83446856deb179e160d3a4"
+    },
+    "privacy.html": {
+      "bytes": 18333,
+      "sha256": "48d72c9baf1fc38b569755e2ef10e7b040eeb76e10bf3bda399449a6649189de"
+    },
+    "guida.html": {
+      "bytes": 29464,
+      "sha256": "07c557dca85d66e9ba53245d4b0895de4c1d3bb9879bb07c8075ee2534bfc3d7"
+    },
+    "inizia.html": {
+      "bytes": 14019,
+      "sha256": "f715cf7940a5187bab474f091da33bc5446bcf4527afdc85faf78791ddb89fec"
+    },
+    "GEMINI-MIGRATION-LOG.md": {
+      "bytes": 7237,
+      "sha256": "fd32d07a4011cdb5806bb5d7ce83e949a8e764af8377029176616fc5cb890d43"
+    },
+    "GEMINI-ARCHITECTURE.md": {
+      "bytes": 3004,
+      "sha256": "703039235e3974f803320b6e35bb3ed9f2b7daaa1d642cab8e23726dbebaa6f6"
+    },
+    "TEST-REPORT.md": {
+      "bytes": 2392,
+      "sha256": "4c8b9e05d88e162d6291517c57741a9bcacfe14ebbf8132dc6bdb8e6f11f6751"
+    },
+    "KNOWN-ISSUES.md": {
+      "bytes": 2160,
+      "sha256": "d4b45fbc7fac1c1adde3b88a72a0e1c728480b946ddeafc392acfa964966db2a"
+    },
+    "CLAUDE-HANDOFF.md": {
+      "bytes": 7787,
+      "sha256": "76017b68aa5c8d77f6a1bf39f92f901088a2be107d1a9fd9c9cf3f3afb599da6"
+    }
+  },
+  "missing_baseline_assets": [
+    "icon-180.png",
+    "icon-192.png",
+    "icon-512.png",
+    "splash-750x1334.png",
+    "splash-828x1792.png",
+    "splash-1125x2436.png",
+    "splash-1170x2532.png",
+    "splash-1179x2556.png",
+    "splash-1290x2796.png",
+    "lingue/base-it.json",
+    "lingue/en.json"
+  ]
+}

@@ -1,0 +1,136 @@
+# Sentiero — Gemini Migration Log
+
+## 2026-08-21 — LAB baseline
+
+**Build di partenza:** `v60S.271.1 · 2026-08-20` (`generazione 271001`, cache `sentiero-v60s-271-1`).
+
+### Integrità
+
+Gli SHA-256 di `index.html`, `sw.js`, `manifest.json`, `privacy.html`, `guida.html` e `inizia.html` coincidono con `MANIFEST-v271.1.json`. L'originale caricato resta intatto; questa directory è la copia di lavoro separata.
+
+### Audit IA — baseline
+
+- Anthropic remoto: motore centralizzato `callAnthropic()` più una chiamata diretta separata per il test chiave.
+- Distillazione principale: `askClaude()` con contratto JSON, prefill `{` e parsing difensivo.
+- Flussi generativi vivi individuati: distillazione, frutto, osservatrice, OCR, sussurro, desiderio, pietra, distillazione periodo, sfida, seme, capitolo; la domanda Terra ha un ramo generativo presente ma intenzionalmente disinnescato nella build corrente.
+- Local ML #1: `@huggingface/transformers@3.5.1` + `Xenova/all-MiniLM-L6-v2`, classificatore semantico aggiuntivo per `peso` con soglie non calibrate.
+- Local ML #2: `@mlc-ai/web-llm` + `Qwen2.5-0.5B-Instruct-q4f16_1-MLC`, voce locale opzionale per il sussurro.
+- Il motore deterministico locale, inclusi `pesoLocale()` e `sussurroLocale()`, è separato dai due modelli ML e deve restare.
+
+### Decisioni architetturali
+
+1. Provider-neutral `aiCall(...)` come unico ingresso del dominio.
+2. Adapter Gemini via REST **Interactions API** (`/v1beta/interactions`), senza SDK JavaScript remoto.
+3. Routing iniziale:
+   - `gemini-3.6-flash`: task pesanti/qualitativi e multimodali;
+   - `gemini-3.5-flash-lite`: task frequenti/brevi/structured JSON.
+4. Structured Outputs / JSON Schema per i contratti JSON; niente prefill dell'assistente.
+5. Nessun `temperature`, `top_p` o `top_k` sui modelli 3.6/3.5 correnti: sono deprecati.
+6. Chiave Gemini separata dallo state Sentiero (`localStorage` dedicato) per impedire che finisca nei backup dello state; non viene mai loggata o esportata.
+7. Rimozione di MiniLM/Transformers e Qwen/WebLLM. In Base rimangono i fallback deterministici. In Generativa il giudizio semantico `peso` resta nel contratto di distillazione Gemini.
+8. Service worker: bypass esplicito di `generativelanguage.googleapis.com`; nessuna risposta Gemini in cache.
+
+### Fonti Google verificate il 2026-08-21
+
+- Latest Gemini models: https://ai.google.dev/gemini-api/docs/latest-model
+- Gemini 3.6 Flash: https://ai.google.dev/gemini-api/docs/models/gemini-3.6-flash
+- Gemini 3.5 Flash-Lite: https://ai.google.dev/gemini-api/docs/models/gemini-3.5-flash-lite
+- Interactions API: https://ai.google.dev/api/interactions-api
+- Structured outputs: https://ai.google.dev/gemini-api/docs/structured-output
+- API key security: https://ai.google.dev/gemini-api/docs/api-key
+- Rate limits: https://ai.google.dev/gemini-api/docs/rate-limits
+- Gemini API Terms: https://ai.google.dev/gemini-api/terms
+
+### BLOCKER / vincoli aperti
+
+**Distribuzione EEA:** i Gemini API Additional Terms efficaci dal 23 marzo 2026 dichiarano che gli API Client messi a disposizione di utenti nello SEE/EEA, Svizzera o Regno Unito possono usare solo Paid Services; inoltre il servizio è descritto per sviluppatori che costruiscono per scopi professionali/business, non consumer. Questo LAB BYOK può essere implementato e testato tecnicamente, ma la futura pubblicazione della variante “Free Tier per gli utenti in Italia” non è considerata validata.
+
+**Client-side key:** la documentazione Google raccomanda esplicitamente di non esporre API key in web/mobile client in produzione e di usare un backend proxy. Il LAB BYOK resta quindi un compromesso dichiarato, non una soluzione equivalente a un backend.
+
+## 2026-08-21 — gemini-lab.1 implementation milestone
+
+### Web verification update
+
+- `gemini-3.7-flash` is the current stable heavy route (Google model page updated 2026-08-13); it supports text/image/video/audio/PDF, structured outputs and thinking levels low/medium/high.
+- `gemini-3.5-flash-lite` remains the stable low-latency/high-throughput route for small structured jobs.
+- Both currently show free-of-charge input/output in the published Free Tier pricing, subject to project-specific limits and the separate EEA Terms restriction below.
+- Interactions API request/response and image blocks were checked against the current official reference. LAB uses the stable `/v1/interactions` endpoint.
+- Structured output schemas use the documented JSON Schema subset; nullable strings use `type:["string","null"]`, which Google explicitly documents.
+
+### Implemented
+
+- LAB-local storage namespace; no automatic sharing of state with mainline.
+- Gemini key stored separately from Sentiero state and excluded from backup/export/diagnostics.
+- MiniLM/Transformers and Qwen/WebLLM removed, including dead settings/startup/download paths.
+- Deterministic Base engine preserved (`pesoLocale`, local extraction/fallbacks, local whisper).
+- Provider-neutral `aiCall()` with Gemini adapter, priority queue, concurrency limit, timeout, abort, retry/backoff/jitter, model fallback and error mapping.
+- Structured output contracts for distillation and compact JSON tasks.
+- OCR migrated to Gemini image input; OCR text remains visible/editable before collection.
+- `peso` hardened client-side: `peso:true` blocks quest/ritual creation and behavioral/mastery updates even if the model returns contradictory fields.
+- Service worker isolated from mainline caches and Gemini network traffic bypasses PWA caching.
+- Manifest renamed `Sentiero — Gemini Lab` to distinguish installation.
+- Privacy, guide and start page migrated from Anthropic/local-ML descriptions to the actual Gemini LAB behavior.
+
+### Automated verification
+
+- Baseline original hashes: PASS (6/6 files checked against `MANIFEST-v271.1.json`).
+- Inline JavaScript syntax: PASS.
+- Service worker syntax: PASS.
+- Anthropic/local-ML eradication scan on live app/docs: PASS.
+- Secret isolation / backup stripping static assertions: PASS.
+- SW cache isolation assertions: PASS.
+- Deterministic `peso` corpus smoke test: PASS (8/8 cases).
+
+### Open blockers
+
+1. **Missing baseline assets (RESOLVED in gemini-lab.2)**: Lab 1 did not contain the icons, splash PNGs or language packages. They were restored from the user-supplied project ZIP in Lab 2.
+2. **Real Gemini calls not executed**: no user API key was requested or used. Connection, structured outputs, OCR and quota behavior require a local user test.
+3. **iPhone/Safari not executed**: standalone install, camera, microphone, service worker update and offline behavior require real-device testing.
+4. **EEA/public distribution**: current Google terms require Paid Services when an API Client is made available to users in the EEA and describe these developer services as professional/business rather than consumer use. Public Italian distribution of this BYOK Free-Tier design is therefore not cleared by this migration.
+5. **Client-side BYOK**: Google explicitly advises not exposing API keys client-side in production and recommends a backend proxy. The LAB documents this threat model rather than pretending otherwise.
+
+
+## 2026-08-21 — gemini-lab.2 asset restoration + export-secret contract
+
+### Input restored
+
+- User supplied the 3 icons, 6 iOS splash images and language packages.
+- The ZIP contained two Italian base files. The root `base-it.json` matched the baseline v271.1 manifest SHA-256; the nested copy was tagged v271 and was rejected as stale.
+- The verified v271.1 base was copied to `lingue/base-it.json` and retagged `v60S.271.1-gemini-lab.2`, preserving the existing cross-generation safety check instead of silently forcing fallback to `BASE_MINIMA`.
+
+### Export/import key behavior
+
+User requirement: backup/export must skip the Gemini key automatically so nobody has to remember special handling.
+
+Implemented:
+
+- `GEMINI_KEY` remains in dedicated `sentiero-gemini-lab-gemini-key` storage, outside `S`.
+- Added centralized `jsonExportSenzaSegreti(...)`; backup JSON always passes through it.
+- The scrubber removes known provider-secret field names even if a legacy/future state accidentally reintroduces them.
+- Export does **not** clear or move the local key.
+- Import does **not** call `setGeminiKey()` and cannot overwrite the local key from backup content.
+- UI/guide/privacy now say the actual behavior: same-device export/import leaves the key in place; a new device needs the key once because the backup intentionally contains no secret.
+
+### PWA generation
+
+- APP version: `v60S.271.1-gemini-lab.2 · 2026-08-21`.
+- LAB service-worker cache: `sentiero-gemini-lab-271-2`.
+- All referenced static assets now present.
+
+### Automated verification
+
+PASS:
+
+- baseline SHA-256 6/6;
+- `static_audit.py --require-assets`;
+- JS/service-worker syntax;
+- provider/local-ML eradication;
+- Gemini adapter + schema contract tests;
+- deterministic `peso` and whisper regressions;
+- new `export_secret_contract.js`: secret fields stripped, ordinary data preserved, import handler cannot touch the local Gemini key.
+
+### Remaining external blockers
+
+1. Real Gemini calls/OCR/real-project quota behavior still require the user's own key locally.
+2. Physical iPhone Safari/PWA behavior still requires real-device execution.
+3. EEA/public distribution and client-side BYOK constraints remain unchanged.

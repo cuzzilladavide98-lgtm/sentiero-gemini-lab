@@ -1,0 +1,107 @@
+const CACHE = 'sentiero-gemini-lab-271-2';
+const LAB_CACHE_PREFIX = 'sentiero-gemini-lab-';
+/* v168: nella lista restavano sette file audio che l'app non suona dalla v101 (audio spento in
+   blocco) e uno, d-major.mp3, che nel repo non c'e mai stato: a ogni installazione partivano
+   sette richieste inutili, una per un .wav pesante. I file restano nel repo per il giorno in cui
+   l'audio tornera - semplicemente non si scaricano piu in anticipo. */
+/* Il precarico serve a far girare l'app senza rete. Icona e schermate di avvio
+   non servono all'app: se le prende iOS quando la metti in Home, una volta sola e
+   per conto suo. Precaricarle tutte e sei significava scaricare 1,1 MB di immagini
+   a ogni installazione perche il telefono ne usasse una, che poi nemmeno legge da
+   qui. Restano tutte nel repo e restano nel gestore fetch qui sotto: la prima volta
+   che una viene chiesta davvero, finisce in cache come tutto il resto. */
+const ASSETS = ['./', './index.html', './manifest.json',
+  './icon-180.png', './icon-192.png',
+  './lingue/en.json',
+  './lingue/base-it.json',   /* v267: la base linguistica viaggia con l'app. Offline si usa questa; con la rete si aggiorna da qui. */    /* v218: i pacchetti delle lingue viaggiano con l'app: offline dal primo avvio */
+  './privacy.html',
+  './guida.html'];     /* v221: l'informativa viaggia con l'app. Senza, chi la apre
+                            offline si vedrebbe servire index.html al posto suo dal
+                            ripiego qui sotto - e un'informativa che non si apre non
+                            e un'informativa. */
+
+self.addEventListener('install', e => {
+  e.waitUntil((async () => {
+    const c = await caches.open(CACHE);
+    await Promise.all(ASSETS.map(async asset => {
+      try {
+        const res = await fetch(asset, { cache: 'reload' });
+        if (res && res.ok) await c.put(asset, res);
+      } catch (_) {
+        // Un asset pesante o mancante non deve bloccare l'installazione della PWA.
+      }
+    }));
+  })());
+  self.skipWaiting();
+});
+
+self.addEventListener('activate', e => {
+  e.waitUntil(
+    caches.keys().then(keys => Promise.all(keys.filter(k => k.startsWith(LAB_CACHE_PREFIX) && k !== CACHE).map(k => caches.delete(k))))
+  );
+  self.clients.claim();
+});
+
+/* v269.8 — «CHI STA SERVENDO QUESTA PAGINA?»
+   Una domanda sola, una risposta sola, nessun protocollo. La pagina chiede la
+   generazione di chi la serve; il worker la ricava dal nome della propria cache
+   (sentiero-gemini-lab-271-2 -> 271002). Serve a distinguere, nel nastro, una sessione
+   servita dalla generazione nuova da una servita da quella vecchia rimasta al
+   comando. Un worker di prima di questa versione non risponde: nel nastro resta
+   zero, e anche quello dice qualcosa. */
+function generazioneDaCache(nome) {
+  const m = String(nome || '').match(/(\d+)-(\d+)$/);
+  if (m) return (parseInt(m[1], 10) || 0) * 1000 + (parseInt(m[2], 10) || 0);
+  const s = String(nome || '').match(/(\d+)$/);
+  return s ? (parseInt(s[1], 10) || 0) * 1000 : 0;
+}
+self.addEventListener('message', e => {
+  if (!e || !e.data || e.data.q !== 'gen') return;
+  const risposta = { gen: generazioneDaCache(CACHE), cache: CACHE };
+  if (e.ports && e.ports[0]) e.ports[0].postMessage(risposta);
+});
+
+self.addEventListener('fetch', e => {
+  const url = e.request.url;
+  try {
+    const u = new URL(url);
+    if (u.hostname === 'generativelanguage.googleapis.com') return; // l'IA non entra mai nella cache PWA
+  } catch (_) {}
+
+  // App shell: network-first, così le nuove versioni arrivano da sole; offline si usa la cache.
+  if (e.request.mode === 'navigate' || url.endsWith('index.html')) {
+    e.respondWith(
+      fetch(e.request).then(res => {
+        const copy = res.clone();
+        caches.open(CACHE).then(c => c.put(e.request, copy));
+        return res;
+      }).catch(() => caches.open(CACHE).then(c => c.match(e.request).then(r => r || c.match('./index.html'))))
+    );
+    return;
+  }
+
+  // Risorse statiche: cache-first con aggiornamento in background.
+  e.respondWith(
+    caches.open(CACHE).then(c => c.match(e.request)).then(cached => {
+      const net = fetch(e.request).then(res => {
+        if (res.ok && e.request.method === 'GET') {
+          const copy = res.clone();
+          caches.open(CACHE).then(c => c.put(e.request, copy));
+        }
+        return res;
+      }).catch(() => cached);
+      return cached || net;
+    })
+  );
+});
+
+// Tocco sulla notifica: apre o porta in primo piano l'app.
+self.addEventListener('notificationclick', e => {
+  e.notification.close();
+  e.waitUntil(
+    clients.matchAll({ type: 'window', includeUncontrolled: true }).then(list => {
+      const open = list.find(c => 'focus' in c);
+      return open ? open.focus() : clients.openWindow('./');
+    })
+  );
+});
