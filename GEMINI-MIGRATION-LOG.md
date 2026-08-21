@@ -265,3 +265,98 @@ PASS:
 - toast: **RESOLVED / PASS**;
 - Lab 4 microphone stop: **pending re-test**;
 - automatic monthly ensō: code-level/contract PASS, real month-boundary archival pending.
+
+
+## 2026-08-21 — gemini-lab.5 microphone input rewrite + navigation cleanup + LCD isolation
+
+### Physical-iPhone evidence from Lab 4
+
+The user tested `v60S.271.1-gemini-lab.4` as a Home Screen PWA on an iPhone. The diagnostic reports a 375×647 viewport, `inHome=1`, and the Lab 4 HTML generation. Speech recognition repeatedly reached `mav` (start requested) and `mon` (recognizer really open), while no JavaScript `err` event was recorded. The product failure was nevertheless clear:
+
+- tap-to-start: **PASS**;
+- swipe-up: **PASS but product-redundant**, because a tap already leaves the microphone hands-free;
+- swipe-left discard: **FAIL** in real use;
+- normal stop: **FAIL UX**, requiring secondary/accidental paths;
+- immediate reuse for a second recording: **FAIL UX**.
+
+This changes the diagnosis: the recent SpeechRecognition lifecycle improvements are valuable, but the microphone **input/gesture state machine is over-engineered**. The repair target is the input layer, not Gemini and not the transcription engine.
+
+### Microphone: input layer rebuilt as one button
+
+Lab 5 removes microphone-specific pointer/hold/swipe semantics completely.
+
+```text
+idle      + tap/click -> startRec()
+recording + tap/click -> stopRec()
+```
+
+Properties:
+
+- `#mic` is a semantic `<button>` with `touch-action:manipulation`;
+- no microphone `pointerdown`, `pointermove`, `pointerup` or `pointercancel` handlers remain;
+- no swipe-up lock and no swipe-left discard path remain;
+- after stop, the already-existing visible `Butta` / `Tieni` controls are the only discard/keep decision;
+- visible `ferma` remains as an explicit redundant STOP control and calls `stopRec()` directly;
+- the historical global gesture arbiter explicitly exempts `#mic` and `#btn-fermo`, so an iOS `pointercancel` cannot veto the subsequent semantic click;
+- every new recording creates a fresh `SpeechRecognition` instance; any stale recognizer is detached/aborted before start;
+- `stopRec()` detaches the global recognizer reference before requesting stop, so the next recording cannot accidentally reuse a ended Safari object.
+
+The transcription engine itself — continuous iOS recognition, pause-to-paragraph behavior, interim/final handling, recovery, wake lock, transcript preservation — is intentionally preserved.
+
+### Navigation cleanup
+
+The persistent four-destination bar is now the normal navigation contract:
+
+```text
+Parla | Oggi | Diario | Altro
+```
+
+Redundant user-facing settings shortcuts were removed from Parla/world, Oggi and Diario. `Altro` is the only normal visible entrance to settings. Internal programmatic routing to settings remains for flows that must focus a specific field (for example Gemini-key setup).
+
+### OLED / LCD isolation contract
+
+The existing architecture is retained rather than refactored dangerously:
+
+- **OLED/classico is the base CSS** and default rendering;
+- **LCD/carta is an overlay** activated by `body.theme-carta`;
+- `applyTheme()` adds/removes that class from `settings.uiTheme`;
+- canvas ink modes are guarded by `_lcd` and cannot leak into OLED;
+- a dedicated `LCD-LAB-OVERRIDES-START/END` lane is established for future LCD-only refinements;
+- `tests/lcd_scope_contract.py` fails if future CSS added in that lane is not scoped to `body.theme-carta`.
+
+This makes it safe to keep refining the LCD theme without touching OLED pixels. Shared behavior fixes (voice, navigation, state) still intentionally apply to both themes.
+
+### PWA generation
+
+- APP version: `v60S.271.1-gemini-lab.5 · 2026-08-21`.
+- LAB service-worker cache: `sentiero-gemini-lab-271-5`.
+- language-generation stamp aligned to Lab 5.
+
+### Automated verification
+
+PASS:
+
+- immutable baseline hashes and complete assets;
+- JavaScript/service-worker syntax;
+- Anthropic/local-ML eradication;
+- Gemini provider/contracts/retries/abort;
+- key/export/import isolation;
+- deterministic `peso` corpus;
+- OCR contract;
+- automatic monthly ensō contract;
+- toast invariant;
+- **new tap-only/reusable microphone contract**;
+- **new LCD/OLED isolation contract**;
+- navigation shortcut removal.
+
+### Still requires physical iPhone
+
+Lab 5 deliberately changes the physical input path, so one real-device sequence remains necessary before closing microphone HIGH:
+
+1. tap microphone;
+2. speak;
+3. tap microphone to stop;
+4. choose Butta or Tieni;
+5. immediately tap again and complete a second recording.
+
+The Stanza/OCR physical test remains time-gated by the product until the evening window opens.

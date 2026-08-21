@@ -1,8 +1,8 @@
-# Test Report — Sentiero Gemini Lab 4
+# Test Report — Sentiero Gemini Lab 5
 
 Date: 2026-08-21  
 Baseline: `v60S.271.1 · 2026-08-20`  
-LAB: `v60S.271.1-gemini-lab.4 · 2026-08-21`
+LAB: `v60S.271.1-gemini-lab.5 · 2026-08-21`
 
 ## Automated tests executed
 
@@ -36,7 +36,7 @@ Result: same-device export/import leaves the Gemini key in place while the expor
 
 ### 6. PWA cache isolation — PASS
 
-LAB uses cache generation `sentiero-gemini-lab-271-4`; activation deletes only LAB-prefixed caches; static lookup is scoped to the LAB cache; Gemini API traffic bypasses the service worker.
+LAB uses cache generation `sentiero-gemini-lab-271-5`; activation deletes only LAB-prefixed caches; static lookup is scoped to the LAB cache; Gemini API traffic bypasses the service worker.
 
 ### 7. Gemini adapter/contracts — PASS
 
@@ -54,22 +54,25 @@ On 2026-08-21 the user ran the LAB on a physical iPhone with their own Gemini ke
 - Ordinary real distillation: **PASS** — “Domani alle 18 voglio fare una passeggiata di mezz'ora” preserved the diary text and produced one next-day 18:00 quest with duration detail and no observed duplicate.
 - Grief/`peso` golden case: **PASS** — diary entry preserved, no generated quest/action.
 - Lab 3 toast correction: **PASS** — user explicitly confirmed the toast is now correctly visible above the bottom bar.
-- Lab 3 microphone stop correction: **FAIL UX** — recording still did not reliably stop on the intended second tap; user stopped it only “a tentoni”. This is the direct input for the Lab 4 state-machine change below.
+- Lab 4 microphone: **FAIL UX** — recognizer start works, but normal stop, swipe-discard and immediate reuse were unreliable. This is the direct input for the Lab 5 input-layer rewrite below.
 
-## 9. Microphone interaction contract — PASS (Lab 4 automated)
+## 9. Microphone interaction contract — PASS (Lab 5 automated)
+
+Real-device Lab 4 is recorded as **FAIL UX** despite normal SpeechRecognition starts: stop, swipe-discard and immediate reuse were unreliable. Lab 5 therefore deletes the microphone gesture machine instead of adding another threshold.
 
 `tests/mic_ux_contract.js` verifies:
 
-- recording truth (`recording`) is the stop authority;
-- while already recording, a fresh microphone contact takes the STOP path before gesture/lock state can interfere;
-- second tap does not depend on `_fermo`;
+- tap/click is the single primary microphone input;
+- `recording` is the only start/stop authority;
+- no microphone pointer/hold/swipe handlers remain;
+- every start creates a fresh `SpeechRecognition`;
+- stale recognizers are aborted before start;
+- stop detaches the global recognizer before `stop()`/`abort()`;
 - visible `ferma` calls `stopRec()` directly;
-- semantic keyboard/VoiceOver click toggles start/stop;
-- swipe up and swipe left remain optional advanced gestures;
-- iOS pointer-cancel handling remains covered;
-- toast geometry remains above the bottom navigation.
+- the historical click arbiter cannot veto `#mic`/`#btn-fermo` after iOS pointer cancellation;
+- obsolete swipe-left instruction copy is absent.
 
-Physical-iPhone re-test of Lab 4 is still required.
+Physical-iPhone two-consecutive-recording re-test is still required.
 
 ## 10. Automatic monthly ensō contract — PASS (automated)
 
@@ -104,9 +107,13 @@ Toast bottom is derived from `--barra-h`, its stack order is above `#barra`, and
 
 This is a code/data-flow PASS, not a claim of OCR quality. The next physical-device test still needs an actual photographed page.
 
+## 13. Navigation + LCD/OLED isolation — PASS (automated)
+
+The normal user-facing settings shortcuts in Parla/world and Diario are absent; persistent bottom `Altro` remains the settings destination. `tests/lcd_scope_contract.py` verifies that OLED is still the base theme, `theme-carta` is driven only by the LCD setting, ink canvas modes require LCD, and future rules in the dedicated LCD override lane cannot be unscoped.
+
 ## Tests still not claimed
 
-- Lab 4 microphone stop on physical iPhone;
+- Lab 5 tap-stop + immediate microphone reuse on physical iPhone;
 - OCR quality against Google + camera/photo picker on physical iPhone;
 - offline/background behavior;
 - service-worker upgrade/coexistence behavior;
@@ -115,4 +122,4 @@ This is a code/data-flow PASS, not a claim of OCR quality. The next physical-dev
 
 ## Result
 
-**Gemini Lab 4 code/package milestone: PASS.** Core Gemini migration, secret isolation, real connection/distillation/`peso`, toast correction, automatic monthly-ensō contract and OCR safety/data-flow contract are verified to the stated level. Lab 4 microphone stopping remains the immediate physical-device regression test.
+**Gemini Lab 5 code/package milestone: PASS.** Core Gemini migration, secret isolation, real connection/distillation/`peso`, toast correction, automatic monthly-ensō contract, OCR safety/data-flow, navigation cleanup and LCD/OLED isolation are verified to the stated level. The tap-only microphone rewrite now needs one physical two-consecutive-recording regression test.

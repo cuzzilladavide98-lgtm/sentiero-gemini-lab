@@ -1,18 +1,21 @@
-# Tests
+# Sentiero Gemini Lab — test suite
 
-Authoritative checks for the current LAB milestone:
+Run from the LAB root:
 
-- `static_checks.py`
-- `static_audit.py --require-assets`
-- `asset_contract.py`
-- `adapter.test.js`
-- `contracts.test.js`
-- `peso_contract.js`
-- `export_secret_contract.js`
-- `mic_ux_contract.js`
-- `enso_auto_contract.js`
-- `ocr_contract.js`
+```bash
+python tests/static_audit.py --require-assets
+python tests/static_checks.py
+node tests/adapter.test.js
+node tests/contracts.test.js
+node tests/export_secret_contract.js
+node tests/peso_contract.js
+node tests/ocr_contract.js
+node tests/enso_auto_contract.js
+node tests/mic_ux_contract.js
+python tests/lcd_scope_contract.py
+python tests/asset_contract.py
+```
 
-`migrate_gemini.py` and `migrate_support.py` are retained as **historical LAB 1 bootstrap scripts** showing how the original v271.1 upload was transformed. They are not the authoritative build system for LAB 3. LAB 2 restored the user-supplied baseline assets and hardened the export/import secret contract. LAB 3 introduced tap-first microphone interaction and the bottom-bar-safe toast contract. LAB 4 makes stop depend on the real recording state, adds an explicit FERMA fallback, and restores automatic no-button ensō preservation through the monthly chapter archive.
+The suite checks the original-baseline hashes when mounted, Anthropic/local-ML eradication, Gemini adapter/contracts, secret/export isolation, `peso`, OCR data flow, automatic monthly ensō archive, PWA assets/cache isolation, the tap-only reusable microphone input contract, and the explicit LCD/OLED style boundary.
 
-Review the committed LAB files, current manifest and test report as the source of truth.
+Physical iPhone tests are still required for Web Speech/Safari behavior, Home Screen PWA lifecycle, camera permissions/OCR image quality, and the time-gated Stanza.

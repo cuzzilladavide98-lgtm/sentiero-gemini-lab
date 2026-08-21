@@ -2,7 +2,7 @@
 
 ## 1. Executive summary
 
-Current review milestone: `v60S.271.1-gemini-lab.4 · 2026-08-21`. This is an experimental migration branch of Sentiero from Anthropic + two local ML/LLM experiments to Google Gemini, while preserving Sentiero's deterministic offline engine. The branch introduces a provider-neutral AI layer, structured-output contracts, Gemini multimodal OCR, explicit quota/error handling, secret separation, LAB storage/cache isolation, and a hardened `peso` boundary.
+Current review milestone: `v60S.271.1-gemini-lab.5 · 2026-08-21`. This is an experimental migration branch of Sentiero from Anthropic + two local ML/LLM experiments to Google Gemini, while preserving Sentiero's deterministic offline engine. The branch introduces a provider-neutral AI layer, structured-output contracts, Gemini multimodal OCR, explicit quota/error handling, secret separation, LAB storage/cache isolation, and a hardened `peso` boundary.
 
 ## 2. Baseline
 
@@ -34,6 +34,8 @@ Domain → deterministic JS (preserved)
 
 See `GEMINI-ARCHITECTURE.md`.
 
+Lab 5 additionally narrows two UI boundaries after physical-iPhone feedback: microphone input is now tap-only with a fresh recognizer per use, and the persistent `Altro` tab is the sole normal settings entrance. OLED remains base CSS while LCD is a guarded `body.theme-carta` overlay with a contract-tested future override lane.
+
 ## 6. Files modified
 
 - `index.html` — provider layer, routing, contracts, key isolation, local-ML removal, UI, diagnostics, `peso` hardening.
@@ -62,6 +64,9 @@ Deterministic `pesoLocale()` and `sussurroLocale()` were intentionally retained.
 - `_aiThinkingFor()` — model-specific thinking-level normalization.
 - `setGeminiKey()` — key kept outside Sentiero state.
 - `askDistill()` — migrated main distillation contract.
+- `toggleMicrofono()` — tap-only voice start/stop authority; no pointer/swipe microphone state machine.
+- `startRec()` / `stopRec()` — fresh-recognizer lifecycle for Safari reuse.
+- `applyTheme()` — existing theme boundary preserved: OLED base, LCD via `theme-carta`; new LCD override lane is contract-guarded.
 
 ## 9. Anthropic eradication report
 
@@ -104,7 +109,7 @@ Generative content is sent directly from the browser to Google using the user's 
 
 ## 18. Tests
 
-See `TEST-REPORT.md`. Static, syntax, eradication, secret/cache isolation and deterministic `peso` tests pass. Real iPhone tests additionally passed Gemini connection, one ordinary distillation and one grief/`peso` case. Lab 3 toast correction has passed on the physical iPhone. Lab 3 microphone stop failed real-device UX testing; Lab 4 replaces its stop authority and adds an automatic monthly-ensō archive. Lab 4 microphone stop still requires physical-device re-test. OCR now also has a static/data-flow contract, but actual image quality and camera-picker behavior still require a real photo test.
+See `TEST-REPORT.md`. Static, syntax, eradication, secret/cache isolation and deterministic `peso` tests pass. Real iPhone tests additionally passed Gemini connection, one ordinary distillation, one grief/`peso` case and the toast correction. Lab 4 microphone real-device testing proved that recognizer start works but stop/discard/reuse UX does not. Lab 5 therefore removes microphone gesture ownership entirely and uses tap-only start/stop with a fresh recognizer per use. OCR has a static/data-flow contract, but actual image quality and camera-picker behavior still require a real photo test after the Stanza time gate opens.
 
 ## 19. Manual testing
 
@@ -114,15 +119,15 @@ User-run physical-iPhone results received on 2026-08-21:
 - **PASS** “Domani alle 18 voglio fare una passeggiata di mezz’ora” -> diary preserved + one scheduled quest at 18:00 + duration detail;
 - **PASS** grief/`peso` input -> diary preserved, no synthetic quest;
 - **PASS in Lab 3** toast is now fully visible above the bottom navigation on the physical iPhone;
-- **FAIL UX in Lab 3** microphone still did not reliably stop on the second tap; the user had to stop it “a tentoni”.
+- **FAIL UX through Lab 4** microphone recognition opens, but normal stop, swipe-discard and immediate second use were unreliable on physical iPhone.
 
-Lab 4 removes `_fermo` as a stop authority: if `recording` is true, any fresh microphone contact stops immediately; the visible `ferma` control also calls `stopRec()` directly, and semantic/VoiceOver activation follows the same toggle. Swipe-up/left remain optional gestures. This Lab 4 microphone path awaits focused iPhone re-test.
+Lab 5 replaces the input layer instead of tuning another gesture state: `#mic` has no pointer/swipe handlers; its semantic click toggles `startRec()` / `stopRec()`, the global gesture arbiter explicitly exempts microphone controls, and each recording receives a fresh SpeechRecognition object. `ferma` remains a direct STOP fallback and Butta/Tieni own discard/keep. This Lab 5 path awaits one two-consecutive-recordings iPhone re-test.
 
 The old manual/double-tap ensō export is no longer a user action. Monthly chapter closure now automatically derives the ensō, renders it in the monthly recap and archives a PNG in LAB-local IndexedDB. The archive is derived from canonical chapter data and can be regenerated after import; it does not enter backup JSON.
 
 ## 20. Known issues
 
-See `KNOWN-ISSUES.md`. The missing-asset blocker and toast regression are resolved. Real API/iPhone validation is partial; Lab 4 microphone re-test, OCR/offline/quota tests, real month-boundary ensō archival and the EEA/public-distribution model remain open.
+See `KNOWN-ISSUES.md`. Missing assets, toast placement and redundant settings shortcuts are resolved; LCD/OLED scoping is contract-guarded. Real API/iPhone validation is partial; Lab 5 microphone reuse re-test, OCR/offline/quota tests, real month-boundary ensō archival and the EEA/public-distribution model remain open.
 
 ## 21. Diff summary
 
@@ -147,7 +152,7 @@ In particular, independently re-check:
 1. Run the complete LAB package locally and execute the real-key test protocol on desktop browser first.
 2. Run golden/adversarial `peso` and distillation inputs against Gemini.
 3. Test OCR with easy + difficult pages.
-4. Re-test Lab 4 microphone stop, then test standalone iPhone offline/reload/background abort.
+4. Re-test Lab 5 with two consecutive tap-start/tap-stop recordings, then test standalone iPhone offline/reload/background abort.
 5. Freeze the manual-test results in `TEST-REPORT.md` and only then ask Claude to review the branch against baseline.
 6. If accepted, cherry-pick/provider-layer changes into mainline rather than replacing the whole main file blindly.
 

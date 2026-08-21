@@ -1033,7 +1033,7 @@ function pruneForSpace(state){
 /* ======================================================================
    STATO E UTILITÀ
    ====================================================================== */
-const APP_VERSION='v60S.271.1-gemini-lab.4 · 2026-08-21';
+const APP_VERSION='v60S.271.1-gemini-lab.5 · 2026-08-21';
 
 
 /* ══ COSA E CAMBIATO ══════════════════════════════════════════════════════
@@ -1055,9 +1055,9 @@ const APP_VERSION='v60S.271.1-gemini-lab.4 · 2026-08-21';
    da qualcuno. Gli esempi, se servono, si inventano. */
 const NOVITA=[
  {righe:[
-   'Per parlare basta un tocco sul cerchio. Parla, poi toccalo di nuovo per fermare. Se gia usavi il gesto verso l’alto, resta li; anche quello a sinistra per buttare resta li.',
-   'Gli avvisi brevi adesso stanno sopra la barra in fondo allo schermo: non finiscono piu nascosti dietro Parla, Oggi, Diario e Altro.',
-   'L’ensō non chiede piu un gesto o un pulsante per essere conservato: quando un mese si chiude, il suo segno entra da solo nel capitolo e viene archiviato sul dispositivo.'
+   'Parlare torna a essere una cosa sola: tocchi il cerchio per iniziare e lo tocchi ancora per fermare. Ogni nuova registrazione riparte da un microfono nuovo.',
+   'Altro, nella barra in fondo, è l’unica porta normale alle impostazioni: i collegamenti duplicati nelle altre pagine sono spariti.',
+   'Il tema LCD ha una corsia propria: le modifiche di carta restano separate dall’OLED, che continua a essere la base intatta.'
  ]},
  /* v245 — IL CAMPO «da» E STATO TOLTO, e per una ragione che vale come lezione:
     conteneva un numero di versione, e il comando che alza la versione a ogni
@@ -1140,11 +1140,11 @@ const NOVITA=[
  {righe:[
    'Nelle impostazioni le cose ricorrenti si possono finalmente togliere: la \u00d7 si vede. E toccandone una la puoi cambiare, senza perdere da quando la stai facendo.',
    'Tenendo premuto l\u00ed non si apre pi\u00f9 il giardino per sbaglio: il giardino si apre dal mondo, tenendo premuto il cielo.',
-   'E mentre parli, se cambi idea: scorri il dito a sinistra e la registrazione la butto via. Se ci ripensi ancora, c\u2019\u00e8 Rimettila.'
+   'Dopo che hai parlato, Butta e Tieni restano davanti a te: niente gesti nascosti per decidere cosa conservare.'
  ]},
  {righe:[
-   'Mentre parli compare un tasto: toccalo e il microfono resta aperto anche se togli il dito. Per chiudere, tocca il cerchio.',
-   'Prima si doveva far scorrere il dito verso l\u2019alto, e su molti telefoni il gesto non arrivava mai in fondo.'
+   'Il microfono resta aperto dopo il primo tocco e si chiude con il tocco successivo. Il dito non deve restare sullo schermo.',
+   'I vecchi gesti di blocco e trascinamento non servono piu: parlare e fermare sono due tocchi dello stesso controllo.'
  ]},
  {righe:[
    'Sull\u2019aspetto chiaro il mondo attorno al microfono e diventato un filo solo, che si allunga col giorno e chiude il cerchio quando il giorno si chiude.',
@@ -2957,7 +2957,9 @@ const SCATOLA_VOCI={
   nav:'destinazione (n1: 0 parla, 1 oggi, 2 diario, 3 altro)',
   pan:'destinazione, come la vede segnaMondo (stessa scala di nav)',
   mnd:'mondo (n1: 1 vivo, 0 coperto)',
-  mgi:'dito giu sul microfono',
+  mgi:'dito giu sul microfono (storico: Lab 4 e precedenti)',
+  mtp:'tocco microfono (n1: 1 avvia, 2 ferma)',
+  mrx:'riconoscitore rilasciato: pronto per un nuovo uso',
   mav:'avvio del riconoscimento',
   mon:'il microfono e davvero aperto',
   msu:'dito su',
@@ -3308,6 +3310,10 @@ function arbitroDelGesto(opz) {
 
   /* IL CLICK. Non si vieta: si giudica solo quello nato da un contatto. */
   function giudicaClick(e) {
+    /* v275 LAB — IL MICROFONO NON E PIU UNA MACCHINA DI GESTO.
+       Il suo click e l'autorita primaria start/stop e non deve essere vetoato
+       dall'arbitro storico se Safari chiude il pointer con pointercancel. */
+    try{ if(e.target&&e.target.closest&&e.target.closest('#mic,#btn-fermo')) return true; }catch(_){}
     const semantico = !e.detail;          /* 0 = tastiera, lettore di schermo, .click() */
     if (semantico) { registra('gks', 0); return true; }
     const m = scegli(e.target);
@@ -3341,11 +3347,9 @@ function arbitroDelGesto(opz) {
   };
 }
 /* ══ v269.9 — L'ARBITRO ENTRA, E SOLO SU DUE MACCHINE ═══════════════════════
-   La prima integrazione tocca la coppia piu importante e piu dimostrabile:
-   il trascinamento del FOGLIO e il gesto della VOCE, che fino a ieri
-   ascoltavano ENTRAMBI pointermove su window per lo stesso dito. Le altre due
-   macchine (pressione lunga della stanza, pressione lunga del verdetto)
-   restano com'erano: si estendera quando questa avra retto sul telefono.
+   v274: la voce non passa piu da questo arbitro. Il microfono e un button
+   start/stop e non ascolta pointermove. L'arbitro resta soltanto come guardia
+   storica dei contatti dell'interfaccia generale.
 
    IL RITORNO INDIETRO E UNA RIGA. Se sul dispositivo qualcosa non torna,
    ARBITRO_ACCESO=false e il gesto ridiventa esattamente quello della v269.8:
@@ -3359,13 +3363,11 @@ const ARBITRO_ACCESO=true;
 let ARB=null;
 try{
   ARB=arbitroDelGesto({
-    macchine:[{nome:'voce',dove:'#mic',priorita:3},
-              {nome:'foglio',dove:'#app',priorita:1},
+    macchine:[{nome:'foglio',dove:'#app',priorita:1},
               {nome:'mondo',dove:null,priorita:0}],
     suRegistro:function(c,n1,n2){ try{ nota(c,n1,n2); }catch(_){} },
     suCancellazione:function(chi){
       try{
-        if(chi==='voce'&&typeof _endHold==='function') _endHold({type:'pointercancel'});
         if(chi==='foglio'&&typeof window._fogliOraBasta==='function') window._fogliOraBasta();
       }catch(_){}
     }
@@ -3475,19 +3477,13 @@ function segnaMondo(){
      tutto il resto -> oggi                                                */
 function showPane(name){
   const dest = (name==='quest')?'parla':(name==='impostazioni')?'altro':(name==='diario')?'diario':'oggi';
-  if(name==='impostazioni'){
-    try{ const m0=document.querySelector('#app>main');
-      window._primaDiAltro={sez:NAV.corrente,st:m0?m0.scrollTop:0}; }catch(_){}
-  }
   navVai(dest,'showPane');
 }
 
 document.querySelectorAll('nav button').forEach(b=>{
   b.onclick=()=>showPane(b.dataset.tab);
 });
-/* Altro è nascosto: si apre dal Diario e si torna indietro */
-document.querySelector('#open-altro').onclick=()=>showPane('impostazioni');
-{ const ba=document.querySelector('#btn-altro-mondo'); if(ba) ba.onclick=()=>showPane('impostazioni'); }
+/* v274 — Altro si raggiunge soltanto dalla quarta voce della barra. */
 { const ph=document.querySelector('#prog-head'); if(ph) ph.onclick=()=>{
   const sec=document.querySelector('#sec-programma');
   const apre=sec.classList.contains('collapsed');   /* sta per aprirsi */
@@ -3537,16 +3533,7 @@ setTimeout(()=>{ try{
   }
 }catch(_){} },1600);
 
-document.querySelector('#close-altro').onclick=()=>{
-  const r=window._primaDiAltro; window._primaDiAltro=null;
-  /* v270: si torna alla DESTINAZIONE da cui si era entrati, non a una posizione */
-  navVai((r&&r.sez&&r.sez!=='altro')?r.sez:'oggi','chiudi-altro');   /* rimonta Oggi+Diario impilati (mezzo di default) */
-  try{
-    if(r){ /* v270: si torna alla destinazione, non a una posizione */
-      const m=document.querySelector('main');
-      if(m) m.scrollTop=(r.det==='pieno')?r.st:0; }
-  }catch(_){}
-};
+/* v274 — nessun tasto Indietro interno ad Altro: la barra e l'unica navigazione. */
 
 /* ======================================================================
    DETTATURA
@@ -3584,8 +3571,7 @@ try{ if(anzianita(S)>=1&&SR){
 function chiudiRegistrazioneFallita(motivo,msg){
   try{ nota('mko',motivo==='start-sincrono'?1:(motivo==='riavvio-fallito'?3:2)); }catch(_){}
   recording=false;
-  try{ _butta=false; _buttaVia=0; _mostraButta(0); }catch(_){}
-  try{ _fermo=false; _mostraFermo(false); _tastoFermo(false); }catch(_){}
+  try{ _tastoFermo(false); }catch(_){}
   /* la riga che conta: senza, un errore del microfono spegne per sempre la
      reazione ai cambi di dimensione e di orientamento */
   try{ riprendiLavori(); }catch(_){}
@@ -3606,7 +3592,7 @@ function chiudiRegistrazioneFallita(motivo,msg){
      che nessuno lo governasse piu.
      Si azzera onend prima di fermarlo: se no il riavvio automatico riparte
      proprio mentre stiamo chiudendo. */
-  if(rec){ try{ rec.onend=null; rec.stop(); }catch(_){} }
+  if(rec){ const _morto=rec; rec=null; try{ _morto.onend=null; _morto.stop(); }catch(_){} }
   /* v269.6: prima di tutto, le sue parole. Se ce ne sono, la riga della
      rilettura vince sul messaggio d'errore: il guasto glielo diciamo dopo, con
      un avviso di passaggio, ma quello che ha detto lo deve ritrovare. */
@@ -3617,6 +3603,11 @@ function chiudiRegistrazioneFallita(motivo,msg){
   try{ nota('msv',_salve?1:0); }catch(_){}
 }
 function startRec(){
+  if(recording) return;
+  /* v274 — ogni uso parte da un riconoscitore nuovo. Un oggetto SpeechRecognition
+     terminato non viene mai riciclato: su Safari PWA e' la differenza fra
+     "seconda registrazione" e un controllo che sembra morto. */
+  if(rec){ const _vecchio=rec; rec=null; try{ _vecchio.onend=null; _vecchio.abort(); }catch(_){} }
   committedText=''; sessionFinal=''; interimText=''; _pausaDa=0;
   rec=new SR();
   rec.lang=locale(); rec.interimResults=true;
@@ -3693,13 +3684,16 @@ function startRec(){
 function stopRec(){
   try{ nota('mst'); }catch(_){}
   recording=false;
-  try{ _mostraButta(0); _buttaVia=0; }catch(_){}   /* nessun segno del gesto sopravvive alla chiusura */
-  try{ _fermo=false; _mostraFermo(false); _tastoFermo(false); }catch(_){}   /* il fermo non sopravvive alla chiusura */
+  try{ _tastoFermo(false); }catch(_){}
   /* v249: appena il microfono si chiude, i lavori rimandati si fanno - uno
      alla volta, cosi il picco non si sposta soltanto piu in la. */
   try{ riprendiLavori(); }catch(_){}
   /* niente riavvio, ma il commit dell'ultima sessione resta: Android consegna l'ultimo finale DOPO lo stop */
-  if(rec){ rec.onend=function(){ committedText+=sessionFinal; sessionFinal=''; }; try{rec.stop()}catch(_){} }
+  if(rec){
+    const _chiudo=rec; rec=null;
+    _chiudo.onend=function(){ committedText+=sessionFinal; sessionFinal=''; try{ nota('mrx'); }catch(_){} };
+    try{ _chiudo.stop(); }catch(_){ try{ _chiudo.abort(); }catch(__){} }
+  }
   micBtn.classList.remove('rec','arming');
   try{ window._cieloVoce&&window._cieloVoce('quiete'); }catch(_){}   /* il cielo torna a casa */
   sMicOff(); releaseWake();
@@ -3744,230 +3738,55 @@ function presentaRaccolto(seNiente){
   }catch(_){}
   return false;
 }
-/* ── v272 LAB — TOCCO PRIMA, GESTI DOPO.
-     Il gesto principale non deve essere imparato: un tocco apre la voce, il tocco
-     successivo la ferma. La pressione lunga resta compatibile con il comportamento
-     precedente (rilascia = ferma), lo scorrimento in alto continua a lasciare aperto
-     e quello a sinistra continua a buttare. Niente preventDefault né pointer-capture:
-     su iOS possono interrompere l'audio o trasformare il gesto in pointercancel. ── */
-/* ══════ IL FERMO (v250) ═══════════════════════════════════════════════════
-   Tenere premuto va bene per il pensiero corto. Per il diario della sera no:
-   dettare a lungo col dito incollato allo schermo e' scomodo, e ogni cosa che
-   succede al telefono - una rotazione, una notifica - diventa un rischio.
-   Le guide sul parlato lungo dicono la stessa cosa: la pressione continua serve
-   ai messaggi brevi, il fermo serve a chi parla.
-   Il gesto e quello che tutti conoscono e nessuno deve imparare: si alza il dito
-   SENZA staccarlo, e il microfono resta aperto. Da li si parla a mani libere e
-   si chiude toccando.
-   Due cose per non sbagliare gesto: la soglia e alta - quarantaquattro punti,
-   la stessa misura del dito - cosi un tremolio non ferma niente; e il ritorno
-   e' possibile, riabbassando il dito prima di staccare si torna come prima. */
-let _holdActive=false,_pressT0=0,_fermo=false,_holdY0=0,_holdSu=0;
-/* v258 — SCORRI DI LATO PER BUTTARE.
-   Il quarto gesto: quello che permette di RIPENSARCI mentre si sta ancora
-   parlando. Senza, l'unico modo di disdire una registrazione e finirla e poi
-   cercare il bottone - cioe rileggere per intero una cosa che non si voleva.
-   Il gesto e verso sinistra perche verso l'alto c'e gia il fermo: due direzioni
-   diverse per due intenzioni opposte, e non si sbagliano.
-   Niente e mai buttato davvero: il toast tiene «Rimettila» per cinque secondi. */
-let _holdX0=0,_buttaVia=0,_butta=false,_buttatoTxt='';
-const BUTTA_SOGLIA=96;   /* piu della soglia del fermo: buttare deve costare piu che fermare */
-let _pausaDa=0;   /* v251: quando e cominciato il silenzio, per gli a capo */
+/* ══ v274 LAB — IL MICROFONO TORNA A ESSERE UN BOTTONE ═════════════════════
+   Il test reale su iPhone ha chiuso la discussione: swipe, lock, pointercancel,
+   arbitri e soglie stavano facendo fallire l'azione piu semplice dell'app.
 
-function _mostraFermo(on){
-  try{
-    micBtn.classList.toggle('fermo',!!on);
-    micLabel.textContent=on?'Microfono aperto \u00b7 tocca il cerchio per fermare':'';
-    const bf=document.getElementById('btn-fermo');
-    if(bf) bf.classList.toggle('hidden',!recording);   /* il tasto FERMA resta visibile finche la voce e aperta: e il paracadute esplicito del secondo tap */
-  }catch(_){}
-}
-/* il tasto compare appena si comincia a parlare, e sparisce quando si chiude */
+   La macchina di riconoscimento (continuous, pause, recovery, wake lock,
+   trascritto incrementale) resta intatta. Viene rifatto soltanto l'INGRESSO:
+
+       riposo + TAP  -> startRec()
+       aperto + TAP  -> stopRec()
+
+   Nessun pointerdown avvia la voce, nessun pointermove cambia significato,
+   nessun pointercancel decide al posto della persona. Il browser produce un
+   click semantico dal tocco; tastiera e VoiceOver producono lo stesso click.
+   Dopo STOP, Butta/Tieni sono gia visibili: lo swipe a sinistra duplicava un
+   comando esistente. Lo swipe in alto era diventato ridondante dal momento in
+   cui un semplice tap lascia gia il microfono hands-free. */
+let _pausaDa=0;   /* quando e cominciato il silenzio, per gli a capo */
+
 function _tastoFermo(on){
   try{ const bf=document.getElementById('btn-fermo');
     if(bf) bf.classList.toggle('hidden',!on); }catch(_){}
 }
-
-function _startHold(e){
-  if(!SR){ const txt=live.textContent.trim(); if(txt) document.querySelector('#confirm-row').classList.remove('hidden'); return; }
-  /* v273 LAB — LO STOP NON DIPENDE PIU DALLO STATO DEL GESTO.
-     Il difetto visto su iPhone era semplice: il secondo tocco fermava soltanto
-     se `_fermo` era rimasto true. Ma `_fermo` e una proprieta del gesto
-     (swipe/lock), non la verita sul microfono. Su Safari puo cambiare per un
-     pointercancel o per una traiettoria minima e il microfono resta aperto.
-     La verita e `recording`: se la voce e aperta e arriva un NUOVO contatto sul
-     cerchio, quel contatto significa FERMA. Punto. */
-  if(recording&&!_holdActive){
-    _fermo=false; _holdSu=0; _buttaVia=0; _butta=false;
-    try{ _mostraButta(0); _mostraFermo(false); }catch(_){}
-    stopRec();
-    try{ haptic(); }catch(_){}
+function toggleMicrofono(){
+  if(!SR){
+    const txt=live.textContent.trim();
+    if(txt) document.querySelector('#confirm-row').classList.remove('hidden');
     return;
   }
-  if(_holdActive) return;
-  _holdActive=true; _pressT0=Date.now(); try{ nota('mgi'); }catch(_){}
-  _holdY0=(e&&typeof e.clientY==='number')?e.clientY:0;
-  _holdX0=(e&&typeof e.clientX==='number')?e.clientX:0;
-  _buttaVia=0; _butta=false;
-  if(!recording) startRec();   /* avviato dentro il gesto: l'audio di iOS si attiva */
-  /* v270: qui c'era foglioVai('picco') - «il foglio si fa da parte». Adesso il
-     microfono e VISIBILE SOLO dentro Parla: se lo stai toccando, sei gia li.
-     Toglierla non e una pulizia estetica: era l'unica strada per cui un
-     pointerdown poteva cambiare destinazione, e questo banco la vietava. */   /* il foglio si fa da parte: la voce e nel mondo */
+  try{ nota('mtp',recording?2:1); }catch(_){}
+  if(recording) stopRec(); else startRec();
 }
 
-/* ══════ v257 — PERCHE IL FERMO NON SCATTAVA MAI SU iPHONE ═════════════════
-   Il gesto era scritto e non si poteva raggiungere. Alzando il dito, iOS decide
-   che stai scorrendo la pagina e manda un pointercancel - e qui non si puo
-   impedirlo, perche in questo file c'e scritto da tempo che preventDefault e la
-   cattura del puntatore, su iOS, BLOCCANO L'AUDIO del microfono. Quel
-   pointercancel arrivava prima dei quarantaquattro punti e chiudeva tutto.
-   Un gesto che il sistema puo annullare non e un gesto: e una speranza.
+/* Il cerchio e un vero <button>: click e l'evento giusto per tocco, mouse,
+   tastiera e VoiceOver. Niente detail-filter: quello era necessario soltanto
+   quando il pointerdown faceva gia il lavoro e il click sarebbe stato doppio. */
+micBtn.addEventListener('click',function(e){
+  try{ if(e) e.stopPropagation(); }catch(_){}
+  toggleMicrofono();
+});
 
-   Tre modi di arrivare al fermo, e almeno uno regge sempre:
-   1. il dito che sale, come prima - dove funziona;
-   2. il pointercancel che arriva mentre il dito STAVA salendo non chiude piu:
-      ferma. E' il caso di iOS, e adesso invece di perdere la registrazione la
-      salva - il dito si era gia mosso verso l'alto, l'intenzione c'era;
-   3. e soprattutto: appena si comincia a parlare compare un TASTO. Toccarlo
-      ferma il microfono. Un tocco non lo annulla nessun sistema operativo, e
-      soprattutto si VEDE - il gesto migliore del mondo non serve a niente se
-      nessuno sa che esiste. */
-function _muoviHold(e){
-  if(!_holdActive||!recording) return;
-  if(!_holdY0||typeof e.clientY!=='number') return;
-  const su=_holdY0-e.clientY;
-  const via=_holdX0?(_holdX0-e.clientX):0;               /* quanto e andato a sinistra */
-  if(via>_buttaVia) _buttaVia=via;
-  /* di lato o in su: comanda la direzione piu netta, cosi le due intenzioni
-     non si accavallano mai */
-  if(via>28&&via>su){
-    if(_fermo){ _fermo=false; _mostraFermo(false); }
-    _mostraButta(via);
-    return;
-  }
-  if(_butta) _mostraButta(0);                            /* il dito e tornato indietro */
-  if(su>_holdSu) _holdSu=su;              /* quanto e salito, al massimo */
-  if(su>44&&!_fermo){ _fermo=true; _mostraFermo(true); try{ haptic(); }catch(_){} }
-  else if(su<18&&_fermo){ _fermo=false; _mostraFermo(false); }   /* si torna indietro */
-}
-/* il segno mentre il dito scorre: il cerchio si allontana e sbiadisce, e la
-   riga dice cosa sta per succedere. Un gesto senza segno e una trappola. */
-let _buttaSegno=-1;   /* l'ultimo passo disegnato: sotto, non si tocca il DOM */
-function _mostraButta(via){
-  const armato=via>=BUTTA_SOGLIA;
-  if(armato&&!_butta){ try{ haptic(); }catch(_){} }
-  _butta=armato;
-  /* v258 - il dito manda sessanta messaggi al secondo, e sessanta scritture al
-     secondo su un SE mentre il microfono e aperto sono esattamente il tipo di
-     lavoro che faceva cadere il riconoscimento (v249). Si disegna a passi di
-     quattro punti: l'occhio non vede la differenza, il telefono si.
-     E si esce SEMPRE dal segno quando si torna a zero - anche se il dito e
-     tornato indietro piano: un cerchio rimasto storto e' un'app rotta. */
-  const passo=via?Math.round(Math.min(via,BUTTA_SOGLIA)/4):0;
-  if(passo===_buttaSegno) return;
-  _buttaSegno=passo;
-  try{
-    micBtn.classList.toggle('butta',armato);
-    micLabel.classList.toggle('butta',armato);
-    const wrap=document.getElementById('mic-wrap');
-    if(wrap) wrap.classList.toggle('butta',armato);
-    const q=Math.min(1,via/BUTTA_SOGLIA);
-    micBtn.style.transform=via?('translateX('+(-Math.min(via,BUTTA_SOGLIA)*0.34)+'px)'):'';
-    micBtn.style.opacity=via?String(1-q*0.5):'';
-    if(via>28) micLabel.textContent=armato?'Lascia: la butto via':'Scorri a sinistra per buttare';
-    else if(!via&&!_fermo) micLabel.textContent='';
-  }catch(_){}
-}
-/* si butta davvero: il motore si chiude senza consegnare niente, e il testo
-   resta da parte il tempo di un ripensamento. */
-function buttaRegistrazione(){
-  const txt=(committedText+sessionFinal+' '+interimText).replace(/\s+/g,' ').trim();
-  _mostraButta(0); _butta=false; _buttaVia=0;
-  recording=false;
-  try{ _fermo=false; _mostraFermo(false); _tastoFermo(false); }catch(_){}
-  try{ riprendiLavori(); }catch(_){}
-  if(rec){ rec.onend=null; try{ rec.stop(); }catch(_){} }   /* niente commit: quello che si e detto non arriva */
-  micBtn.classList.remove('rec','arming');
-  try{ window._cieloVoce&&window._cieloVoce('quiete'); }catch(_){}
-  try{ sMicOff(); releaseWake(); }catch(_){}
-  try{ if(S.settings.music){ MUSIC.recDuck(false); ORCH.duck(false); ATHEME.duck(false); } }catch(_){}
-  _buttatoTxt=txt;
-  resetCapture();
-  try{ haptic(); }catch(_){}
-  if(txt) toastAnnulla('Buttata','Rimettila',function(){
-    live.textContent=_buttatoTxt; live.classList.add('show'); live.scrollTop=0;
-    committedText=_buttatoTxt; sessionFinal=''; interimText='';
-    document.querySelector('#confirm-row').classList.remove('hidden');
-    micLabel.textContent='Rileggi e raccogli';
-    try{ renderFlow(); }catch(_){}
-  });
-  else toast('Niente da buttare');
-}
-
-/* v272 LAB — la decisione del gesto e' una funzione pura: si puo testare senza
-   microfono, Safari o permessi. La priorita e' intenzionale: buttare > lasciare
-   aperto > fermare. Un tocco breve senza traiettoria e' il gesto primario e
-   lascia il microfono aperto; il secondo tocco lo chiude in _startHold(). */
-function esitoFineGestoVoce(held,annullato,su,via,butta,fermo,attiva){
-  if(butta&&attiva) return 'butta';
-  if(fermo) return 'aperta';
-  if(annullato&&attiva&&su>16&&su>via) return 'aperta';
-  if(attiva&&held<420&&su<16&&via<28) return 'aperta';
-  return attiva?'ferma':'niente';
-}
-
-function _endHold(e){
-  if(!_holdActive) return;
-  try{ nota('msu'); }catch(_){}
-  _holdActive=false;
-  const held=Date.now()-_pressT0;
-  const suMax=_holdSu, viaMax=_buttaVia;
-  const annullato=!!(e&&e.type==='pointercancel');
-  const esito=esitoFineGestoVoce(held,annullato,suMax,viaMax,_butta,_fermo,recording);
-
-  if(esito==='butta'){ buttaRegistrazione(); _holdSu=0; _buttaVia=0; return; }
-
-  /* qualunque traiettoria sia stata disegnata, il cerchio torna dritto prima
-     di decidere se continuare o chiudere. */
-  if(viaMax){ _mostraButta(0); _buttaVia=0; }
-
-  if(esito==='aperta'){
-    _holdSu=0;
-    if(!_fermo){
-      _fermo=true; _mostraFermo(true);
-      try{ haptic(); }catch(_){}
-    }
-    return;
-  }
-
-  _holdSu=0;
-  if(esito==='ferma') stopRec();
-}
-/* v272 LAB: il tasto resta come scorciatoia visibile durante una pressione
-   lunga. Il percorso normale non ne dipende piu: tocco apre, tocco ferma. */
+/* Controllo esplicito di sicurezza: usa la stessa autorita, non una macchina
+   parallela. Se e visibile, recording deve essere true e STOP e immediato. */
 try{
   const bf=document.getElementById('btn-fermo');
   if(bf) bf.onclick=function(e){
-    e.stopPropagation();
-    if(!recording) return;
-    _holdActive=false; _holdSu=0; _fermo=false;
-    stopRec();
-    try{ haptic(); }catch(_){}
+    try{ e.stopPropagation(); }catch(_){}
+    if(recording){ try{ nota('mtp',2); }catch(_){} stopRec(); }
   };
 }catch(_){}
-micBtn.addEventListener('pointerdown',function(e){ if(!mioGesto('voce',e)) return; _startHold(e); });
-/* Tastiera e VoiceOver generano un click semantico senza pointerdown. Il gesto
-   fisico continua a passare dai pointer; detail===0 e la sua alternativa
-   accessibile e deve avere la stessa semantica: avvia / ferma. */
-micBtn.addEventListener('click',function(e){
-  if(e&&e.detail) return;
-  if(!SR) return;
-  if(recording) stopRec(); else startRec();
-});
-window.addEventListener('pointermove',function(e){ if(!mioGesto('voce',e)) return; _muoviHold(e); },{passive:true});
-window.addEventListener('pointerup',function(e){ if(!mioGesto('voce',e)) return; _endHold(e); });
-window.addEventListener('pointercancel',function(e){ if(!mioGesto('voce',e)) return; _endHold(e); });
 document.querySelector('#btn-discard').onclick=()=>{ resetCapture();
   /* v270: buttare via una registrazione ti lascia dove sei. Prima riportava il
      foglio a «mezzo», cioe ti spostava. */ };
@@ -13645,7 +13464,7 @@ const MANO_PASSI=[
   {sel:'#mic',        txt:'Tocca qui e di’ quello che ti passa per la testa. Tocca di nuovo per fermare: resta scritto.'},
   {sel:'#sec-today-quests', txt:'Le cose che dici di voler fare finiscono qui sotto da sole. Nessuno te le cancella se passa una settimana.'},
   {sel:'#nascita-apri', txt:'Se preferisci scriverle a mano invece che dirle, si aggiungono da qui.'},
-  {sel:'#open-altro', txt:'E qui dentro c’è tutto il resto: come si usa, i tuoi dati, e da dove porti via tutto quando vuoi.'}
+  {sel:'#barra a[data-sez="altro"]', txt:'Altro è sempre qui: impostazioni, guida, dati e versione Generativa vivono nella quarta voce della barra.'}
 ];
 let _manoI=0;
 function manoFinita(){

@@ -1,6 +1,6 @@
 # Sentiero Gemini Lab — Architecture
 
-Current LAB build: `v60S.271.1-gemini-lab.4 · 2026-08-21`.
+Current LAB build: `v60S.271.1-gemini-lab.5 · 2026-08-21`.
 
 ## Baseline
 
@@ -52,6 +52,20 @@ Only the adapter knows Google's endpoint, headers, response timeline and model-s
 | Whisper / challenge / seed / chapter / desire helpers | Gemini 3.5 Flash-Lite | short, frequent, bounded outputs |
 
 `Massimo` starts 3.7 Flash for all tasks. `Veloce` starts Flash-Lite and keeps 3.7 as fallback.
+
+## UI theme boundary
+
+```text
+shared DOM + shared domain/behavior
+├─ OLED/classico = base CSS
+└─ LCD/carta     = body.theme-carta override layer
+```
+
+LCD-only canvas modes additionally require the `_lcd` guard. Future LCD visual experiments belong in the marked LCD override lane and are contract-tested for `body.theme-carta` scoping. This deliberately avoids refactoring the mature OLED base.
+
+## Voice input boundary
+
+The SpeechRecognition engine and its transcript/recovery behavior are shared. The microphone input layer is deliberately tiny in Lab 5: semantic click toggles `startRec()` / `stopRec()`; gesture swipes/locks are not part of voice ownership. A new SpeechRecognition object is created for every use.
 
 ## Structured outputs
 

@@ -1,4 +1,4 @@
-# Known Issues — Gemini Lab 4
+# Known Issues — Gemini Lab 5
 
 ## RESOLVED — Baseline static assets
 
@@ -21,15 +21,19 @@ Physical-iPhone tests with the user's own key have passed for connection, one or
 - OCR image request;
 - 429/quota behavior from an actual project.
 
-## HIGH — iPhone microphone stop: Lab 4 fix awaits physical re-test
+## HIGH — iPhone microphone: Lab 5 input rewrite awaits one physical re-test
 
-Real-device history:
+Real-device Lab 4 evidence showed that SpeechRecognition itself opens, but the gesture layer made STOP/discard/reuse unreliable. Lab 5 removes microphone swipe/hold/pointer semantics entirely. The microphone is now a semantic button: first tap starts, second tap stops; `ferma` is an explicit direct STOP fallback; Butta/Tieni handle the post-recording decision. Each start creates a fresh recognizer and stop detaches the old recognizer immediately.
 
-- Lab 2: microphone start/stop friction reported;
-- Lab 3: toast fix **PASS** on the physical iPhone, but the new tap-to-stop path **FAIL UX** — recording could still remain open and the user had to stop it "a tentoni";
-- Lab 4: stop authority no longer depends on `_fermo`/gesture-lock state. While `recording === true`, any fresh contact on the microphone is treated as STOP. A visible `ferma` control also calls `stopRec()` directly, and semantic click/VoiceOver has the same toggle behavior.
+Automated contract tests pass. The issue remains HIGH until the physical iPhone completes **two consecutive recordings** with normal taps.
 
-The Lab 4 code/contract tests pass, but the stop path must be re-tested on the physical iPhone before this issue is closed.
+## RESOLVED — Redundant settings shortcuts
+
+The persistent bottom `Altro` destination is now the only normal user-facing entrance to settings. The duplicate world/top-right and Diary settings shortcuts were removed. Internal programmatic navigation to settings is intentionally preserved for guided flows.
+
+## RESOLVED / GUARDED — OLED vs LCD theme boundary
+
+OLED/classico remains the base CSS. LCD/carta remains a `body.theme-carta` overlay. A dedicated LCD-only override lane plus `lcd_scope_contract.py` protects future LCD refinements from leaking into OLED.
 
 ## RESOLVED — Toast under bottom navigation
 
@@ -37,7 +41,7 @@ Lab 3 moved toast placement above `--barra-h` and raised its stack order. The us
 
 ## MEDIUM — Automatic monthly ensō archive: code-level PASS, month-boundary device test pending
 
-The manual Data-section ensō-export button has been removed. When a monthly chapter closes, Lab 4 now:
+The manual Data-section ensō-export button has been removed. When a monthly chapter closes, the LAB now:
 
 1. derives the month ensō from the same stored chapter/pietre data;
 2. renders it in the monthly chapter itself;
@@ -50,7 +54,7 @@ The image is derived data and does not enter Sentiero state or backup JSON. Brow
 
 Still pending or not fully verified:
 
-- Lab 4 microphone stop behavior;
+- Lab 5 tap-stop + immediate second-recording behavior;
 - camera/photo picker + OCR;
 - offline reload;
 - service-worker upgrade/coexistence behavior;

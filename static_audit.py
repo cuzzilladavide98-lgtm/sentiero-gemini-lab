@@ -25,7 +25,7 @@ REQUIRED_INDEX=[
     "store:false",
 ]
 REQUIRED_SW=[
-    "sentiero-gemini-lab-271-2",
+    "sentiero-gemini-lab-271-5",
     "LAB_CACHE_PREFIX",
     "generativelanguage.googleapis.com",
 ]
