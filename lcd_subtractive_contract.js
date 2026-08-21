@@ -6,8 +6,10 @@ assert(!idx.includes('id="sw-inkmondo"') && !idx.includes('id="sw-inkgiardino"')
 const a=idx.indexOf('LCD-LAB-OVERRIDES-START'), b=idx.indexOf('LCD-LAB-OVERRIDES-END',a);
 assert(a>=0&&b>a,'LCD override lane missing');
 const lane=idx.slice(a,b);
-for(const needle of ['box-shadow:none !important','backdrop-filter:none !important','background:none !important','--lcd-supporto']){
+for(const needle of ['box-shadow:none !important','backdrop-filter:none !important','body.theme-lcd','--bg:#151612']){
   assert(lane.includes(needle),'subtractive LCD rule missing: '+needle);
 }
-assert(idx.includes("document.body.classList.add('theme-carta','ink-mondo','ink-giardino')"),'prepaint LCD ink classes missing');
+assert(idx.includes("document.body.classList.add('theme-lcd','ink-mondo','ink-giardino')"),'prepaint LCD ink classes missing');
+assert(!idx.includes("classList.add('theme-carta','ink-mondo'"),'legacy paper theme must not be prepainted');
+assert(idx.includes("document.body.classList.remove('theme-carta')"),'runtime must retire legacy paper class');
 console.log('PASS: LCD is automatic subtractive/ink mode and OLED remains outside its scoped lane');

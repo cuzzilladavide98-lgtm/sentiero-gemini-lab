@@ -1,4 +1,4 @@
-# Test Report — Sentiero Gemini Lab 5
+# Test Report — Sentiero Gemini Lab 7
 
 Date: 2026-08-21  
 Baseline: `v60S.271.1 · 2026-08-20`  
@@ -143,3 +143,23 @@ User-reported on the installed Home Screen PWA:
 - diagnostics aggregate Gemini calls/tokens/retries without prompt/response content.
 
 The Stanza/OCR physical test remains pending until the real evening gate opens.
+
+
+## Lab 6 physical-device rejection / Lab 7 regression fix
+
+### Lab 6 physical iPhone — FAIL
+
+- LCD: user reported no perceptible change from previous Carta theme. Diagnostic confirms Lab 6 generation was actually loaded; this is not accepted as a cache issue.
+- Stanza OCR: failed in both user-selected Bilanciato and Massimo, before token accounting. Safe diagnostics recorded one API request, zero success, zero input/output tokens.
+
+### Root-cause tests added/fixed in Lab 7
+
+- runtime LCD class is `theme-lcd`; `theme-carta` is explicitly removed and cannot prepaint;
+- LCD substrate differs from OLED and the dedicated lane contains only `body.theme-lcd` selectors;
+- Bilanciato OCR starts Flash-Lite, Max OCR starts 3.7;
+- media requests route to `/v1beta/interactions`;
+- preferred-model 403 falls through to the second model;
+- 401 remains a terminal key failure;
+- safe diagnostics expose last technical Gemini task/model/status records without prompt/response/key.
+
+Automated regression suite: PASS. Physical Lab 7 LCD/OCR acceptance: **PENDING**.

@@ -47,11 +47,12 @@ Only the adapter knows Google's endpoint, headers, response timeline and model-s
 | Distillation | Gemini 3.7 Flash | domain-critical extraction + `peso` |
 | Observer | Gemini 3.7 Flash | long temporal context |
 | Fruit | Gemini 3.7 Flash | synthesis quality |
-| OCR | Gemini 3.7 Flash | multimodal accuracy |
+| OCR — Bilanciato | Gemini 3.5 Flash-Lite → 3.7 Flash | proven reachable key path first; multimodal document parsing + fallback |
+| OCR — Massimo | Gemini 3.7 Flash → 3.5 Flash-Lite | quality-first, with real fallback |
 | Period distillation | Gemini 3.7 Flash | long synthesis |
 | Whisper / challenge / seed / chapter / desire helpers | Gemini 3.5 Flash-Lite | short, frequent, bounded outputs |
 
-`Massimo` starts 3.7 Flash for all tasks. `Veloce` starts Flash-Lite and keeps 3.7 as fallback.
+`Massimo` starts 3.7 Flash for heavy/OCR work. `Bilanciato` and `Veloce` start Flash-Lite and keep 3.7 as fallback. Lab 7 fixes the earlier bug where Bilanciato and Massimo were identical for heavy tasks.
 
 ## UI theme boundary
 
@@ -166,3 +167,8 @@ The LCD lane follows a subtraction rule:
 - do not modify OLED selectors to achieve LCD appearance.
 
 `--lcd-supporto` isolates the substrate color from the rendering philosophy: the current support is light paper, but a future dark/mid-tone reflective simulation can change the substrate without reintroducing emission effects.
+
+
+## Media endpoint
+
+Lab 7 separates transport version from domain routing: ordinary text/structured calls retain the already device-proven `https://generativelanguage.googleapis.com/v1/interactions`; media/OCR uses `https://generativelanguage.googleapis.com/v1beta/interactions`, matching Google's current REST multimodal examples. Both remain behind the same provider-neutral `aiCall()` adapter.

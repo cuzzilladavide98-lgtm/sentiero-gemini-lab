@@ -2,7 +2,7 @@
 
 ## 1. Executive summary
 
-Current review milestone: `v60S.271.1-gemini-lab.6 · 2026-08-21`. This is an experimental migration branch of Sentiero from Anthropic + two local ML/LLM experiments to Google Gemini, while preserving Sentiero's deterministic offline engine. The branch introduces a provider-neutral AI layer, structured-output contracts, Gemini multimodal OCR, explicit quota/error handling, secret separation, LAB storage/cache isolation, and a hardened `peso` boundary.
+Current review milestone: `v60S.271.1-gemini-lab.7 · 2026-08-21`. This is an experimental migration branch of Sentiero from Anthropic + two local ML/LLM experiments to Google Gemini, while preserving Sentiero's deterministic offline engine. The branch introduces a provider-neutral AI layer, structured-output contracts, Gemini multimodal OCR, explicit quota/error handling, secret separation, LAB storage/cache isolation, and a hardened `peso` boundary.
 
 ## 2. Baseline
 
@@ -34,7 +34,7 @@ Domain → deterministic JS (preserved)
 
 See `GEMINI-ARCHITECTURE.md`.
 
-Lab 5 additionally narrows two UI boundaries after physical-iPhone feedback: microphone input is now tap-only with a fresh recognizer per use, and the persistent `Altro` tab is the sole normal settings entrance. OLED remains base CSS while LCD is a guarded `body.theme-carta` overlay with a contract-tested future override lane.
+Lab 5 additionally narrows two UI boundaries after physical-iPhone feedback: microphone input is now tap-only with a fresh recognizer per use, and the persistent `Altro` tab is the sole normal settings entrance. OLED remains base CSS. After Lab 6 was visually rejected on-device, LCD no longer activates the historical `body.theme-carta` light overlay: Lab 7 uses a separate `body.theme-lcd` dark-matte subtractive layer.
 
 ## 6. Files modified
 
@@ -109,7 +109,7 @@ Generative content is sent directly from the browser to Google using the user's 
 
 ## 18. Tests
 
-See `TEST-REPORT.md`. Static, syntax, eradication, secret/cache isolation and deterministic `peso` tests pass. Real iPhone tests additionally passed Gemini connection, one ordinary distillation, one grief/`peso` case and the toast correction. Lab 4 microphone real-device testing proved that recognizer start works but stop/discard/reuse UX does not. Lab 5 therefore removes microphone gesture ownership entirely and uses tap-only start/stop with a fresh recognizer per use. OCR has a static/data-flow contract, but actual image quality and camera-picker behavior still require a real photo test after the Stanza time gate opens.
+See `TEST-REPORT.md`. Static, syntax, eradication, secret/cache isolation and deterministic `peso` tests pass. Real iPhone tests additionally passed Gemini connection, one ordinary distillation, one grief/`peso` case and the toast correction. Lab 4 microphone real-device testing proved that recognizer start works but stop/discard/reuse UX does not. Lab 5 therefore removes microphone gesture ownership entirely and uses tap-only start/stop with a fresh recognizer per use. Lab 6 real Stanza OCR failed before any tokens were returned. Lab 7 changes multimodal transport to the currently documented `/v1beta/interactions`, makes Bilanciato/Max heavy routing genuinely different, and falls through model-specific 400/403/404 failures. Real OCR must be re-tested; static contracts alone are not acceptance.
 
 ## 19. Manual testing
 
@@ -127,7 +127,7 @@ The old manual/double-tap ensō export is no longer a user action. Monthly chapt
 
 ## 20. Known issues
 
-See `KNOWN-ISSUES.md`. Missing assets, toast placement and redundant settings shortcuts are resolved; LCD/OLED scoping is contract-guarded. Real API/iPhone validation is partial; Lab 5 microphone reuse re-test, OCR/offline/quota tests, real month-boundary ensō archival and the EEA/public-distribution model remain open.
+See `KNOWN-ISSUES.md`. Missing assets, toast placement, microphone and redundant settings shortcuts are resolved on physical iPhone; offline base behavior also passed. Lab 6 LCD and OCR both failed device acceptance. Lab 7 contains corrections but requires fresh physical-iPhone acceptance. Real month-boundary ensō archival, quota behavior and the EEA/public-distribution model remain open.
 
 ## 21. Diff summary
 
@@ -181,3 +181,8 @@ Physical iPhone reports received from the user on 2026-08-21:
 - Stanza/OCR remains pending until the product's real 19:00 gate opens.
 
 Lab 6 additionally promotes LCD ink rendering from experiment to default LCD behavior, removes the user-facing ink toggles, and makes import transactional with read-after-write verification and rollback to the pre-import state on persistence failure.
+
+
+### Lab 7 correction note for reviewer
+
+Do not treat Lab 6's automated LCD/OCR PASS labels as evidence. Physical testing invalidated them. Diagnostic evidence confirms the user was on Lab 6 / SW 271006, so cache staleness is not an explanation. Review Lab 7 specifically for: (a) the retirement of runtime `theme-carta` in favor of `theme-lcd`; (b) media endpoint selection; (c) distinct Balanced vs Max heavy routing; (d) 403/400/404 fallback semantics; and (e) safe diagnostic observability without content leakage.

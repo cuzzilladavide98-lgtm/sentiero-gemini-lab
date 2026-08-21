@@ -393,3 +393,41 @@ The Stanza/OCR physical test remains time-gated by the product until the evening
 
 - APP: `v60S.271.1-gemini-lab.6 · 2026-08-21`
 - SW cache: `sentiero-gemini-lab-271-6`
+
+
+## 2026-08-21 — gemini-lab.7: Lab 6 device failure correction
+
+### Physical-iPhone evidence that invalidated two Lab 6 claims
+
+The user tested the actual `gemini-lab.6` Home Screen PWA after the 19:00 Stanza gate. Diagnostics reported HTML generation 6000 / Lab 6 and service worker `271006`, so this was **not a stale-cache false negative**.
+
+- **LCD visual result: FAIL.** User reported it was perceptually identical to the prior Carta theme. Root cause: Lab 6 kept activating the historical `body.theme-carta` light overlay and merely made already-existing ink prototypes automatic. On a state where those prototypes had already been used, the visible delta could be effectively zero.
+- **Stanza OCR: FAIL.** Both user-selected Bilanciato and Massimo failed before any tokens were returned. Diagnostics showed 1 Gemini operation / 1 API request / 0 success / 0 input-output tokens. Root causes found in code:
+  1. `balanced.heavy` and `max.heavy` were identical (`3.7 -> 3.5-lite`), so changing the UI lever did not actually change OCR's first model;
+  2. media calls used the generic `/v1/interactions` path although current Google multimodal REST examples document `/v1beta/interactions`;
+  3. a model-specific 403 was classified as a dead key and stopped fallback, even though the same key had already been proven against Flash-Lite;
+  4. safe diagnostics aggregated failures but did not preserve the last task/model/HTTP class, making the first device failure unnecessarily opaque.
+
+### Lab 7 LCD correction
+
+- Persistent setting value remains `uiTheme:"carta"` only for state compatibility.
+- Runtime no longer activates `body.theme-carta`. That historical light/ivory CSS remains dormant.
+- LCD now activates `body.theme-lcd`, starting from OLED/base CSS and subtracting emission.
+- New substrate is dark matte graphite (`#151612` / `#181915`), not white paper.
+- Backdrop blur, surface glow, luminous shadows and decorative bloom are removed in a dedicated LCD lane.
+- Sky LCD branch now draws flat pigment dots only: no halos, rings or diffraction crosses.
+- Garden pigment palette is remapped for a dark reflective substrate while staying non-glowing.
+- OLED selectors/runtime remain outside the LCD lane.
+
+### Lab 7 OCR correction
+
+- Text/structured calls keep the already device-proven `/v1/interactions` route.
+- Media/OCR calls use Google's currently documented multimodal REST route `/v1beta/interactions`.
+- `Bilanciato` heavy routing now starts with multimodal `gemini-3.5-flash-lite`, which the user's key already proved reachable; fallback is 3.7.
+- `Massimo` starts with `gemini-3.7-flash` and falls back to Flash-Lite. The two modes therefore finally differ for OCR.
+- 400/403/404 model/capability failures fall through to the next configured model instead of prematurely declaring the key invalid. 401 remains terminal key failure.
+- Safe diagnostics now include the last eight Gemini technical records (task/model/error class/HTTP/attempt count only; no prompt, response or key).
+
+### Verification
+
+Automated suites pass after the correction: baseline hashes, syntax, Anthropic/local-ML eradication, provider contracts, media endpoint routing, model fallback including preferred-model 403, OCR data-flow, `peso`, microphone, offline/state contracts, ensō, LCD/OLED isolation and assets. Physical iPhone re-test is still required for both Lab 7 LCD perception and real OCR.

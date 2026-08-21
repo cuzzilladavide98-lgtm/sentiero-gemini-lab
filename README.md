@@ -13,9 +13,12 @@ node tests/ocr_contract.js
 node tests/enso_auto_contract.js
 node tests/mic_ux_contract.js
 python tests/lcd_scope_contract.py
+python tests/lcd_visual_delta_contract.py
+node tests/lcd_subtractive_contract.js
+node tests/persistence_contract.js
 python tests/asset_contract.py
 ```
 
-The suite checks the original-baseline hashes when mounted, Anthropic/local-ML eradication, Gemini adapter/contracts, secret/export isolation, `peso`, OCR data flow, automatic monthly ensō archive, PWA assets/cache isolation, the tap-only reusable microphone input contract, and the explicit LCD/OLED style boundary.
+The suite checks the original-baseline hashes when mounted, Anthropic/local-ML eradication, Gemini adapter/contracts, secret/export isolation, `peso`, OCR data flow, automatic monthly ensō archive, PWA assets/cache isolation, the tap-only reusable microphone input contract, and the explicit LCD/OLED style boundary, a measurable LCD visual delta, subtractive anti-emission rules, and transactional persistence/rollback.
 
 Physical iPhone tests are still required for Web Speech/Safari behavior, Home Screen PWA lifecycle, camera permissions/OCR image quality, and the time-gated Stanza.

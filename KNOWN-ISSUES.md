@@ -1,4 +1,4 @@
-# Known Issues — Gemini Lab 6
+# Known Issues — Gemini Lab 7
 
 ## RESOLVED — Baseline static assets
 
@@ -18,7 +18,7 @@ Physical-iPhone tests with the user's own key have passed for connection, one or
 
 - broader `peso` golden/adversarial set against Gemini;
 - observer/fruit/whisper quality;
-- OCR image request;
+- **Lab 6 OCR image request FAILED on physical iPhone before any tokens were returned; Lab 7 route/fallback correction awaits re-test**;
 - 429/quota behavior from an actual project.
 
 ## RESOLVED — iPhone microphone
@@ -34,9 +34,9 @@ Both passed. Swipe/hold semantics remain deleted; `Butta` / `Tieni` are the only
 
 The persistent bottom `Altro` destination is now the only normal user-facing entrance to settings. The duplicate world/top-right and Diary settings shortcuts were removed. Internal programmatic navigation to settings is intentionally preserved for guided flows.
 
-## RESOLVED / GUARDED — OLED vs LCD theme boundary
+## HIGH — Lab 7 LCD needs physical visual acceptance
 
-OLED/classico remains the untouched base CSS. LCD/carta is now explicitly **subtractive**: choosing LCD automatically activates the existing ink-rendering paths for sky/microphone/garden and removes emission cues such as glow, bloom, glass blur and decorative luminous shadows. The old experimental ink toggles were removed. A dedicated LCD-only override lane plus `lcd_scope_contract.py` protects refinements from leaking into OLED.
+Lab 6's LCD claim was rejected by the physical-iPhone test: it still activated the historical light `body.theme-carta` overlay and was perceptually unchanged. Lab 7 retires that runtime class and introduces `body.theme-lcd`: dark graphite substrate, OLED/base structure minus emission, flat-pigment sky and no glow/blur lane. Automated isolation/delta contracts pass, but **do not mark the LCD redesign resolved until the user sees a material difference on the actual LCD iPhone**.
 
 ## RESOLVED — Toast under bottom navigation
 
@@ -57,7 +57,7 @@ The image is derived data and does not enter Sentiero state or backup JSON. Brow
 
 Still pending or not fully verified:
 
-- camera/photo picker + OCR;
+- Lab 7 camera/photo picker + OCR re-test after Lab 6 failed;
 - service-worker upgrade/coexistence behavior across further releases;
 - abort while backgrounding an active Gemini request.
 

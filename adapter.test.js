@@ -43,6 +43,12 @@ const fruitSchema={type:'object',additionalProperties:false,properties:{frutto:{
   assert.strictEqual(m.logs.at(-1).api,1);
   console.log('[PASS] adapter success + v1 endpoint + key/header + structured output + 3.7 thinking');
 
+  // Media requests use Google's documented v1beta Interactions endpoint.
+  m=make(async()=>success('pagina','gemini-3.5-flash-lite'));
+  r=await m.aiCall({task:'ocr',media:true,models:['gemini-3.5-flash-lite'],user:[{type:'image',mime_type:'image/jpeg',data:'AA=='},{type:'text',text:'x'}]});
+  assert.strictEqual(r.err,undefined); assert.strictEqual(m.calls[0].url,'https://generativelanguage.googleapis.com/v1beta/interactions');
+  console.log('[PASS] media route -> documented v1beta Interactions endpoint');
+
   // 429 once: retry exactly once, with actual API attempt count preserved.
   m=make(async(_u,_o,n)=>n===1?response(429,{error:{message:'rate limit'}},'0'):success('ok'));
   r=await m.aiCall({task:'x',models:['gemini-3.5-flash-lite'],user:'x'});
@@ -58,8 +64,14 @@ const fruitSchema={type:'object',additionalProperties:false,properties:{frutto:{
   // Missing preferred model: fall through to second model without losing attempt accounting.
   m=make(async(_u,opt,n)=>n===1?response(404,{error:{message:'model not found'}}):success('second','gemini-3.5-flash-lite'));
   r=await m.aiCall({task:'x',models:['gemini-3.7-flash','gemini-3.5-flash-lite'],user:'x'});
-  assert.strictEqual(r.err,undefined); assert.strictEqual(r.attempts,2); assert.strictEqual(m.calls.length,2); assert(/assente/.test(r.salti)); assert.strictEqual(m.logs.at(-1).api,2);
+  assert.strictEqual(r.err,undefined); assert.strictEqual(r.attempts,2); assert.strictEqual(m.calls.length,2); assert(/404/.test(r.salti)); assert.strictEqual(m.logs.at(-1).api,2);
   console.log('[PASS] model fallback + attempt accounting');
+
+  // A model-specific 403 must not be misreported as a dead key if another model can answer.
+  m=make(async(_u,_o,n)=>n===1?response(403,{error:{message:'model access denied'}}):success('fallback','gemini-3.5-flash-lite'));
+  r=await m.aiCall({task:'ocr',media:true,models:['gemini-3.7-flash','gemini-3.5-flash-lite'],user:'x'});
+  assert.strictEqual(r.err,undefined); assert.strictEqual(r.attempts,2); assert(/403/.test(r.salti));
+  console.log('[PASS] 403 on preferred model falls through instead of killing valid key');
 
   // Authentication and schema failures stop safely.
   m=make(async()=>response(401,{error:{message:'invalid key'}}));
