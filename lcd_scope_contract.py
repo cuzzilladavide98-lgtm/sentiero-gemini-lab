@@ -10,7 +10,9 @@ def ok(cond,msg):
 ok('CSS di base È l’OLED' in s or 'CSS di base E\' l\'OLED' in s or "CSS di base e l'OLED" in s, 'OLED-base design contract comment missing')
 ok("document.body.classList.toggle('theme-carta',S.settings.uiTheme==='carta')" in s, 'theme-carta toggle not driven by uiTheme=carta')
 ok("const _lcd=S.settings.uiTheme==='carta';" in s, 'LCD JS guard missing')
-ok("_lcd&&!!S.settings.inkMondo" in s and "_lcd&&!!S.settings.inkGiardino" in s, 'canvas ink modes can escape LCD theme')
+ok("document.body.classList.toggle('ink-mondo',_lcd)" in s and "document.body.classList.toggle('ink-giardino',_lcd)" in s,
+   'LCD ink modes are not automatic')
+ok("sw-inkmondo" not in s and "sw-inkgiardino" not in s, 'obsolete experimental ink toggles still exposed')
 
 start='LCD-LAB-OVERRIDES-START'
 end='LCD-LAB-OVERRIDES-END'

@@ -1033,7 +1033,7 @@ function pruneForSpace(state){
 /* ======================================================================
    STATO E UTILITÀ
    ====================================================================== */
-const APP_VERSION='v60S.271.1-gemini-lab.5 · 2026-08-21';
+const APP_VERSION='v60S.271.1-gemini-lab.6 · 2026-08-21';
 
 
 /* ══ COSA E CAMBIATO ══════════════════════════════════════════════════════
@@ -1461,6 +1461,7 @@ window.manoAlLavoro=manoAlLavoro;
      non un effetto collaterale.
    Difeso da provaChiunque, sezione D2. */
 const LS='sentiero-gemini-lab-v1';
+const LS_PRE_IMPORT='sentiero-gemini-lab-pre-import';
 const GEMINI_KEY_LS='sentiero-gemini-lab-gemini-key';
 let GEMINI_KEY='';
 try{ GEMINI_KEY=String(localStorage.getItem(GEMINI_KEY_LS)||'').trim(); }catch(_){}
@@ -1531,6 +1532,13 @@ function load(){
     const bak=safeGet(LS+'-bak');
     if(bak!=null){ try{ raw=JSON.parse(bak); fromBak=true; }catch(_){ raw=null; } }
   }
+  /* Gemini Lab 6 — terza rete: prima di ogni import conserviamo lo stato
+     precedente. Se sia il principale sia il backup automatico sono illeggibili,
+     questa fotografia e l'ultimo posto sensato da cui ripartire. */
+  if(raw===null){
+    const pre=safeGet(LS_PRE_IMPORT);
+    if(pre!=null){ try{ raw=JSON.parse(pre); fromBak=true; }catch(_){ raw=null; } }
+  }
   /* v252: il registro adesso vive per conto suo. Chi aggiorna da una versione
      vecchia ce l'ha ancora dentro lo stato: lo si prende di li quella volta, e
      da allora in poi sta nella sua chiave. Nessuno perde niente. */
@@ -1586,6 +1594,7 @@ function _scriviStato(){
     if(!ok) toast('Memoria piena o navigazione privata: dati non salvati');
   }
   finally{ S.registro=reg; }
+  return ok;
 }
 
 function _scriviRegistro(){
@@ -1595,8 +1604,9 @@ function _scriviRegistro(){
 function salvaSubito(){
   if(_salvaT){ clearTimeout(_salvaT); _salvaT=null; }
   _daSalvare=false;
-  _scriviStato();
+  const ok=_scriviStato();
   _scriviRegistro();
+  return ok;
 }
 
 function save(){
@@ -3113,6 +3123,19 @@ function diagnosticaSicura(){
       baseLinguistica:(S&&S.baseLing)?1:0
     };
   }catch(_){}
+  /* Solo contatori tecnici del giorno: nessun prompt, risposta o contenuto. */
+  try{
+    const tk=todayKey(), rr=(S.registro||[]).filter(e=>e&&e.tipo==='gemini'&&String(e.t||'').slice(0,10)===tk);
+    d.geminiOggi={
+      operazioni:rr.length,
+      richiesteApi:rr.reduce((n,e)=>n+(Number.isFinite(e.api)?e.api:0),0),
+      riuscite:rr.filter(e=>e.msg==='ok').length,
+      fallite:rr.filter(e=>e.msg!=='ok').length,
+      inputToken:rr.reduce((n,e)=>n+(Number.isFinite(e.tin)?e.tin:0),0),
+      outputToken:rr.reduce((n,e)=>n+(Number.isFinite(e.tout)?e.tout:0),0),
+      retry:rr.reduce((n,e)=>{ const m=String(e.salti||'').match(/retry:(\d+)/); return n+(m?Number(m[1]):0); },0)
+    };
+  }catch(_){}
   try{ scatolaScrivi(); d.scatola={voci:SCATOLA_VOCI,sessione:_scatolaSes,nastro:_scatola.slice(-SCATOLA_TETTO)}; }catch(_){}
   return d;
 }
@@ -3520,8 +3543,6 @@ document.querySelector('#nov-ok').onclick=()=>{
   try{ document.getElementById('novita').classList.add('hidden'); }catch(_){}
   S.vistoVersione=APP_VERSION; save();
 };
-document.querySelector('#sw-inkmondo').onclick=()=>{ S.settings.inkMondo=!S.settings.inkMondo; save(); applyTheme(); renderSettings(); };
-document.querySelector('#sw-inkgiardino').onclick=()=>{ S.settings.inkGiardino=!S.settings.inkGiardino; save(); applyTheme(); renderSettings(); };
 document.querySelectorAll('#seg-anim button').forEach(b=>{
   b.onclick=()=>{ S.settings.anim=(b.dataset.anim==='sempre')?'sempre':'auto'; save(); applyTheme(); renderSettings(); };
 });
@@ -9011,11 +9032,15 @@ function applyTheme(){ try{
      dentro il tema scuro - cioe la cosa che non doveva succedere mai.
      La classe non si mette se l'aspetto non e Carta. Punto. */
   const _lcd=S.settings.uiTheme==='carta';
-  document.body.classList.toggle('ink-mondo',_lcd&&!!S.settings.inkMondo);
+  /* Gemini Lab 6 — LCD per sottrazione: le vecchie prove d'inchiostro
+     diventano il comportamento standard del tema LCD. Le classi restano come
+     dettaglio d'implementazione per non riscrivere i motori canvas, ma non sono
+     piu una preferenza utente. */
+  document.body.classList.toggle('ink-mondo',_lcd);
   /* il cielo si ridipinge da solo ogni cinque minuti. Cambiando aspetto
      resterebbe quello di prima fino allo scadere: si chiede subito. */
   try{ if(typeof window._ridipingiCielo==='function') window._ridipingiCielo(); }catch(_){}
-  document.body.classList.toggle('ink-giardino',_lcd&&!!S.settings.inkGiardino);
+  document.body.classList.toggle('ink-giardino',_lcd);
   try{
     const carta=S.settings.uiTheme==='carta';
     const mt=document.querySelector('meta[name="theme-color"]');
@@ -12373,8 +12398,6 @@ function renderSettings(){
     if(bn&&!bn.textContent){ const n=bancoPacchetti().length; bn.textContent=n?(n+' pacchetti conservati, pronti da rigiocare.'):'Nessun pacchetto conservato ancora.'; } }catch(_){}
   document.querySelector('#sw-notif').classList.toggle('on',S.settings.notif);
   document.querySelector('#sw-geo').classList.toggle('on',S.settings.geo);
-  document.querySelector('#sw-inkmondo').classList.toggle('on',!!S.settings.inkMondo);
-  document.querySelector('#sw-inkgiardino').classList.toggle('on',!!S.settings.inkGiardino);
   document.querySelectorAll('#seg-theme button').forEach(b=>b.classList.toggle('on',b.dataset.theme===S.settings.theme));
   document.querySelectorAll('#seg-uitheme button').forEach(b=>b.classList.toggle('on',b.dataset.uitheme===(S.settings.uiTheme||'classico')));
   document.querySelectorAll('#seg-anim button').forEach(b=>b.classList.toggle('on',b.dataset.anim===(S.settings.anim||'auto')));
@@ -12382,8 +12405,10 @@ function renderSettings(){
 
   try{ const n=document.querySelector('#gemini-usage-note'); if(n){
     const tk=todayKey(), rr=(S.registro||[]).filter(e=>e&&e.tipo==='gemini'&&String(e.t||'').slice(0,10)===tk);
-    const ok=rr.filter(e=>e.msg==='ok').length, api=rr.reduce((n,e)=>n+(Number.isFinite(e.api)?e.api:1),0);
-    n.textContent=rr.length?('Oggi: '+api+' chiamate API Gemini · '+rr.length+' operazioni ('+ok+' riuscite, '+(rr.length-ok)+' fallite)'):'Oggi: nessuna chiamata API Gemini';
+    const ok=rr.filter(e=>e.msg==='ok').length, api=rr.reduce((n,e)=>n+(Number.isFinite(e.api)?e.api:0),0);
+    const retry=rr.reduce((n,e)=>{ const m=String(e.salti||'').match(/retry:(\d+)/); return n+(m?Number(m[1]):0); },0);
+    n.textContent=rr.length?('Oggi: '+api+' richieste Gemini · '+ok+' riuscite'+(retry?(' · '+retry+' retry'):'')+(rr.length-ok?(' · '+(rr.length-ok)+' fallite'):''))
+      :'Oggi: nessuna richiesta Gemini';
   } }catch(_){}
   const mdl=(S.settings.aiModel)||'balanced';
   document.querySelectorAll('#seg-model button').forEach(b=>b.classList.toggle('on',b.dataset.model===mdl));
@@ -13205,19 +13230,42 @@ document.querySelector('#import-file').onchange=e=>{
   const f=e.target.files[0]; if(!f) return;
   const r=new FileReader();
   r.onload=()=>{
+    let prima=null, mutato=false;
     try{
       const parsed=JSON.parse(r.result);
       if(!parsed||typeof parsed!=='object'||Array.isArray(parsed)) throw new Error('shape');
       const nq=Array.isArray(parsed.quests)?parsed.quests.length:0;
       const nd=Array.isArray(parsed.diary)?parsed.diary.length:0;
       const when=parsed.lastSealed||parsed.lastDayInit||'';
-      const ok=confirm('Importare questo backup?\n\n'+nq+' quest · '+nd+' voci di diario'+(when?('\nUltimo giorno: '+when):'')+'\n\nSostituirà TUTTI i dati attuali su questo telefono. Operazione non annullabile.');
+      const ok=confirm('Importare questo backup?\n\n'+nq+' quest · '+nd+' voci di diario'+(when?('\nUltimo giorno: '+when):'')+'\n\nSostituirà TUTTI i dati attuali su questo telefono.');
       if(!ok){ toast('Import annullato: dati intatti'); return; }
-      try{ localStorage.setItem('sentiero-gemini-lab-pre-import',JSON.stringify(S)); }catch(_){}   /* rete di sicurezza: lo stato precedente resta a disposizione */
-      S=sanitizeState(parsed,defaultState);
-      initDay(); save(); render();
+
+      /* Gemini Lab 6 — IMPORT TRANSAZIONALE.
+         Prima fotografia, poi stato nuovo, poi scrittura e rilettura. Se anche
+         un solo passaggio fallisce, si rimette la fotografia precedente. La
+         chiave Gemini e fuori da S e quindi non entra mai nella transazione. */
+      prima=JSON.stringify(S);
+      try{ localStorage.setItem(LS_PRE_IMPORT,prima); }catch(_){}
+      const prossimo=sanitizeState(parsed,defaultState);
+      S=prossimo; mutato=true;
+      initDay();
+      if(!salvaSubito()) throw new Error('persist');
+      const verifica=safeGet(LS);
+      if(!verifica) throw new Error('verify-empty');
+      JSON.parse(verifica);  /* se non si rileggono i dati appena scritti, rollback */
+      render();
       toast(GEMINI_KEY?'Backup importato. La chiave Gemini è rimasta al suo posto':'Backup importato');
-    }catch(_){ toast('File non valido o non leggibile'); }
+    }catch(_){
+      if(mutato&&prima){
+        try{
+          S=sanitizeState(JSON.parse(prima),defaultState);
+          salvaSubito(); render();
+          toast('Import non riuscito: i dati precedenti sono stati ripristinati');
+          return;
+        }catch(__){}
+      }
+      toast('File non valido o non leggibile');
+    }
   };
   r.onerror=()=>{ toast('Lettura del file non riuscita'); };
   r.readAsText(f);

@@ -17,5 +17,5 @@
   /* i nomi si scrivono per intero e non si compongono con un '+': il lint dei
      muri cerca le classi che il codice mette e che nessuna regola veste, e
      una classe costruita a pezzi la vede come '.theme-', che non esiste. */
-  if(t === 'carta') document.body.classList.add('theme-carta');
+  if(t === 'carta') document.body.classList.add('theme-carta','ink-mondo','ink-giardino');
 }catch(_){} })();

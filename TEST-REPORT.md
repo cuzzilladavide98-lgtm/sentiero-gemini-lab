@@ -2,7 +2,7 @@
 
 Date: 2026-08-21  
 Baseline: `v60S.271.1 · 2026-08-20`  
-LAB: `v60S.271.1-gemini-lab.5 · 2026-08-21`
+LAB: `v60S.271.1-gemini-lab.6 · 2026-08-21`
 
 ## Automated tests executed
 
@@ -36,7 +36,7 @@ Result: same-device export/import leaves the Gemini key in place while the expor
 
 ### 6. PWA cache isolation — PASS
 
-LAB uses cache generation `sentiero-gemini-lab-271-5`; activation deletes only LAB-prefixed caches; static lookup is scoped to the LAB cache; Gemini API traffic bypasses the service worker.
+LAB uses cache generation `sentiero-gemini-lab-271-6`; activation deletes only LAB-prefixed caches; static lookup is scoped to the LAB cache; Gemini API traffic bypasses the service worker.
 
 ### 7. Gemini adapter/contracts — PASS
 
@@ -113,13 +113,33 @@ The normal user-facing settings shortcuts in Parla/world and Diario are absent; 
 
 ## Tests still not claimed
 
-- Lab 5 tap-stop + immediate microphone reuse on physical iPhone;
 - OCR quality against Google + camera/photo picker on physical iPhone;
-- offline/background behavior;
+- background/abort behavior during active Gemini request;
 - service-worker upgrade/coexistence behavior;
 - real-project 429/quota exhaustion;
 - real month-boundary automatic ensō archival.
 
 ## Result
 
-**Gemini Lab 5 code/package milestone: PASS.** Core Gemini migration, secret isolation, real connection/distillation/`peso`, toast correction, automatic monthly-ensō contract, OCR safety/data-flow, navigation cleanup and LCD/OLED isolation are verified to the stated level. The tap-only microphone rewrite now needs one physical two-consecutive-recording regression test.
+**Gemini Lab 6 code/package milestone: PASS.** Core Gemini migration, secret isolation, real connection/distillation/`peso`, toast correction, automatic monthly-ensō contract, OCR safety/data-flow, navigation cleanup and LCD/OLED isolation are verified to the stated level. The tap-only microphone rewrite now needs one physical two-consecutive-recording regression test.
+
+
+## 14. Lab 6 physical/offline + LCD/persistence
+
+### Physical iPhone — PASS
+
+User-reported on the installed Home Screen PWA:
+
+- two consecutive normal microphone recordings: PASS;
+- offline reopen: PASS;
+- offline microphone transcript saved to Diary: PASS;
+- manual quests retained/usable in Oggi offline: PASS.
+
+### Automated Lab 6 additions — PASS
+
+- `lcd_subtractive_contract.js`: automatic ink mode, removed experimental toggles, scoped anti-emission overrides, prepaint ink classes;
+- `lcd_scope_contract.py`: every selector in the LCD lane remains scoped to `body.theme-carta`;
+- `persistence_contract.js`: pre-import snapshot, synchronous persistence verification, read-after-write verification, rollback and key isolation;
+- diagnostics aggregate Gemini calls/tokens/retries without prompt/response content.
+
+The Stanza/OCR physical test remains pending until the real evening gate opens.

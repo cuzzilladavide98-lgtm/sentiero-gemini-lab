@@ -1,0 +1,10 @@
+const fs=require('fs'), path=require('path'), assert=require('assert');
+const idx=fs.readFileSync(path.join(__dirname,'..','index.html'),'utf8');
+assert(idx.includes("const LS_PRE_IMPORT='sentiero-gemini-lab-pre-import'"),'pre-import key missing');
+assert(idx.includes('const pre=safeGet(LS_PRE_IMPORT)'), 'load does not use pre-import fallback');
+assert(idx.includes('localStorage.setItem(LS_PRE_IMPORT,prima)'), 'import does not snapshot current state');
+assert(idx.includes("if(!salvaSubito()) throw new Error('persist')"),'import does not verify storage write');
+assert(idx.includes("JSON.parse(verifica);  /* se non si rileggono i dati appena scritti, rollback */"),'import does not read-after-write verify');
+assert(idx.includes('S=sanitizeState(JSON.parse(prima),defaultState)'), 'import rollback missing');
+assert(!idx.slice(idx.indexOf("document.querySelector('#import-file').onchange=e=>")).includes('setGeminiKey('),'import must not touch Gemini key');
+console.log('PASS: transactional import + recovery fallback + key isolation');

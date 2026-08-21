@@ -2,7 +2,7 @@
 
 ## 1. Executive summary
 
-Current review milestone: `v60S.271.1-gemini-lab.5 · 2026-08-21`. This is an experimental migration branch of Sentiero from Anthropic + two local ML/LLM experiments to Google Gemini, while preserving Sentiero's deterministic offline engine. The branch introduces a provider-neutral AI layer, structured-output contracts, Gemini multimodal OCR, explicit quota/error handling, secret separation, LAB storage/cache isolation, and a hardened `peso` boundary.
+Current review milestone: `v60S.271.1-gemini-lab.6 · 2026-08-21`. This is an experimental migration branch of Sentiero from Anthropic + two local ML/LLM experiments to Google Gemini, while preserving Sentiero's deterministic offline engine. The branch introduces a provider-neutral AI layer, structured-output contracts, Gemini multimodal OCR, explicit quota/error handling, secret separation, LAB storage/cache isolation, and a hardened `peso` boundary.
 
 ## 2. Baseline
 
@@ -168,3 +168,16 @@ In particular, independently re-check:
 8. **Offline** — disable network and verify Base keeps working.
 9. **Restart** — kill/reopen PWA; verify state survives and key is still separate.
 10. **Backup** — export, inspect JSON: no Gemini/legacy API key must be present; then import the backup on the same device and verify the already-saved Gemini key is still present.
+
+
+### Lab 6 device results
+
+Physical iPhone reports received from the user on 2026-08-21:
+
+- Lab 5 microphone two-consecutive-recording regression: **PASS**;
+- offline Home Screen PWA reopen/base engine: **PASS**;
+- offline microphone transcript preserved to Diary: **PASS**;
+- manually entered quests preserved/usable in Oggi offline: **PASS**;
+- Stanza/OCR remains pending until the product's real 19:00 gate opens.
+
+Lab 6 additionally promotes LCD ink rendering from experiment to default LCD behavior, removes the user-facing ink toggles, and makes import transactional with read-after-write verification and rollback to the pre-import state on persistence failure.

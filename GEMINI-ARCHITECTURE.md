@@ -1,6 +1,6 @@
 # Sentiero Gemini Lab — Architecture
 
-Current LAB build: `v60S.271.1-gemini-lab.5 · 2026-08-21`.
+Current LAB build: `v60S.271.1-gemini-lab.6 · 2026-08-21`.
 
 ## Baseline
 
@@ -151,3 +151,18 @@ chapter/pietre data (canonical in S)
 ```
 
 There is no manual ensō-export button. If the IndexedDB copy is missing after import/render, the image can be regenerated from the canonical chapter. The PNG does not enter backup JSON, avoiding data duplication. A browser PWA cannot silently write arbitrary files into Photos/Files without a user gesture, so automatic persistence is intentionally app-local rather than a hidden OS download.
+
+
+## LCD subtractive rendering
+
+OLED/classico remains the base rendering and is not refactored for LCD work. `body.theme-carta` is the LCD overlay. In Lab 6 the previous `ink-mondo` and `ink-giardino` experiments are automatically enabled whenever LCD is selected; they are no longer user-facing toggles.
+
+The LCD lane follows a subtraction rule:
+
+- remove glow/bloom/backdrop blur/luminous shadows/decorative gradients;
+- render sky and microphone through their ink/pigment canvas paths;
+- keep color when it communicates state;
+- keep motion when it communicates state;
+- do not modify OLED selectors to achieve LCD appearance.
+
+`--lcd-supporto` isolates the substrate color from the rendering philosophy: the current support is light paper, but a future dark/mid-tone reflective simulation can change the substrate without reintroducing emission effects.

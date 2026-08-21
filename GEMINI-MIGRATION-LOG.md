@@ -360,3 +360,36 @@ Lab 5 deliberately changes the physical input path, so one real-device sequence 
 5. immediately tap again and complete a second recording.
 
 The Stanza/OCR physical test remains time-gated by the product until the evening window opens.
+
+
+## 2026-08-21 — gemini-lab.6 subtractive LCD + transactional persistence
+
+### Real-device evidence incorporated
+
+- Lab 5 microphone: **PASS** on two consecutive physical-iPhone recordings.
+- Offline PWA/base engine: **PASS** on physical iPhone.
+- Offline microphone transcript is retained in Diary.
+- Manual quests remain available in Oggi offline.
+- Stanza/OCR remains pending behind the real evening gate.
+
+### LCD theme
+
+- OLED remains the base CSS and is unchanged by this milestone.
+- Removed the two experimental user-facing ink toggles.
+- LCD automatically activates `ink-mondo` and `ink-giardino` canvas paths.
+- Added a scoped subtractive LCD lane that removes bloom/glow/backdrop blur/luminous shadows and decorative gradients from LCD surfaces while preserving informative color/state motion.
+- Introduced `--lcd-supporto` so the substrate color can later change independently from the anti-emission rendering rule.
+- Added `lcd_subtractive_contract.js` and updated `lcd_scope_contract.py`.
+
+### Persistence/import
+
+- `_scriviStato()` / `salvaSubito()` now return persistence success.
+- Import snapshots the current state before mutation, sanitizes the new state, persists synchronously, performs read-after-write JSON verification, and rolls back on failure.
+- `load()` can recover from the pre-import snapshot if both current state and normal backup are unreadable.
+- Gemini key remains outside the transaction and cannot be overwritten by import.
+- Safe diagnostics now aggregate today's Gemini operation/API/token/retry counts without prompts or user content.
+
+### Version
+
+- APP: `v60S.271.1-gemini-lab.6 · 2026-08-21`
+- SW cache: `sentiero-gemini-lab-271-6`

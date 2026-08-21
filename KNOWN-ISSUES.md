@@ -1,4 +1,4 @@
-# Known Issues — Gemini Lab 5
+# Known Issues — Gemini Lab 6
 
 ## RESOLVED — Baseline static assets
 
@@ -21,11 +21,14 @@ Physical-iPhone tests with the user's own key have passed for connection, one or
 - OCR image request;
 - 429/quota behavior from an actual project.
 
-## HIGH — iPhone microphone: Lab 5 input rewrite awaits one physical re-test
+## RESOLVED — iPhone microphone
 
-Real-device Lab 4 evidence showed that SpeechRecognition itself opens, but the gesture layer made STOP/discard/reuse unreliable. Lab 5 removes microphone swipe/hold/pointer semantics entirely. The microphone is now a semantic button: first tap starts, second tap stops; `ferma` is an explicit direct STOP fallback; Butta/Tieni handle the post-recording decision. Each start creates a fresh recognizer and stop detaches the old recognizer immediately.
+Lab 5 rebuilt the input layer as a semantic tap-only button while preserving the improved transcription lifecycle. On 2026-08-21 the user tested **two consecutive recordings on the physical Home Screen iPhone PWA**:
 
-Automated contract tests pass. The issue remains HIGH until the physical iPhone completes **two consecutive recordings** with normal taps.
+1. tap → speak → tap → stop;
+2. immediate second tap → speak → tap → stop.
+
+Both passed. Swipe/hold semantics remain deleted; `Butta` / `Tieni` are the only post-recording keep/discard actions. This regression is closed unless new real-device evidence appears.
 
 ## RESOLVED — Redundant settings shortcuts
 
@@ -33,7 +36,7 @@ The persistent bottom `Altro` destination is now the only normal user-facing ent
 
 ## RESOLVED / GUARDED — OLED vs LCD theme boundary
 
-OLED/classico remains the base CSS. LCD/carta remains a `body.theme-carta` overlay. A dedicated LCD-only override lane plus `lcd_scope_contract.py` protects future LCD refinements from leaking into OLED.
+OLED/classico remains the untouched base CSS. LCD/carta is now explicitly **subtractive**: choosing LCD automatically activates the existing ink-rendering paths for sky/microphone/garden and removes emission cues such as glow, bloom, glass blur and decorative luminous shadows. The old experimental ink toggles were removed. A dedicated LCD-only override lane plus `lcd_scope_contract.py` protects refinements from leaking into OLED.
 
 ## RESOLVED — Toast under bottom navigation
 
@@ -54,11 +57,11 @@ The image is derived data and does not enter Sentiero state or backup JSON. Brow
 
 Still pending or not fully verified:
 
-- Lab 5 tap-stop + immediate second-recording behavior;
 - camera/photo picker + OCR;
-- offline reload;
-- service-worker upgrade/coexistence behavior;
-- abort while backgrounding the PWA.
+- service-worker upgrade/coexistence behavior across further releases;
+- abort while backgrounding an active Gemini request.
+
+**Offline reload/base engine is now PASS on the physical iPhone:** the app reopened offline, microphone text was preserved to Diary, and manually entered quests remained available in Oggi.
 
 ## MEDIUM — Free-tier limits are not hardcoded
 
