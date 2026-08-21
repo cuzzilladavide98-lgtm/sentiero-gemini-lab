@@ -28,3 +28,5 @@ Physical iPhone tests are still required for Web Speech/Safari behavior, Home Sc
 - `api_profiles_contract.js`: Max/Balanced/Fast are behaviorally distinct; OCR media resolution and safe diagnostics metadata are present.
 - `ocr_contract.js`: profile-specific preprocessing plus text-before-image and Gemini 3 media resolution.
 - `lcd_subtractive_contract.js`: microphone halo, satellite trails and decorative reveal sparks are removed only inside LCD lane.
+
+Lab 9 aggiunge `background_ocr_contract.js`, `lcd_smooth_contract.js` e `read_only_voice_bench_contract.js`: verificano rispettivamente l'OCR Max asincrono con delete, la cadenza LCD ~24 fps e il banco Osservatrice/Frutto senza mutazioni di prodotto.

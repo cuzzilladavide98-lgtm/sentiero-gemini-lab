@@ -441,3 +441,13 @@ Automated suites pass after the correction: baseline hashes, syntax, Anthropic/l
 - Diagnostica: aggiunti ms, token input/output/thinking, profilo e media resolution per le ultime operazioni, senza contenuti utente.
 - Banco righe: conserva profilo/modello/latency/token per confronti A/B sullo stesso pacchetto reale.
 - Aggiunto `AI-TASK-MATRIX.md` con call map completa del runtime.
+
+## 2026-08-21 — Lab 9
+
+- Risultato reale Lab 8: LCD promosso a PASS percettivo; OCR Bilanciato PASS (`gemini-3.5-flash-lite`, 8860 ms); OCR Massimo FAIL per due timeout quasi esatti a 60 s (`60018` e `60001` ms).
+- Causa corretta: il limite non viene trattato come prova che 3.7 sia incapace; è compatibile con il limite delle connessioni HTTP lunghe documentato da Google.
+- OCR Massimo/3.7 spostato su Interactions background execution con polling fino a 210 s, cancel su abort e DELETE immediato del record server.
+- Privacy aggiornata: background richiede temporaneamente `store:true`; tutte le altre chiamate restano `store:false`.
+- Diagnostica estesa con `background`, `poll`, `deleted` senza contenuti personali.
+- Il tratto LCD del mondo passa da 8 fps a ~24 fps per colmare gli scatti percepiti senza ripristinare effetti OLED.
+- Aggiunto banco read-only “Prova altre voci”: Mente Osservatrice + Frutto vengono chiamati realmente ma l'output non viene persistito nelle rispettive aree di prodotto.

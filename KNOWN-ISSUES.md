@@ -72,3 +72,10 @@ Google applies rate limits per project/tier and exposes current limits in AI Stu
 - L'aumento di fedeltà OCR (`resolution: high` + preprocessing maggiore) è conforme alla documentazione Gemini 3, ma il guadagno sulla calligrafia reale va misurato sul dispositivo: **PENDING A/B**.
 - Il tema LCD è ora ulteriormente sottrattivo; le rifiniture restano una valutazione percettiva dell'utente e non devono trascinare modifiche nell'OLED.
 - Frutto, capitolo mensile, desiderio/pietre, observer/observer-distill e alcune chiamate rare non hanno ancora tutte un PASS fisico nella branch Gemini; i contratti e fallback sono coperti automaticamente, ma resta il protocollo manuale progressivo.
+
+## Lab 9 — da verificare su dispositivo reale
+
+- **OCR Massimo background:** implementato per superare il timeout reale a 60 s, ma GET/cancel/DELETE cross-origin devono essere verificati sulla PWA iPhone reale. Bilanciato resta la strada già verificata.
+- **Pulizia background:** Sentiero invia DELETE appena recupera/annulla l'interazione. Se la delete fallisce, la diagnostica mostra `deleted:-1`; in quel caso si applica la retention Google del progetto.
+- **Fluidità LCD:** il tratto visibile è salito da ~8 a ~24 fps; serve conferma percettiva che gli scatti siano spariti senza impatto evidente su batteria/reattività.
+- **Banco altre voci:** è laboratorio read-only per valutare qualità e latenza di Osservatrice/Frutto. Registra soltanto la telemetria tecnica già prevista dalle chiamate Gemini.

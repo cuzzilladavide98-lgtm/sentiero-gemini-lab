@@ -1,6 +1,6 @@
 # Sentiero Gemini Lab — AI task matrix
 
-Build: `v60S.271.1-gemini-lab.8`
+Build: `v60S.271.1-gemini-lab.9`
 
 Questa mappa descrive le chiamate vive del runtime. Il dominio continua a funzionare senza Gemini; le righe sotto sono arricchimenti generativi o trasformazioni che hanno un fallback/uscita sicura.
 
@@ -20,13 +20,13 @@ Questa mappa descrive le chiamate vive del runtime. Il dominio continua a funzio
 | `terra` | Chiamata a terra | cheap | JSON strutturato | 200 | low | 8 | contenuto locale |
 | `observer-line` | spunta significativa dopo gate locale | cheap | testo breve | 600 | low | 5 | sussurro locale o silenzio |
 
-## Profili Lab 8
+## Profili Lab 9
 
-- **Massimo**: `gemini-3.7-flash` → `gemini-3.5-flash-lite`; sui task heavy alza il reasoning (`high`, OCR `medium`).
+- **Massimo**: `gemini-3.7-flash` → `gemini-3.5-flash-lite`; sui task heavy alza il reasoning (`high`, OCR `medium`). Per OCR 3.7 usa background execution fino a 210 s, poi fallback.
 - **Bilanciato**: `gemini-3.5-flash-lite` → `gemini-3.7-flash`; conserva il reasoning richiesto dal dominio. È il profilo che ha già superato distillazione e OCR su iPhone reale.
 - **Veloce**: solo `gemini-3.5-flash-lite`; task cheap `minimal`, heavy `low`.
 
-## OCR Lab 8
+## OCR Lab 9
 
 - ordine multimodale: **istruzione testuale → immagine**;
 - `resolution: high` in Massimo/Bilanciato, `medium` in Veloce;
@@ -37,3 +37,8 @@ Questa mappa descrive le chiamate vive del runtime. Il dominio continua a funzio
 ## Economia delle chiamate
 
 `observer-line` non chiama Gemini a ogni spunta. Prima passa da `sussurroServeGemini()`, un gate locale che richiede un filo significativo (ritorno, attrito, patto, desiderio, seme, memoria pertinente, ecc.). Le richieste obsolete vengono abortite e la coda ha priorità/concurrency limit.
+
+
+## Banco read-only Lab 9
+
+Il pulsante **Prova altre voci** esegue `observer` e, quando esiste materiale utile, `fruit` sullo stato corrente ma non inserisce il risultato in `observerNotes`, `frutti`, Diario o quest. Serve per A/B e diagnostica prima di promuovere il routing dei singoli task.

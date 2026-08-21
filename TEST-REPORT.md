@@ -182,3 +182,25 @@ Automated regression suite: PASS. Physical Lab 7 LCD/OCR acceptance: **PENDING**
 - LCD elimina halo del microfono, scie satelliti e scintille decorative senza modificare OLED.
 
 Tutti i test automatici della migration continuano a passare. Le modifiche OCR Lab 8 richiedono comunque confronto fisico A/B sullo stesso tipo di pagina prima di dichiarare un miglioramento qualitativo.
+
+## Lab 9 — delta da Lab 8
+
+### Evidenza reale in ingresso
+- OCR Bilanciato / Flash-Lite: PASS, 8.860 ms, `resolution=high`.
+- OCR Massimo / Gemini 3.7 Flash: FAIL a 60.018 ms e 60.001 ms; nessun token contabilizzato nel client prima dell'abort.
+- Tema LCD: PASS; resta solo un micro-scattare storico nel mondo.
+
+### Contratti aggiunti
+- background execution confinata a OCR Max + 3.7;
+- `background:true` implica `store:true`, mentre le richieste normali restano `store:false`;
+- polling GET, cancel e delete presenti;
+- limite totale 210 s prima del fallback;
+- diagnostica priva di contenuti con contatori background/poll/delete;
+- world LCD visibile <= 42 ms tra frame (~24 fps), senza modifica del ramo OLED;
+- banco Osservatrice/Frutto non scrive in `observerNotes` o `frutti`.
+
+### Automated result after Lab 9 patch
+
+**PASS** — static migration checks, full static audit, asset integrity, LCD/OLED scope + visual delta + subtractive contract + 24 fps smoothing contract, Gemini adapter/error/fallback tests, structured output contracts, export secret isolation, automatic ensō, microphone UX, OCR preprocessing, Max background create/delete contract, transactional persistence, `peso`, profile routing and read-only voice bench.
+
+Physical iPhone acceptance remains pending for: Max background OCR completion/cleanup, LCD world smoothness, and the real Observer/Fruit bench outputs.

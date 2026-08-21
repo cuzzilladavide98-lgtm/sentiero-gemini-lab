@@ -194,3 +194,15 @@ Do not treat Lab 6's automated LCD/OCR PASS labels as evidence. Physical testing
 - Gemini profiles sono ora semanticamente distinti: Max = 3.7-first/deeper; Balanced = Lite-first + 3.7 fallback; Fast = Lite-only/reduced thinking.
 - OCR segue le current Gemini image best practices: prompt before image and explicit media resolution; see `AI-TASK-MATRIX.md`.
 - Safe diagnostics now support empirical A/B comparison using latency and token counts without recording user prompts/responses/key.
+
+### Lab 9 delta
+
+**Evidenza dispositivo reale che ha motivato il delta:** Lab 8 OCR Bilanciato/Flash-Lite ha chiuso in 8.860 ms; OCR Massimo/3.7 è stato troncato due volte a 60.018 e 60.001 ms. Il tema LCD Lab 8 è stato approvato percettivamente; resta solo uno scatto nel mondo.
+
+**OCR Max:** il primo tentativo `ocr` su `gemini-3.7-flash` usa Interactions background execution. La richiesta crea una Interaction con `background:true, store:true`, polla lo stato ogni ~3 s, aspetta al massimo 210 s, cancella su abort e invia DELETE dopo ogni stato terminale. Se 3.7 non chiude, la catena continua su Flash-Lite. Le chiamate normali restano `store:false`. Verificare soprattutto CORS GET/cancel/DELETE su Safari iOS e che `deleted` sia 1 nella diagnostica.
+
+**Privacy:** la temporanea persistenza server del solo OCR Max è dichiarata nella privacy e nelle impostazioni. Non promuovere questa branch senza mantenere questa informazione: background execution è incompatibile con `store:false` secondo la documentazione Google corrente.
+
+**LCD:** il ramo `theme-lcd` resta invariato esteticamente rispetto a Lab 8; cambia solo la cadenza del tratto visibile da 125 ms (~8 fps) a 42 ms (~24 fps). OLED non è stato toccato.
+
+**Altre chiamate:** in Impostazioni → versione Generativa esiste ora “Prova altre voci”. Chiama realmente `observer` e `fruit` sul materiale corrente, ma non persiste i risultati di prodotto. La telemetria Gemini tecnica resta nel registro. Serve per iniziare il collaudo delle chiamate successive senza sporcare Diario/Osservatrice/Frutti.

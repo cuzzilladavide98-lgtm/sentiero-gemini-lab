@@ -407,7 +407,11 @@ function sanitizeBanco(arr){
              prima:clampStr(e.prima,300),dopo:clampStr(e.dopo,300)};
     if(!v.iso) continue;
     if(e.model) v.model=clampStr(e.model,40);
+    if(e.profile) v.profile=clampStr(e.profile,12);
     if(Number.isFinite(e.ms)) v.ms=Math.round(e.ms);
+    if(Number.isFinite(e.tin)) v.tin=Math.round(e.tin);
+    if(Number.isFinite(e.tout)) v.tout=Math.round(e.tout);
+    if(Number.isFinite(e.think)) v.think=Math.round(e.think);
     if(e.pkg&&typeof e.pkg==='object'&&!Array.isArray(e.pkg)){
       try{ const j=JSON.stringify(e.pkg); if(j.length<=LIMITS.PKGB) v.pkg=JSON.parse(j); }catch(_){}
     }
@@ -1033,7 +1037,7 @@ function pruneForSpace(state){
 /* ======================================================================
    STATO E UTILITÀ
    ====================================================================== */
-const APP_VERSION='v60S.271.1-gemini-lab.7 · 2026-08-21';
+const APP_VERSION='v60S.271.1-gemini-lab.9 · 2026-08-21';
 
 
 /* ══ COSA E CAMBIATO ══════════════════════════════════════════════════════
@@ -3133,9 +3137,13 @@ function diagnosticaSicura(){
       fallite:rr.filter(e=>e.msg!=='ok').length,
       inputToken:rr.reduce((n,e)=>n+(Number.isFinite(e.tin)?e.tin:0),0),
       outputToken:rr.reduce((n,e)=>n+(Number.isFinite(e.tout)?e.tout:0),0),
-      retry:rr.reduce((n,e)=>{ const m=String(e.salti||'').match(/retry:(\d+)/); return n+(m?Number(m[1]):0); },0)
+      thinkingToken:rr.reduce((n,e)=>n+(Number.isFinite(e.think)?e.think:0),0),
+      retry:rr.reduce((n,e)=>{ const m=String(e.salti||'').match(/retry:(\d+)/); return n+(m?Number(m[1]):0); },0),
+      background:rr.filter(e=>Number(e.background)===1).length,
+      pollBackground:rr.reduce((n,e)=>n+(Number(e.poll)||0),0),
+      deleteBackgroundFallite:rr.filter(e=>Number(e.deleted)<0).length
     };
-    d.geminiUltimi=rr.slice(-8).map(e=>({task:String(e.task||'').slice(0,24),model:String(e.model||'').slice(0,32),msg:String(e.msg||'').slice(0,32),http:Number(e.http)||0,api:Number(e.api)||0,salti:String(e.salti||'').slice(0,64)}));
+    d.geminiUltimi=rr.slice(-8).map(e=>({task:String(e.task||'').slice(0,24),model:String(e.model||'').slice(0,32),profile:String(e.profile||'').slice(0,12),resolution:String(e.resolution||'').slice(0,12),msg:String(e.msg||'').slice(0,32),ms:Number(e.ms)||0,tin:Number(e.tin)||0,tout:Number(e.tout)||0,think:Number(e.think)||0,http:Number(e.http)||0,api:Number(e.api)||0,background:Number(e.background)||0,poll:Number(e.poll)||0,deleted:Number(e.deleted)||0,salti:String(e.salti||'').slice(0,96)}));
   }catch(_){}
   try{ scatolaScrivi(); d.scatola={voci:SCATOLA_VOCI,sessione:_scatolaSes,nastro:_scatola.slice(-SCATOLA_TETTO)}; }catch(_){}
   return d;
@@ -4551,15 +4559,18 @@ function addDiary(testo,born,done,raw,seme,dom,peso){
 }
 
 /* ══ GEMINI LAB — MODEL ROUTING + CONTRATTI ═════════════════════════════════
-   I task frequenti partono da Flash-Lite; i task che leggono molto contesto,
-   devono proteggere `peso`, o vedono immagini partono da 3.7 Flash. La scelta
-   Massimo/Bilanciato/Veloce cambia solo l'ordine della catena, non il dominio. */
+   Il dominio non conosce Google. Il profilo decide modello, profondita di
+   pensiero e - per OCR - fedelta visiva. Massimo privilegia qualita, Bilanciato
+   parte dal Flash-Lite gia validato su iPhone e conserva 3.7 come fallback,
+   Veloce usa una sola strada economica. */
 const AI_CHAINS={
-  /* Lab 7: prima Max e Bilanciato erano IDENTICI sui task heavy, quindi cambiare
-     leva non cambiava affatto l'OCR. Ora la leva ha un effetto reale. */
+  /* Lab 8 — TRE PROFILI, TRE COMPORTAMENTI REALI.
+     Massimo privilegia 3.7; Bilanciato parte dal Flash-Lite che ha gia superato
+     distillazione e OCR su iPhone reale, con 3.7 come rete di qualita; Veloce
+     non apre una seconda strada: usa soltanto Flash-Lite e riduce il pensiero. */
   max:{heavy:['gemini-3.7-flash','gemini-3.5-flash-lite'],cheap:['gemini-3.7-flash','gemini-3.5-flash-lite']},
   balanced:{heavy:['gemini-3.5-flash-lite','gemini-3.7-flash'],cheap:['gemini-3.5-flash-lite','gemini-3.7-flash']},
-  fast:{heavy:['gemini-3.5-flash-lite','gemini-3.7-flash'],cheap:['gemini-3.5-flash-lite','gemini-3.7-flash']}
+  fast:{heavy:['gemini-3.5-flash-lite'],cheap:['gemini-3.5-flash-lite']}
 };
 const AI_HEAVY_TASKS=new Set(['distill','observer','fruit','ocr','observer-distill']);
 function aiModels(task){
@@ -4660,6 +4671,7 @@ function renderBanco(){
       +'<div style="font-size:12px;letter-spacing:.14em;text-transform:uppercase;opacity:.55">'+escapeHtml(x.task||'')+' · '+escapeHtml(String(x.iso||'').slice(0,16).replace('T',' '))+'</div>'
       +'<div style="font-size:14px;opacity:.6;margin-top:6px">prima: '+escapeHtml(x.prima||'(silenzio)')+'</div>'
       +'<div style="font-size:15px;margin-top:4px;color:var(--accent)">dopo: '+escapeHtml(x.dopo||'(silenzio)')+'</div>'
+      +'<div style="font-size:11px;opacity:.42;margin-top:5px">'+escapeHtml(x.profile||'')+(x.model?' · '+escapeHtml(x.model):'')+(x.ms?' · '+x.ms+' ms':'')+(x.tin?' · '+x.tin+' in':'')+(x.tout?' · '+x.tout+' out':'')+(x.think?' · '+x.think+' pensiero':'')+'</div>'
       +(uguale?'<div style="font-size:12px;opacity:.45;margin-top:4px">identica</div>':'')
       +'</div>';
   });
@@ -4680,7 +4692,8 @@ async function eseguiBanco(){
     try{ res=await askObserverLine(e.pkg); }catch(_){ res=null; }
     S.banco=(S.banco||[]).concat([{iso:new Date().toISOString(),ver:APP_VERSION.slice(0,24),
       task:clampStr(e.task||'',120),prima:clampStr(e.riga||'',300),
-      dopo:clampStr((res&&res.riga)||'',300),model:(res&&res.model)||'',ms:Date.now()-t0,pkg:e.pkg}]).slice(-24);
+      dopo:clampStr((res&&res.riga)||'',300),model:(res&&res.model)||'',profile:(S.settings&&S.settings.aiModel)||'balanced',
+      ms:Date.now()-t0,tin:(res&&res.tin)||0,tout:(res&&res.tout)||0,think:(res&&res.thought)||0,pkg:e.pkg}]).slice(-24);
     fatti++; save(); renderBanco();
     await new Promise(s=>setTimeout(s,400));   /* il banco non ha fretta: e un laboratorio, non una spunta */
   }
@@ -4689,6 +4702,41 @@ async function eseguiBanco(){
   if(btn){ btn.disabled=false; btn.textContent='Rigioca'; }
   _bancoInCorso=false;
 }
+
+/* ══ LAB 9 — BANCO DELLE ALTRE VOCI ════════════════════════════════════════
+   Esegue due chiamate reali ma READ-ONLY: il digest dell'Osservatrice e, se
+   esiste materiale di ieri, il Frutto. Il risultato resta soltanto nello
+   schermo del laboratorio: non entra in Diario, observerNotes o frutti. */
+let _bancoVociInCorso=false;
+async function eseguiBancoVoci(){
+  if(_bancoVociInCorso) return;
+  const btn=document.querySelector('#btn-banco-voci'),note=document.querySelector('#banco-voci-note'),box=document.querySelector('#banco-voci-esiti');
+  if(!GEMINI_KEY){ if(note) note.textContent='Serve la chiave Gemini.'; return; }
+  _bancoVociInCorso=true; if(btn){ btn.disabled=true; btn.textContent='In corso…'; } if(box) box.innerHTML='';
+  const righe=[];
+  try{
+    if(note) note.textContent='Provo la Mente Osservatrice senza salvarla…';
+    const t0=Date.now();
+    try{
+      const o=await askObserver(buildObserverDigest());
+      righe.push('<div class="switchrow" style="display:block"><b>Osservatrice</b><div style="margin-top:6px">'+escapeHtml((o&&o.note)||'(silenzio)')+'</div><small>'+((S.settings&&S.settings.aiModel)||'balanced')+' · '+(Date.now()-t0)+' ms</small></div>');
+    }catch(e){ righe.push('<div class="switchrow" style="display:block"><b>Osservatrice</b><div style="margin-top:6px">errore: '+escapeHtml(String((e&&e.message)||e))+'</div></div>'); }
+    if(note) note.textContent='Provo il Frutto senza salvarlo…';
+    const t1=Date.now();
+    try{
+      const f=await scriviFrutto(S,todayKey());
+      let txt='(nessun esito)';
+      if(f&&f.riga) txt=f.riga;
+      else if(f&&f.silenzio) txt='(silenzio: '+(f.perche||'scelto')+')';
+      else if(f&&f.veto) txt='(veto: '+f.veto+')';
+      else if(f&&f.errore) txt='(errore: '+f.errore+')';
+      righe.push('<div class="switchrow" style="display:block"><b>Frutto</b><div style="margin-top:6px">'+escapeHtml(txt)+'</div><small>'+((S.settings&&S.settings.aiModel)||'balanced')+' · '+(Date.now()-t1)+' ms</small></div>');
+    }catch(e){ righe.push('<div class="switchrow" style="display:block"><b>Frutto</b><div style="margin-top:6px">errore: '+escapeHtml(String((e&&e.message)||e))+'</div></div>'); }
+    if(box) box.innerHTML=righe.join('');
+    if(note) note.textContent='Prova finita. Questi testi non sono stati salvati; la Diagnostica conserva solo tempi, modelli e token.';
+  } finally { _bancoVociInCorso=false; if(btn){ btn.disabled=false; btn.textContent='Prova'; } }
+}
+
 /* ══ IL FRUTTO DI IERI ══════════════════════════════════════════════════════════════════════
    Tre righe, tutte calcolate qui: nessuna chiamata al modello, nessuna invenzione possibile.
      LETTURA — cosa ha detto l'amico ieri, parola per parola (o, se ha taciuto, la forma del giorno)
@@ -4927,7 +4975,7 @@ async function scriviFrutto(S,tk){
   if(!pkg.fatte_ieri.length&&!pkg.mancate_ieri.length) return {silenzio:true,perche:'ieri vuoto'};
   const res=await aiCall({system:FRUTTO_SYS,user:'DATI (JSON):\n'+JSON.stringify(pkg),
     task:'fruit',schema:AI_SCHEMAS.fruit,maxOutputTokens:900,reasoning:'medium',timeout:60000,priority:25});
-  const meta={model:(res&&res.model)||null,tin:(res&&res.tin)||0,tout:(res&&res.tout)||0,salti:(res&&res.salti)||undefined};
+  const meta={model:(res&&res.model)||null,tin:(res&&res.tin)||0,tout:(res&&res.tout)||0,thought:(res&&res.thought)||0,salti:(res&&res.salti)||undefined};
   if(!res||res.err) return {errore:res?res.err:'nulla',meta:meta};
   const testo=scrostaProtocollo(res.text);
   let riga=(res.json&&typeof res.json.frutto==='string')?res.json.frutto.trim():'';
@@ -7041,8 +7089,16 @@ function _geminiQuotaKind(detail){
   const d=String(detail||'');
   return /per day|daily|rpd|requests per day|quota.*day/i.test(d)?'quota':'limite';
 }
+function _aiProfileReasoning(task,requested){
+  const mode=(S.settings&&S.settings.aiModel)||'balanced';
+  const r=['minimal','low','medium','high'].includes(requested)?requested:null;
+  if(mode==='fast') return AI_HEAVY_TASKS.has(task)?'low':'minimal';
+  if(mode==='max'&&AI_HEAVY_TASKS.has(task)) return task==='ocr'?'medium':'high';
+  return r;
+}
 function _aiThinkingFor(model,requested){
   let r=['minimal','low','medium','high'].includes(requested)?requested:null;
+  /* 3.7 Flash supporta low/medium/high, non minimal. */
   if(model==='gemini-3.7-flash'&&r==='minimal') r='low';
   return r;
 }
@@ -7080,8 +7136,10 @@ function _schemaValueOk(v,sc){
 }
 function _geminiLog(task,res){
   try{ regCantiere('gemini',{task:task||'',model:res.model||'',ms:res.durationMs||0,tin:res.tin||0,tout:res.tout||0,
-    salti:[res.salti||'',res.retries?('retry:'+res.retries):''].filter(Boolean).join(' ').slice(0,80),
-    api:res.attempts||0,http:res.http||0,msg:res.err?('errore:'+res.err):'ok'}); }catch(_){}
+    think:res.thought||0,profile:(S.settings&&S.settings.aiModel)||'balanced',resolution:task==='ocr'?_ocrMediaResolution():'',
+    salti:[res.salti||'',res.retries?('retry:'+res.retries):''].filter(Boolean).join(' ').slice(0,120),
+    api:res.attempts||0,http:res.http||0,background:res.background?1:0,poll:res.polls||0,deleted:res.deleted===true?1:(res.deleted===false?-1:0),
+    msg:res.err?('errore:'+res.err):'ok'}); }catch(_){}
 }
 
 /* Provider-neutral entry point. Il dominio passa intenzione + contratto; solo
@@ -7105,24 +7163,106 @@ function _aiPump(){
     _geminiRun(job.opt).then(job.resolve).catch(()=>job.resolve({err:'rete'})).finally(()=>{ _aiActive--; _aiPump(); });
   }
 }
+
+/* ══ LAB 9 — OCR MASSIMO OLTRE IL MURO DEI 60 SECONDI ═════════════════════
+   Le richieste HTTP lunghe possono essere chiuse intorno al minuto. Per il SOLO
+   OCR Massimo con 3.7 usiamo l'esecuzione background dell'Interactions API:
+   POST breve -> id -> polling -> risultato -> DELETE immediato.
+   Google richiede store=true per background; tutte le altre chiamate restano
+   store=false. Se l'utente annulla, chiediamo cancel e poi delete. */
+function _geminiBody(opt,model,task,store){
+  const body={model:model,input:opt.user==null?'':opt.user,store:store===true};
+  if(opt.system) body.system_instruction=String(opt.system);
+  const gc={};
+  if(Number.isFinite(opt.maxOutputTokens)) gc.max_output_tokens=Math.max(1,Math.round(opt.maxOutputTokens));
+  { const tl=_aiThinkingFor(model,_aiProfileReasoning(task,opt.reasoning)); if(tl) gc.thinking_level=tl; }
+  if(Object.keys(gc).length) body.generation_config=gc;
+  if(opt.schema) body.response_format={type:'text',mime_type:'application/json',schema:opt.schema};
+  return body;
+}
+async function _geminiFetchTimed(url,init,signal,ms){
+  const ctrl=('AbortController' in window)?new AbortController():null;
+  let timer=null,unlink=null,timed=false;
+  if(ctrl&&Number.isFinite(ms)&&ms>0) timer=setTimeout(()=>{ timed=true; try{ ctrl.abort(); }catch(_){} },ms);
+  if(signal&&ctrl){ const stop=()=>{ try{ ctrl.abort(); }catch(_){} }; try{ signal.addEventListener('abort',stop,{once:true}); unlink=()=>signal.removeEventListener('abort',stop); }catch(_){} }
+  try{ return await fetch(url,Object.assign({},init||{},{signal:ctrl?ctrl.signal:(signal||undefined)})); }
+  catch(e){ if(e&&e.name==='AbortError') e._sentieroTimed=timed; throw e; }
+  finally{ if(timer) clearTimeout(timer); try{ if(unlink) unlink(); }catch(_){} }
+}
+async function _geminiBgClean(id,cancel){
+  if(!id) return false;
+  const base=GEMINI_MEDIA_ENDPOINT+'/'+encodeURIComponent(id);
+  const h={'x-goog-api-key':GEMINI_KEY};
+  if(cancel){ try{ await _geminiFetchTimed(base+'/cancel',{method:'POST',headers:h},null,12000); }catch(_){} }
+  try{ const r=await _geminiFetchTimed(base,{method:'DELETE',headers:h},null,12000); return !!(r&&r.ok); }catch(_){ return false; }
+}
+async function _geminiBackground(opt,model,task,started){
+  const body=_geminiBody(opt,model,task,true); body.background=true;
+  const headers={'Content-Type':'application/json','x-goog-api-key':GEMINI_KEY};
+  const wall=Math.max(90000,Number(opt.backgroundTimeout)||210000);
+  let id='',polls=0,deleted=null,data=null,r=null;
+  try{
+    r=await _geminiFetchTimed(GEMINI_MEDIA_ENDPOINT,{method:'POST',headers:headers,body:JSON.stringify(body)},opt.signal,30000);
+    try{ data=await r.json(); }catch(_){ data=null; }
+    if(!r.ok) return {err:r.status===401?'chiave':(r.status===429?_geminiQuotaKind(_geminiDetail(data)):(r.status>=500?'occupato':(r.status===403?'accesso':'http'))),http:r.status,model:model,background:true,polls:0,deleted:null,durationMs:Date.now()-started,attempts:1};
+    id=String((data&&data.id)||'');
+    if(!id && data&&data.status!=='completed') return {err:'background',model:model,background:true,polls:0,deleted:null,durationMs:Date.now()-started,attempts:1};
+    while(data&&data.status!=='completed'&&data.status!=='incomplete'){
+      if(data.status==='failed'){ deleted=await _geminiBgClean(id,false); return {err:'modello',model:model,background:true,polls:polls,deleted:deleted,durationMs:Date.now()-started,attempts:1}; }
+      if(data.status==='cancelled'){ deleted=await _geminiBgClean(id,false); return {err:'annullata',model:model,background:true,polls:polls,deleted:deleted,durationMs:Date.now()-started,attempts:1}; }
+      if(opt.signal&&opt.signal.aborted){ deleted=await _geminiBgClean(id,true); return {err:'annullata',model:model,background:true,polls:polls,deleted:deleted,durationMs:Date.now()-started,attempts:1}; }
+      /* Anche se iOS ha sospeso i timer, al ritorno facciamo PRIMA un GET:
+         il lavoro potrebbe essersi concluso sul server mentre l'app dormiva. */
+      await _aiSleep(3000,opt.signal).catch(()=>{});
+      if(opt.signal&&opt.signal.aborted){ deleted=await _geminiBgClean(id,true); return {err:'annullata',model:model,background:true,polls:polls,deleted:deleted,durationMs:Date.now()-started,attempts:1}; }
+      try{
+        const gr=await _geminiFetchTimed(GEMINI_MEDIA_ENDPOINT+'/'+encodeURIComponent(id),{method:'GET',headers:{'x-goog-api-key':GEMINI_KEY}},opt.signal,20000);
+        polls++;
+        if(gr.status===429||gr.status>=500){ continue; }
+        if(!gr.ok){ deleted=await _geminiBgClean(id,false); return {err:gr.status===401?'chiave':'http',http:gr.status,model:model,background:true,polls:polls,deleted:deleted,durationMs:Date.now()-started,attempts:1}; }
+        try{ data=await gr.json(); }catch(_){ data=null; }
+      }catch(e){
+        if(opt.signal&&opt.signal.aborted){ deleted=await _geminiBgClean(id,true); return {err:'annullata',model:model,background:true,polls:polls,deleted:deleted,durationMs:Date.now()-started,attempts:1}; }
+        /* un singolo poll perso non uccide un lavoro che continua sul server */
+        polls++;
+      }
+      if(data&&(data.status==='completed'||data.status==='incomplete')) break;
+      if(Date.now()-started>=wall){ deleted=await _geminiBgClean(id,true); return {err:'timeout',model:model,background:true,polls:polls,deleted:deleted,durationMs:Date.now()-started,attempts:1}; }
+    }
+    const text=_geminiText(data),u=(data&&data.usage)||{};
+    let json=null;
+    if(opt.schema){ try{ json=JSON.parse(text); if(!_schemaValueOk(json,opt.schema)) throw new Error('schema'); }catch(_){ deleted=await _geminiBgClean(id,false); return {err:'schema',model:model,background:true,polls:polls,deleted:deleted,durationMs:Date.now()-started,tin:u.total_input_tokens||0,tout:u.total_output_tokens||0,attempts:1}; } }
+    deleted=await _geminiBgClean(id,false);
+    return {text:text,json:json,model:(data&&data.model)||model,tin:u.total_input_tokens||0,tout:u.total_output_tokens||0,thought:u.total_thought_tokens||0,
+      background:true,polls:polls,deleted:deleted,durationMs:Date.now()-started,attempts:1};
+  }catch(e){
+    if(id) deleted=await _geminiBgClean(id,!!(opt.signal&&opt.signal.aborted));
+    if(e&&e.name==='AbortError') return {err:(opt.signal&&opt.signal.aborted)?'annullata':(e._sentieroTimed?'timeout':'rete'),model:model,background:true,polls:polls,deleted:deleted,durationMs:Date.now()-started,attempts:1};
+    return {err:'rete',model:model,background:true,polls:polls,deleted:deleted,durationMs:Date.now()-started,attempts:1};
+  }
+}
 async function _geminiRun(opt){
   const task=String(opt.task||'generic'); const started=Date.now(); const chain=opt.models||aiModels(task);
   let retries=0, apiAttempts=0; const salti=[];
   for(let mi=0;mi<chain.length;mi++){
     const model=chain[mi]; let attempt=0;
+    /* Solo il primo tentativo OCR Massimo su 3.7 usa background: e' il caso
+       misurato sul telefono che arrivava esattamente al muro dei 60 secondi. */
+    if(opt.background===true&&task==='ocr'&&model==='gemini-3.7-flash'){
+      const bg=await _geminiBackground(opt,model,task,started); apiAttempts+=(bg.attempts||1);
+      bg.retries=retries; bg.attempts=apiAttempts;
+      if(!bg.err){ bg.salti=salti.length?salti.join(' '):undefined; _geminiLog(task,bg); return bg; }
+      if(bg.err==='annullata'||bg.err==='chiave'){ _geminiLog(task,bg); return bg; }
+      if(mi<chain.length-1){ salti.push(model+':bg-'+bg.err+(bg.polls?('('+bg.polls+'p)'):'')); continue; }
+      bg.salti=salti.join(' '); _geminiLog(task,bg); return bg;
+    }
     while(attempt<3){
       if(opt.signal&&opt.signal.aborted){ const z={err:'annullata',model:model,retries:retries,durationMs:Date.now()-started}; z.attempts=apiAttempts; _geminiLog(task,z); return z; }
       const ctrl=('AbortController' in window)?new AbortController():null;
       const to=Math.max(3000,opt.timeout||25000); let timed=false, timer=null, unlink=null;
       if(ctrl){ timer=setTimeout(()=>{ timed=true; try{ ctrl.abort(); }catch(_){} },to); }
       if(opt.signal&&ctrl){ const stop=()=>{ try{ ctrl.abort(); }catch(_){} }; try{ opt.signal.addEventListener('abort',stop,{once:true}); unlink=()=>opt.signal.removeEventListener('abort',stop); }catch(_){} }
-      const body={model:model,input:opt.user==null?'':opt.user,store:false};
-      if(opt.system) body.system_instruction=String(opt.system);
-      const gc={};
-      if(Number.isFinite(opt.maxOutputTokens)) gc.max_output_tokens=Math.max(1,Math.round(opt.maxOutputTokens));
-      { const tl=_aiThinkingFor(model,opt.reasoning); if(tl) gc.thinking_level=tl; }
-      if(Object.keys(gc).length) body.generation_config=gc;
-      if(opt.schema) body.response_format={type:'text',mime_type:'application/json',schema:opt.schema};
+      const body=_geminiBody(opt,model,task,false);
       let r=null,data=null;
       try{
         apiAttempts++;
@@ -7500,14 +7640,28 @@ const OCR_SYS =
 'SE NELL IMMAGINE NON C E NESSUN TESTO: rispondi soltanto con la parola VUOTO.\n'+
 'Rispondi SOLO con la trascrizione. Nessuna virgoletta attorno, nessuna intestazione, nessuna spiegazione.';
 
+function _ocrMediaResolution(){
+  /* Google raccomanda HIGH per le immagini quando serve leggere testo fine.
+     Veloce sceglie MEDIUM per ridurre token/latency; Bilanciato e Massimo danno
+     al modello tutti i dettagli utili, senza fingere che piu pixel siano gratis. */
+  return ((S.settings&&S.settings.aiModel)==='fast')?'medium':'high';
+}
+function _ocrPrepProfile(){
+  const m=(S.settings&&S.settings.aiModel)||'balanced';
+  if(m==='max') return {lato:2200,q:.90};
+  if(m==='fast') return {lato:1400,q:.80};
+  return {lato:1800,q:.86};
+}
 async function leggiPagina(dataUrl,segnale){
   const m=/^data:(image\/(?:jpeg|png|webp|gif));base64,(.+)$/.exec(String(dataUrl||''));
   if(!m) return {err:'immagine'};
   const res=await aiCall({
     system:OCR_SYS,
-    user:[{type:'image',mime_type:m[1],data:m[2]},
-          {type:'text',text:'Trascrivi questa pagina.'}],
-    task:'ocr',media:true,maxOutputTokens:4000,reasoning:'low',timeout:60000,priority:40,signal:segnale||undefined});
+    /* Best practice Gemini: per un'immagine con testo, l'istruzione viene PRIMA
+       dell'immagine. `resolution` e il controllo multimodale nativo Gemini 3. */
+    user:[{type:'text',text:'Trascrivi questa pagina esattamente, senza riassumere.'},
+          {type:'image',mime_type:m[1],data:m[2],resolution:_ocrMediaResolution()}],
+    task:'ocr',media:true,maxOutputTokens:4000,reasoning:'low',timeout:60000,background:((S.settings&&S.settings.aiModel)==='max'),backgroundTimeout:210000,priority:40,signal:segnale||undefined});
   if(res&&res.err) return res;
   let t=String((res&&res.text)||'').trim();
   if(/^vuoto\.?$/i.test(t)) t='';
@@ -7521,15 +7675,15 @@ async function leggiPagina(dataUrl,segnale){
      illeggibile per il modello quanto per una persona. createImageBitmap con
      imageOrientation:'from-image' lo risolve dove c e; dove non c e, i browser
      recenti gia raddrizzano da soli disegnando su canvas.
-   · la misura: 1600 punti sul lato lungo. Sotto, la scrittura a mano piccola
-     comincia a perdersi; sopra, si pagano token per pixel che non aggiungono
-     una lettera.
-   · la compressione: JPEG 0.82. Gli artefatti a questa qualita non toccano il
-     tratto, e il peso scende di un ordine di grandezza.
+   · la misura: e un PROFILO, non una costante. Veloce 1400, Bilanciato 1800,
+     Massimo 2200 sul lato lungo: una pagina difficile puo conservare piu tratto
+     senza imporre quel peso a ogni foto.
+   · la compressione segue lo stesso profilo: JPEG .80 / .86 / .90.
+   · la risoluzione che Gemini dedica alla visione e separata dai pixel inviati:
+     Bilanciato e Massimo chiedono HIGH; Veloce MEDIUM.
    E la cosa da non fare: tenersi copie. Il bitmap si chiude, il canvas si
    azzera, l URL oggetto si revoca. Sentiero salva una nota, non un archivio
    fotografico. */
-const OCR_LATO=1600, OCR_Q=0.82;
 async function preparaFoto(file){
   let bmp=null,url=null,cv=null;
   try{
@@ -7544,13 +7698,14 @@ async function preparaFoto(file){
       w=src.naturalWidth; h=src.naturalHeight;
     }
     if(!w||!h) throw new Error('immagine');
-    const k=Math.min(1,OCR_LATO/Math.max(w,h));
+    const _op=_ocrPrepProfile();
+    const k=Math.min(1,_op.lato/Math.max(w,h));
     cv=document.createElement('canvas');
     cv.width=Math.max(1,Math.round(w*k)); cv.height=Math.max(1,Math.round(h*k));
     const cx=cv.getContext('2d');
     cx.fillStyle='#fff'; cx.fillRect(0,0,cv.width,cv.height);   /* i PNG trasparenti non diventano pagine nere */
     cx.drawImage(src,0,0,cv.width,cv.height);
-    return cv.toDataURL('image/jpeg',OCR_Q);
+    return cv.toDataURL('image/jpeg',_op.q);
   } finally {
     try{ if(bmp&&bmp.close) bmp.close(); }catch(_){}
     try{ if(url) URL.revokeObjectURL(url); }catch(_){}
@@ -8204,6 +8359,9 @@ function regCantiere(tipo,dati){
       if(dati.model) v.model=clampStr(dati.model,40);                  /* v139: il costo del battito resta agli atti */
       if(Number.isFinite(dati.tin)) v.tin=Math.round(dati.tin);
       if(Number.isFinite(dati.tout)) v.tout=Math.round(dati.tout);
+      if(Number.isFinite(dati.think)) v.think=Math.round(dati.think);
+      if(dati.profile) v.profile=clampStr(dati.profile,12);
+      if(dati.resolution) v.resolution=clampStr(dati.resolution,12);
       if(Number.isFinite(dati.api)&&dati.api>=0&&dati.api<20) v.api=Math.round(dati.api);
       if(Number.isFinite(dati.http)&&dati.http>=100&&dati.http<=599) v.http=Math.round(dati.http);
       if(dati.effort) v.effort=clampStr(dati.effort,10);           /* v155: la leva com'era posizionata a quel battito */
@@ -9295,12 +9453,11 @@ function applyTheme(){ try{
          resta dov'e, che e esattamente come si comporta un foglio. La
          simulazione avanza lo stesso, a passi piu lunghi, perche il tempo lo
          calcola da ts e non dal numero di giri. */
-      /* v256 — OTTO VOLTE AL SECONDO, E MAI DI PIU.
-         Il filo non e un'animazione: e un segno che si allunga. Otto fotogrammi
-         al secondo sono piu di quanti ne servano a una linea che cresce quanto
-         un giorno, e sono un settimo del lavoro di prima. Fra un disegno e
-         l'altro resta in scena quello di prima, come farebbe un foglio. */
-      if(ts-_ultimoFilo<125) return;
+      /* Gemini Lab 9 — il foglio resta a pigmento, ma il mondo visibile non
+         deve sembrare riavviarsi. A 8 fps il salto era percepibile sull'iPhone.
+         Portiamo SOLO il tratto LCD visibile a ~24 fps: niente glow in piu,
+         semplicemente piu posizioni intermedie dello stesso segno. */
+      if(ts-_ultimoFilo<42) return;
       _ultimoFilo=ts;
       const w=Math.max(1,Math.round(VW/KP)), hh=Math.max(1,Math.round(VH/KP));
       if(POL.width!==w||POL.height!==hh){ POL.width=w; POL.height=hh; }
@@ -11461,9 +11618,13 @@ async function _ocrLeggi(file){
   let dataUrl='';
   const ctrl=('AbortController' in window)?new AbortController():null;
   _ocrAbort=ctrl;
+  let _ocrLento=null;
   try{
     dataUrl=await preparaFoto(file);
     if(!ctrl||!ctrl.signal.aborted){
+      if(((S.settings&&S.settings.aiModel)||'balanced')==='max') _ocrLento=setTimeout(()=>{
+        if(_ocrStato==='attesa') _ocrAvviso('Massimo sta ancora leggendo. Non e bloccato: continuo ad aspettare il risultato.');
+      },55000);
       const r=await leggiPagina(dataUrl,ctrl?ctrl.signal:null);
       dataUrl='';                                   /* letta: la foto non serve piu a nessuno */
       if(ctrl&&ctrl.signal.aborted){ _ocrFase('scelta'); return; }
@@ -11486,6 +11647,7 @@ async function _ocrLeggi(file){
     _ocrAvviso('Non sono riuscito ad aprire questa immagine.');
     try{ regCantiere('errore',{msg:'ocr: '+String((e&&e.message)||e).slice(0,120)}); }catch(_){}
   } finally {
+    if(_ocrLento) clearTimeout(_ocrLento);
     dataUrl='';                                     /* anche sulla strada dell'errore */
     if(_ocrAbort===ctrl) _ocrAbort=null;
   }
@@ -11493,7 +11655,7 @@ async function _ocrLeggi(file){
 function _ocrMsgErrore(err){
   if(err==='chiave') return 'Per leggere una foto serve la versione Generativa. Puoi comunque scrivere la pagina a mano.';
   if(err==='offline'||err==='rete') return 'Senza rete non posso leggere la foto. Riprova, o scrivila a mano.';
-  if(err==='timeout') return 'La lettura ci ha messo troppo. Riprova con una foto piu nitida.';
+  if(err==='timeout') return 'Massimo ha superato anche l’attesa lunga. Puoi riprovare in Bilanciato o con una foto piu nitida.';
   if(err==='quota'||err==='limite') return 'La quota Gemini del tuo progetto non risponde adesso. Riprova più tardi.';
   if(err==='immagine'||err==='immagine-grande') return 'Questa foto non e arrivata bene a Gemini. Riprova: Sentiero la riduce da solo.';
   if(err==='accesso'||err==='richiesta'||err==='modello'||err==='http') return 'Gemini non ha accettato la lettura della foto. Ho conservato il codice tecnico nella Diagnostica.';
@@ -12434,9 +12596,9 @@ function renderSettings(){
   /* Gemini Lab: la nota dice la catena vera,
      quella che parte davvero: se lo schermo mente sul motore, la telemetria non serve a niente. */
   if(mnote) mnote.textContent={
-    max:'Massimo: Gemini 3.7 Flash per ogni voce; Flash-Lite resta il ripiego.',
-    balanced:'Bilanciato: 3.7 Flash per distillazione, osservatrice e foto; Flash-Lite per le voci brevi.',
-    fast:'Veloce: Flash-Lite parte per primo; 3.7 Flash resta il ripiego.'}[mdl];
+    max:'Massimo: 3.7 Flash parte per primo. Per le foto puo continuare oltre il minuto in background fino a circa tre minuti e mezzo; Flash-Lite resta il ripiego.',
+    balanced:'Bilanciato: Flash-Lite parte per primo e 3.7 Flash interviene se serve; le foto restano ad alta risoluzione.',
+    fast:'Veloce: solo Flash-Lite, meno ragionamento e foto a risoluzione media per ridurre attesa e consumo.'}[mdl];
   /* lista suoni personalizzati */
   const sfxEl=document.querySelector('#list-sfx');
   if(!SFX.length){ sfxEl.innerHTML='<p class="empty">Nessun suono caricato: combo e sigillo usano il tema sonoro.</p>'; }
@@ -12579,7 +12741,8 @@ document.querySelectorAll('#seg-model button').forEach(b=>{
        richiesta si ferma davvero, e si torna alla scelta. */
     _ocrPulisci(); _ocrAvviso(''); _ocrFase('scelta');
   };
-  const bb=document.querySelector('#btn-banco'); if(bb) bb.onclick=()=>{ eseguiBanco(); }; }
+  const bb=document.querySelector('#btn-banco'); if(bb) bb.onclick=()=>{ eseguiBanco(); };
+  const bv=document.querySelector('#btn-banco-voci'); if(bv) bv.onclick=()=>{ eseguiBancoVoci(); }; }
 document.querySelectorAll('#seg-genere button').forEach(b=>{
   b.onclick=()=>{ S.settings.genere=b.dataset.genere; save(); renderSettings(); haptic();
     toast(b.dataset.genere==='f'?'Ti parlerà al femminile':'Ti parlerà al maschile'); };

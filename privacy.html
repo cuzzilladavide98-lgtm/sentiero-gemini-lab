@@ -144,6 +144,7 @@ hr{border:none;border-top:.5px solid rgba(245,242,234,.10);margin:56px 0 0}
     <li>La chiave è conservata separatamente dallo stato del diario sul dispositivo. Non entra nei backup, negli export o nel registro diagnostico. Esportare o importare i dati sullo stesso dispositivo non la cancella e non la sostituisce.</li>
     <li>Resta comunque una chiave in un'app client-side: non ha la protezione di un backend. Chi controlla il dispositivo o riesce a eseguire codice nella stessa pagina potrebbe leggerla. Google raccomanda un proxy server per le app client-side di produzione.</li>
     <li>Se togli la chiave, le chiamate Gemini smettono. <strong>La modalità Base continua a funzionare</strong> con il motore deterministico locale.</li>
+    <li><strong>OCR in modalità Massimo:</strong> se Gemini 3.7 impiega più del normale, Sentiero usa l'esecuzione in background di Google invece di troncare la lettura al minuto. Google richiede che quell'interazione sia temporaneamente memorizzata (<code>store=true</code>) per poterla recuperare. Appena Sentiero riceve il risultato, invia una richiesta di eliminazione dell'interazione; se annulli, chiede prima di fermarla e poi di eliminarla. Se l'eliminazione non riuscisse, resta valida la retention prevista da Google per il progetto (nelle condizioni documentate: fino a 1 giorno sul Free Tier e 55 giorni sul Paid Tier). Le altre chiamate di Sentiero continuano a usare <code>store=false</code>.</li>
     <li>Questa è una build di laboratorio. I termini Google in vigore dal 23 marzo 2026 prevedono condizioni specifiche nello SEE: quando un API Client viene reso disponibile agli utenti nello SEE, Google richiede l'uso di Paid Services. Per questo il fatto che alcuni modelli mostrino una quota gratuita non equivale, da solo, al via libera per distribuire pubblicamente questa branch in Italia.</li>
   </ul>
   <p class="nota">Riferimenti Google:
@@ -174,6 +175,7 @@ hr{border:none;border-top:.5px solid rgba(245,242,234,.10);margin:56px 0 0}
     diario, non entra nel backup, non resta sul telefono dentro Sentiero: viene
     ridimensionata, mandata, e lasciata andare. Quello che resta &egrave; il
     testo.</li>
+    <li>Se scegli <strong>Massimo</strong> e la lettura richiede più tempo, l'immagine può restare temporaneamente nell'interazione Gemini in background fino al completamento. Sentiero elimina quell'interazione subito dopo aver recuperato la trascrizione; questa eccezione serve esclusivamente a superare i timeout delle connessioni HTTP lunghe.</li>
     <li>Quando premi <strong>Raccogli</strong>, quel testo &mdash; il tuo, dopo
     le correzioni &mdash; viene trattato come quello che dici al microfono: se
     hai la versione Generativa viene elaborato come sempre, per farne nascere il
@@ -310,7 +312,7 @@ hr{border:none;border-top:.5px solid rgba(245,242,234,.10);margin:56px 0 0}
   has no backend in the middle. The key is stored separately from diary state
   and is excluded from backups, exports and diagnostics. It is still a secret
   kept in a client-side app, not protected like a backend secret. Remove it and
-  Gemini calls stop; the deterministic Base mode keeps working. This is an
+  Gemini calls stop; the deterministic Base mode keeps working. In <strong>Max</strong> OCR only, long-running Gemini 3.7 reads use Google's background execution. Background execution requires temporary server-side storage, so Sentiero requests deletion as soon as the result is retrieved (or cancellation + deletion if you stop it). If deletion fails, Google's documented project retention applies. All ordinary Sentiero Gemini calls remain stateless with <code>store=false</code>. This is an
   experimental LAB build: Google's current terms impose specific Paid Services
   requirements when API Clients are made available to users in the EEA.</p>
 

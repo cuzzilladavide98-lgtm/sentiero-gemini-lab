@@ -178,3 +178,23 @@ Lab 7 separates transport version from domain routing: ordinary text/structured 
 La leva Massimo/Bilanciato/Veloce controlla ora tre dimensioni: ordine dei modelli, thinking level e fedeltà multimodale. Questo evita un difetto emerso in Lab 6/7: una leva visibile che non cambiava davvero il lavoro eseguito.
 
 Per OCR il dominio continua a chiedere semplicemente `task:'ocr'`; il provider layer riceve un image content block con `resolution` Gemini 3. La preparazione locale conserva più dettaglio in Max e meno in Fast, mentre il testo corretto dall'utente rimane la fonte di verità.
+
+## Lab 9 — OCR Max asincrono e pulizia server
+
+Il test reale Lab 8 ha mostrato due timeout di `gemini-3.7-flash` a ~60.0 s, mentre Bilanciato/Flash-Lite ha chiuso l'OCR in ~8.9 s. Non aumentiamo semplicemente il timeout della `fetch`: l'Interactions API documenta che le connessioni HTTP standard possono chiudersi intorno ai 60 secondi e offre `background=true` per i lavori lunghi.
+
+Solo `task=ocr` + profilo `max` + modello `gemini-3.7-flash` usa quindi questo flusso:
+
+1. `POST /v1beta/interactions` con `background:true` e `store:true`;
+2. ricezione immediata dell'`interaction.id`;
+3. polling `GET /v1beta/interactions/{id}` ogni ~3 s;
+4. limite applicativo totale 210 s;
+5. `DELETE /v1beta/interactions/{id}` subito dopo un risultato terminale;
+6. su annullamento: `POST .../{id}/cancel`, poi `DELETE`;
+7. se 3.7 non chiude entro il limite o fallisce, fallback a Flash-Lite.
+
+`store:true` è una eccezione confinata a questo percorso perché Google dichiara `store=false` incompatibile con background execution. Le normali chiamate restano `store:false`. La Diagnostica registra solo `background`, numero di poll e riuscita/fallimento della delete; non registra prompt, immagine o risposta.
+
+## Lab 9 — continuità LCD
+
+Il tratto dell'ensō/mondo in `theme-lcd` era deliberatamente limitato a 8 fps. Sul dispositivo reale il risultato veniva percepito come piccoli riavvii/scatti. Il percorso LCD visibile passa a ~24 fps (42 ms), senza reintrodurre glow, bloom o altri segnali emissivi. L'OLED resta sul percorso originario.

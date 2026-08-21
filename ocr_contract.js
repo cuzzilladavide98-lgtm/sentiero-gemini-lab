@@ -5,7 +5,7 @@ function ok(cond,msg){ if(!cond){ console.error('FAIL',msg); process.exitCode=1;
 ok(/if\(m==='max'\) return \{lato:2200,q:\.90\}/.test(html) && /if\(m==='fast'\) return \{lato:1400,q:\.80\}/.test(html) && /return \{lato:1800,q:\.86\}/.test(html),'preparazione foto differenziata: Max 2200/.90, Bilanciato 1800/.86, Veloce 1400/.80');
 ok(/createImageBitmap\(file,\{imageOrientation:'from-image'\}\)/.test(html),'orientamento EXIF richiesto quando supportato');
 ok(/cv\.toDataURL\('image\/jpeg',_op\.q\)/.test(html),'immagine inviata come JPEG compresso secondo profilo');
-ok(/task:'ocr',media:true,maxOutputTokens:4000,reasoning:'low',timeout:60000,priority:40/.test(html),'OCR usa route media con timeout esplicito');
+ok(html.includes("task:'ocr',media:true,maxOutputTokens:4000,reasoning:'low',timeout:60000,background:((S.settings&&S.settings.aiModel)==='max'),backgroundTimeout:210000,priority:40"),'OCR usa route media con background Max e limite lungo');
 ok(/const GEMINI_MEDIA_ENDPOINT='https:\/\/generativelanguage\.googleapis\.com\/v1beta\/interactions'/.test(html),'OCR usa endpoint multimodale documentato v1beta');
 ok(/balanced:\{heavy:\['gemini-3.5-flash-lite','gemini-3.7-flash'\]/.test(html),'Bilanciato prova prima Flash-Lite multimodale');
 ok(/max:\{heavy:\['gemini-3.7-flash','gemini-3.5-flash-lite'\]/.test(html),'Massimo prova prima 3.7 e poi fallback');

@@ -22,10 +22,12 @@ REQUIRED_INDEX=[
     "GEMINI_KEY_LS='sentiero-gemini-lab-gemini-key'",
     "LS='sentiero-gemini-lab-v1'",
     "response_format={type:'text',mime_type:'application/json',schema:opt.schema}",
-    "store:false",
+    "_geminiBody(opt,model,task,false)",
+    "body.background=true",
+    "_geminiBody(opt,model,task,true)",
 ]
 REQUIRED_SW=[
-    "sentiero-gemini-lab-271-7",
+    "sentiero-gemini-lab-271-9",
     "LAB_CACHE_PREFIX",
     "generativelanguage.googleapis.com",
 ]
