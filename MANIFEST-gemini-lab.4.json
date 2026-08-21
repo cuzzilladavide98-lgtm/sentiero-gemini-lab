@@ -1,0 +1,199 @@
+{
+  "format": 2,
+  "version": "v60S.271.1-gemini-lab.4 · 2026-08-21",
+  "baseline": "v60S.271.1 · 2026-08-20",
+  "cache": "sentiero-gemini-lab-271-4",
+  "assets_restored": true,
+  "export_secret_policy": "Gemini/provider keys are omitted from JSON export by centralized serializer; same-device export/import does not modify the dedicated key store.",
+  "manual_device_results": {
+    "gemini_connection": "PASS — user iPhone, gemini-3.5-flash-lite",
+    "ordinary_distillation": "PASS — diary preserved, next-day 18:00 quest, duration detail, no duplicate observed",
+    "peso_grief_case": "PASS — diary preserved, no synthetic quest",
+    "lab3_toast_lane": "PASS — confirmed on physical iPhone",
+    "lab3_microphone_stop": "FAIL UX — user had to stop recording a tentoni; Lab 4 fix pending physical re-test"
+  },
+  "lab4_ux": {
+    "microphone_primary": "recording state authoritative; fresh contact while recording stops immediately; visible ferma directly calls stopRec()",
+    "enso_monthly": "automatic at chapter close; visible in monthly recap; derived PNG stored in LAB-local IndexedDB; no manual export button",
+    "ocr_contract": "PASS code/data-flow; physical image quality test pending",
+    "toast": "physical iPhone PASS from Lab 3"
+  },
+  "files": {
+    "ASSET-RESTORATION.md": {
+      "bytes": 757,
+      "sha256": "2fd47259d07fb3b67dbfca3e845bd444837943bf1998e04b10636fa8fd6cd844"
+    },
+    "CLAUDE-HANDOFF.md": {
+      "bytes": 10149,
+      "sha256": "dd26f68f04159104231c8ddb2b3cd98b2f924d981b0569ab1f6c688975b98baa"
+    },
+    "GEMINI-ARCHITECTURE.md": {
+      "bytes": 5374,
+      "sha256": "c542c562a42088e3ca4da3744eca068aae7741a38ed70920bafdc07dfb0c1b80"
+    },
+    "GEMINI-MIGRATION-LOG.md": {
+      "bytes": 15888,
+      "sha256": "77bda5f4dddc12bed42be96219fb2de3763a7dfbaeffc324b97beb6ef1705b3d"
+    },
+    "KNOWN-ISSUES.md": {
+      "bytes": 3846,
+      "sha256": "b56b62f73bbf8da9a29315e589122b289d15f68de5f1ce6abec2fc0507c631bc"
+    },
+    "LICENSE-Lora-OFL.txt": {
+      "bytes": 4563,
+      "sha256": "948aed765160f7b974105606c21994715a171f89fca48e57bf1e0a23aca0bef1"
+    },
+    "MANIFEST-gemini-lab.1.json": {
+      "bytes": 1929,
+      "sha256": "9a25a22557577084fdff717adca295b327c86f9419a436b975e34ffdb3d1bc3c"
+    },
+    "MANIFEST-gemini-lab.2.json": {
+      "bytes": 5399,
+      "sha256": "c8b61fded757d814b5073f9e8f395e5a82742d60acefb3c606eabd4487abacb9"
+    },
+    "MANIFEST-gemini-lab.3.json": {
+      "bytes": 6945,
+      "sha256": "f583f954651438c7d1cad548a37053be26f920aa67808d75da5a3e1125a9c67c"
+    },
+    "MANIFEST-v271.1.json": {
+      "bytes": 2134,
+      "sha256": "125d7b94808da392642f2dcd637e2f1fb7ad0ca27cb2f0956cde34de52110a52"
+    },
+    "TEST-REPORT.md": {
+      "bytes": 6423,
+      "sha256": "195aa194f2919244878959bddf61aa0d913c61917e8905bfcd31a9c35400fdaa"
+    },
+    "guida.html": {
+      "bytes": 30245,
+      "sha256": "8cbbacccb9d07efe3cbd4f7057aed13dd9eb9f23ff2c1f01b2df0ca962ed9aa4"
+    },
+    "icon-180.png": {
+      "bytes": 26585,
+      "sha256": "259c0011f3246ea87673286db747662a328650dbc7cc732bc2b8b08c4812933f"
+    },
+    "icon-192.png": {
+      "bytes": 29674,
+      "sha256": "c00616a553124e53b17ead7be8537972a71fb313fb31504159f65ca35f9a428f"
+    },
+    "icon-512.png": {
+      "bytes": 210463,
+      "sha256": "aac9a1b9c260ac71cf72e1b959a29d09547105dd5f3eba2d01d5ddbeb46c02ae"
+    },
+    "index.html": {
+      "bytes": 1248397,
+      "sha256": "145ca90ebd873df6055f17a4b479beaa802813a66da7a4f4ff04bf5d5db81f42"
+    },
+    "inizia.html": {
+      "bytes": 14045,
+      "sha256": "7ef9ff6cd7d249c35167c190783495b07db32591068e532b65fb6cd253bdc9e6"
+    },
+    "lingue/base-it.json": {
+      "bytes": 13204,
+      "sha256": "8bc29265e26fa51aa1175a351d123230a2b448e16d84a9202137875023fa1e5f"
+    },
+    "lingue/en.json": {
+      "bytes": 21032,
+      "sha256": "004893604704999849f6e2a0764a46d7029aa83ee45df71b81e97b630b1856f3"
+    },
+    "manifest.json": {
+      "bytes": 744,
+      "sha256": "8e9927a6742bd882a35c3fe481bc91c6f1a70dc05a83446856deb179e160d3a4"
+    },
+    "privacy.html": {
+      "bytes": 19067,
+      "sha256": "5a0012ae0cb0aaa5cd7815a800b7cda1d7934f4a6739974b7ca4df7f66438e0f"
+    },
+    "splash-1125x2436.png": {
+      "bytes": 169939,
+      "sha256": "97f20c3c955757f18075c5e759fd8e18f68e87c3ef16633ea145c17073d26ac2"
+    },
+    "splash-1170x2532.png": {
+      "bytes": 174006,
+      "sha256": "2330b7b61c50e6f5fb807dee4344ed188d7fb86ccd79f9f47473978ddb22b8b6"
+    },
+    "splash-1179x2556.png": {
+      "bytes": 173708,
+      "sha256": "53d88ad2e8bbdbe5c3f40034b9eb487907b6bd70840c87562d22ab8dfb0dfd36"
+    },
+    "splash-1290x2796.png": {
+      "bytes": 187983,
+      "sha256": "0ca598a6fedb9951e8c20864d77e38995337999038a34f60ef8c7aef1e472393"
+    },
+    "splash-750x1334.png": {
+      "bytes": 104787,
+      "sha256": "25665200d6517fa87e62de038a00746b2348c196788dd2e57babd88d765d7740"
+    },
+    "splash-828x1792.png": {
+      "bytes": 139435,
+      "sha256": "19b649e1f63a6f4d3ac565f93dd52b93bc1eff3abc819ff7a173834e147a226c"
+    },
+    "sw.js": {
+      "bytes": 4788,
+      "sha256": "53f4059a18294a1db78b655a65e8d4f59bd238edb999b1acb8d915d8ae8f706a"
+    },
+    "tests/README.md": {
+      "bytes": 968,
+      "sha256": "47e6d447a3586b8b8384e520acb7b76fa1f18f5c7436e28d1ed51954d7f2fb80"
+    },
+    "tests/adapter.test.js": {
+      "bytes": 5398,
+      "sha256": "b0bfb9dfcc214698f5434337f6992f02327114b47bcb54e79c23fc46cd4e3dab"
+    },
+    "tests/asset_contract.py": {
+      "bytes": 1169,
+      "sha256": "0c4d4e8c56f3d10c90fbcc48485efca657fcd24dfb138f67c208f213d49d1059"
+    },
+    "tests/contracts.test.js": {
+      "bytes": 5083,
+      "sha256": "3b133938af48152ac70d595bb1b39f4c2074f84d849cd0ae7292a6859a2c40a8"
+    },
+    "tests/enso_auto_contract.js": {
+      "bytes": 2024,
+      "sha256": "85fa34b9874e6466fd1f24f7f6e0562cce065d073e55efd25eda833cb1fa9aba"
+    },
+    "tests/export_secret_contract.js": {
+      "bytes": 1899,
+      "sha256": "29299078bb999061add388e488fa364d2b70eb346fba1f1ce6053197b0f6dfac"
+    },
+    "tests/extracted/block-0.js": {
+      "bytes": 1281,
+      "sha256": "47718eb30dde34f851b50806d643f82c054c4aeca36b7093c2281d88b46e8f81"
+    },
+    "tests/extracted/block-1.js": {
+      "bytes": 1015911,
+      "sha256": "f16e23fd25fc804e31c298602e7bd700db7fecf2653124b5a60b5bda9194c195"
+    },
+    "tests/extracted/block-2.js": {
+      "bytes": 62,
+      "sha256": "c05de338c0b536aca43c0fdf029ce03b1ca45700d5675682d0cca7c17945a624"
+    },
+    "tests/mic_ux_contract.js": {
+      "bytes": 2852,
+      "sha256": "6376c8860023b4417e31778898aaff5c803bdb56ef82511ae2a99eef056f0394"
+    },
+    "tests/migrate_gemini.py": {
+      "bytes": 43264,
+      "sha256": "1a622b0b41cbdcf42c327beae215440cb87d6f9f01e97c37bec1930b7d889b43"
+    },
+    "tests/migrate_support.py": {
+      "bytes": 9506,
+      "sha256": "379f4dc4502ea2d9442af282412d2ae6e2b4c704f51c660354826d8f3a8cecba"
+    },
+    "tests/ocr_contract.js": {
+      "bytes": 1925,
+      "sha256": "b1546cdb41d8cdd56862a3e40d4def7721300c313d2286fea17d64271761111c"
+    },
+    "tests/peso_contract.js": {
+      "bytes": 1405,
+      "sha256": "2d1414d21ce79cd372b788925d6e5206710c291f1f1c02dc0dddb1242f9c1eef"
+    },
+    "tests/static_audit.py": {
+      "bytes": 6696,
+      "sha256": "8bf8c5b3f544b6351e32f1cc35c3931bbbeb5767c473aa55c405763a222aa3bd"
+    },
+    "tests/static_checks.py": {
+      "bytes": 3581,
+      "sha256": "83a0c4c41c98717564f93f111a5551c0fc765f14beb1d78d71114f4d320dd41b"
+    }
+  }
+}

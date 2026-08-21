@@ -1,8 +1,8 @@
-# Test Report — Sentiero Gemini Lab 3
+# Test Report — Sentiero Gemini Lab 4
 
-Date: 2026-08-21
-Baseline: `v60S.271.1 · 2026-08-20`
-LAB: `v60S.271.1-gemini-lab.3 · 2026-08-21`
+Date: 2026-08-21  
+Baseline: `v60S.271.1 · 2026-08-20`  
+LAB: `v60S.271.1-gemini-lab.4 · 2026-08-21`
 
 ## Automated tests executed
 
@@ -12,15 +12,15 @@ The six supplied baseline runtime/document files still match `MANIFEST-v271.1.js
 
 ### 2. Restored static assets — PASS
 
-The user-supplied package restored all referenced static assets: 3 icons, 6 iOS splash images and 2 language JSON files. PNG dimensions match their filenames/manifest purposes. The root `base-it.json` and `en.json` supplied by the user matched the baseline manifest hashes before `base-it.json` was retagged for the LAB build. `tests/static_audit.py --require-assets` reports no missing local references.
+All referenced static assets are present: 3 icons, 6 iOS splash images and 2 language JSON files. PNG dimensions match their filenames/manifest purposes. `tests/static_audit.py --require-assets` reports no missing local references.
 
 ### 3. Provider eradication — PASS
 
-Live runtime/docs contain no active/reference residue for Anthropic/Claude, Anthropic endpoint/key prefix, Hugging Face Transformers/MiniLM, or WebLLM/Qwen. Migration scripts are excluded because they intentionally contain old source-match strings.
+Live runtime/docs contain no active/reference residue for Anthropic/Claude, Anthropic endpoint/key prefix, Hugging Face Transformers/MiniLM, or WebLLM/Qwen. Migration/test fixtures that intentionally mention legacy names are excluded from the live-runtime assertion.
 
 ### 4. JavaScript / service-worker syntax — PASS
 
-Three inline script blocks extracted from `index.html` pass `node --check`; `sw.js` also passes.
+All three inline script blocks extracted from `index.html` pass `node --check`; `sw.js` also passes.
 
 ### 5. Secret isolation + export/import contract — PASS
 
@@ -28,56 +28,91 @@ Assertions verify:
 
 - Gemini key lives in its own localStorage entry, outside `S`;
 - backup JSON uses centralized `jsonExportSenzaSegreti(...)`;
-- legacy/future top-level or nested fields named `apiKey`, `geminiKey`, `anthropicKey`, `aiKey` or `providerKey` are removed from exported JSON;
-- ordinary data and token-count fields are preserved;
-- the import handler never calls `setGeminiKey()` and therefore does not replace/remove the locally saved key;
-- diagnostics never include the key value.
+- known provider-secret fields are stripped from exported JSON;
+- import never calls `setGeminiKey()` and therefore cannot replace/remove the locally saved key;
+- diagnostics never contain the key value.
 
-Result: **export/import on the same device leaves the Gemini key in place while the exported file contains no key.** A new device still requires the key once, because transporting it in the backup would defeat the safety boundary.
+Result: same-device export/import leaves the Gemini key in place while the exported file contains no key.
 
 ### 6. PWA cache isolation — PASS
 
-LAB uses cache generation `sentiero-gemini-lab-271-3`; activation deletes only LAB-prefixed caches; static lookup is scoped to the LAB cache; Gemini API traffic bypasses the service worker.
+LAB uses cache generation `sentiero-gemini-lab-271-4`; activation deletes only LAB-prefixed caches; static lookup is scoped to the LAB cache; Gemini API traffic bypasses the service worker.
 
 ### 7. Gemini adapter/contracts — PASS
 
-Automated adapter/contract tests cover success, stable `/v1/interactions`, structured output, 429 retry/backoff, daily-quota classification, model fallback, auth error, malformed structured response, pre-abort/offline zero-network behavior, schema required/type/range/additionalProperties/nullability, and thinking normalization.
+Adapter/contract tests cover success, stable `/v1/interactions`, structured output, 429 retry/backoff, daily-quota classification, model fallback, auth error, malformed structured response, pre-abort/offline zero-network behavior, schema required/type/range/additionalProperties/nullability, and thinking normalization.
 
 ### 8. Deterministic `peso` / whisper regressions — PASS
 
-`peso_contract.js`: **8/8** high-level cases pass. Adapter regression fixtures add 11 `pesoLocale` cases and 7 local-whisper gate cases. Client-side `peso:true` guards still block quest/ritual/mastery updates independently of model compliance.
+`peso_contract.js`: **8/8** high-level cases pass. Client-side `peso:true` guards block quest/ritual/mastery updates independently of model compliance.
 
-## Real-device tests reported by the user — PARTIAL PASS
+## Real-device tests reported by the user
 
-On 2026-08-21 the user ran Lab 2 on a physical iPhone with their own Gemini key (the key was never shared in chat):
+On 2026-08-21 the user ran the LAB on a physical iPhone with their own Gemini key; the key was never shared in chat.
 
-- connection test: **PASS**, `gemini-3.5-flash-lite` reported by the app;
-- ordinary real distillation: **PASS** — original diary text preserved, one next-day 18:00 quest created, duration detail preserved, no duplicate observed;
-- grief/`peso` golden case: **PASS** — diary entry preserved, no generated quest/action.
+- Gemini connection: **PASS**, app reported `gemini-3.5-flash-lite`.
+- Ordinary real distillation: **PASS** — “Domani alle 18 voglio fare una passeggiata di mezz'ora” preserved the diary text and produced one next-day 18:00 quest with duration detail and no observed duplicate.
+- Grief/`peso` golden case: **PASS** — diary entry preserved, no generated quest/action.
+- Lab 3 toast correction: **PASS** — user explicitly confirmed the toast is now correctly visible above the bottom bar.
+- Lab 3 microphone stop correction: **FAIL UX** — recording still did not reliably stop on the intended second tap; user stopped it only “a tentoni”. This is the direct input for the Lab 4 state-machine change below.
 
-The same session exposed two UI regressions in Lab 2: microphone start/stop friction and toast overlap with the bottom navigation. Lab 3 contains fixes for both and awaits device re-test.
+## 9. Microphone interaction contract — PASS (Lab 4 automated)
 
-## 9. Microphone interaction contract — PASS (automated)
+`tests/mic_ux_contract.js` verifies:
 
-`tests/mic_ux_contract.js` verifies the new primary path and retained advanced gestures:
+- recording truth (`recording`) is the stop authority;
+- while already recording, a fresh microphone contact takes the STOP path before gesture/lock state can interfere;
+- second tap does not depend on `_fermo`;
+- visible `ferma` calls `stopRec()` directly;
+- semantic keyboard/VoiceOver click toggles start/stop;
+- swipe up and swipe left remain optional advanced gestures;
+- iOS pointer-cancel handling remains covered;
+- toast geometry remains above the bottom navigation.
 
-- short tap -> recording remains open;
-- second-tap state is closable through the existing `_fermo` path;
-- long hold + release -> stop (legacy compatibility);
-- swipe up -> keep open;
-- upward `pointercancel` -> keep open (iOS resilience);
-- swipe left beyond threshold -> discard;
-- lateral movement is not misclassified as a tap.
-- the existing ensō PNG export remains reachable through a visible Data-section action rather than the now-conflicting microphone double tap.
+Physical-iPhone re-test of Lab 4 is still required.
 
-## 10. Toast / bottom-bar contract — PASS (automated)
+## 10. Automatic monthly ensō contract — PASS (automated)
 
-Toast bottom is derived from `--barra-h` and its stack order is above `#barra`. The old short-screen rule that placed the toast at `safe-area + 22px` is absent.
+`tests/enso_auto_contract.js` verifies:
+
+- there is no manual `btn-enso-export` UI/handler;
+- month closure calls `archiviaEnsoCapitolo(cap)` automatically;
+- archive key is deterministic (`mese:<YYYY-MM>`);
+- PNG archive uses LAB-local IndexedDB and does not enter `S`/backup;
+- missing derived archive can be regenerated from the stored chapter after render/import;
+- the monthly chapter visibly renders its ensō SVG;
+- the pure SVG renderer emits month segments and gold marks from chapter data.
+
+A true month-boundary closure on the physical PWA has not yet occurred; therefore on-device automatic archival is not claimed as tested.
+
+## 11. Toast / bottom-bar contract — PASS (automated + physical iPhone)
+
+Toast bottom is derived from `--barra-h`, its stack order is above `#barra`, and the old short-screen under-bar rule is absent. Physical-device confirmation has been received.
+
+## 12. OCR safety/data-flow contract — PASS (automated)
+
+`tests/ocr_contract.js` now verifies the complete code-level boundary before the real photo test:
+
+- image orientation is requested from EXIF where supported;
+- long side is capped at 1600 px and encoded JPEG at 0.82 quality;
+- Gemini receives an image block plus a transcription-only instruction;
+- OCR prompt explicitly forbids summarizing/correcting and marks truly illegible words as `[?]`;
+- automatic transcription is shown in an editable field before collection;
+- `Raccogli` uses the user-edited visible text as truth while preserving the original machine transcription separately as `raw`;
+- cancel aborts the in-flight request;
+- the temporary image data URL is released and the photograph is not persisted.
+
+This is a code/data-flow PASS, not a claim of OCR quality. The next physical-device test still needs an actual photographed page.
 
 ## Tests still not claimed
 
-Lab 3 itself has not yet been executed on the physical iPhone after these two UI fixes. OCR against Google, camera/photo picker, offline/background behavior, service-worker upgrade behavior, and real-project 429/quota exhaustion also remain pending.
+- Lab 4 microphone stop on physical iPhone;
+- OCR quality against Google + camera/photo picker on physical iPhone;
+- offline/background behavior;
+- service-worker upgrade/coexistence behavior;
+- real-project 429/quota exhaustion;
+- real month-boundary automatic ensō archival.
 
 ## Result
 
-**Gemini Lab 3 code/package milestone: PASS.** Real Gemini connection, ordinary distillation and one high-risk `peso` case have passed on the user’s iPhone. The microphone/touch and toast fixes now need focused real-device re-test; EEA/public-distribution and client-side-BYOK constraints remain open.
+**Gemini Lab 4 code/package milestone: PASS.** Core Gemini migration, secret isolation, real connection/distillation/`peso`, toast correction, automatic monthly-ensō contract and OCR safety/data-flow contract are verified to the stated level. Lab 4 microphone stopping remains the immediate physical-device regression test.

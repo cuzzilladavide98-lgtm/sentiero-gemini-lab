@@ -1,6 +1,6 @@
 # Sentiero Gemini Lab — Architecture
 
-Current LAB build: `v60S.271.1-gemini-lab.2 · 2026-08-21`.
+Current LAB build: `v60S.271.1-gemini-lab.4 · 2026-08-21`.
 
 ## Baseline
 
@@ -104,18 +104,36 @@ The LAB uses `sentiero-gemini-lab-*` storage/cache namespaces. The service worke
 
 ## Voice interaction boundary
 
-The speech-recognition engine is not part of Gemini and remains a browser/device capability. Lab 3 changes only its interaction state machine:
+The speech-recognition engine is not part of Gemini and remains a browser/device capability. Lab 4 treats the boolean `recording` state as the sole authority for start/stop; gesture-lock state is presentation only:
 
 ```text
-Tap #1 -> start + hands-free recording
-Tap #2 -> stop -> existing review/collect flow
+not recording + fresh mic contact -> start recording
+recording + fresh mic contact     -> stop immediately
+visible “ferma”                  -> stopRec() directly
+semantic click / VoiceOver       -> same start/stop toggle
 
-Optional retained gestures:
-hold/release -> stop
-swipe up -> keep open
+Optional retained gestures while starting/holding:
+swipe up   -> keep recording open
 swipe left -> discard + undo
 ```
 
-The gesture-end decision is centralized in pure `esitoFineGestoVoce(...)` so touch semantics can be regression-tested without microphone hardware.
+This change follows a real Lab 3 iPhone failure where stop still depended indirectly on `_fermo` and remained unreliable. `_fermo` may influence gesture presentation but can no longer veto the next stop contact.
 
-Toast placement uses the PWA navigation geometry (`--barra-h`) as an invariant; notification UI must render above the fixed bottom bar, including short iPhone layouts.
+Toast placement uses the PWA navigation geometry (`--barra-h`) as an invariant; notification UI renders above the fixed bottom bar. This is now confirmed on the physical iPhone.
+
+## Monthly ensō derived-data boundary
+
+The monthly ensō is not a user-secret or canonical state field. It is deterministic derived media from the stored monthly chapter/pietre data:
+
+```text
+monthly chapter closes
+        ↓
+chapter/pietre data (canonical in S)
+        ├─> ensō SVG shown inside monthly recap
+        └─> PNG derived silently
+              ↓
+     LAB-local IndexedDB archive
+     key: mese:<YYYY-MM>
+```
+
+There is no manual ensō-export button. If the IndexedDB copy is missing after import/render, the image can be regenerated from the canonical chapter. The PNG does not enter backup JSON, avoiding data duplication. A browser PWA cannot silently write arbitrary files into Photos/Files without a user gesture, so automatic persistence is intentionally app-local rather than a hidden OS download.

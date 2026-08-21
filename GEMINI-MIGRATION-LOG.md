@@ -194,3 +194,74 @@ PASS:
 ### Still requires the user's physical iPhone
 
 The code-level correction is complete, but microphone gestures and toast geometry are interaction/layout features. Lab 3 must be re-tested on the real iPhone before marking these two regressions resolved.
+
+
+## 2026-08-21 — gemini-lab.4 microphone stop authority + automatic monthly ensō
+
+### Real-device feedback received from Lab 3
+
+- Toast correction: **PASS** on the physical iPhone. The toast is now fully visible above the bottom navigation.
+- Microphone stop: **FAIL UX**. Recording still did not reliably stop with the intended second tap; the user reported stopping it only “a tentoni”.
+
+### Root cause / microphone correction
+
+Lab 3 still allowed the gesture-lock variable `_fermo` to participate in deciding whether a new contact meant “stop”. On iOS Safari, pointer cancellation and tiny trajectories can mutate gesture state independently of the actual speech-recognition state. That made the visual/gesture state capable of disagreeing with `recording`.
+
+Lab 4 makes `recording` the authority:
+
+```text
+recording === false + fresh mic contact -> START
+recording === true  + fresh mic contact -> STOP immediately
+```
+
+Additional guarantees:
+
+- the visible `ferma` control now calls `stopRec()` directly;
+- `_fermo` remains only as gesture/presentation state and cannot veto the next stop contact;
+- keyboard/VoiceOver semantic click follows the same start/stop toggle;
+- swipe-up lock and swipe-left discard remain optional advanced paths.
+
+`tests/mic_ux_contract.js` was strengthened to assert the ordering of the stop branch and the direct stop controls.
+
+### Automatic monthly ensō
+
+The previous Lab 3 compromise — moving the old double-tap export to a visible Data button — was rejected as product UX. The monthly ensō must be automatic and require no button.
+
+The current baseline has no separate `enso.html`; the live monthly recap surface is `capitoli`. Lab 4 therefore integrates the behavior at the real month-closure boundary:
+
+1. `maybeChiudiCapitolo()` creates the canonical monthly chapter;
+2. `archiviaEnsoCapitolo(cap)` derives a PNG silently;
+3. the PNG is stored in LAB-local IndexedDB under deterministic key `mese:<YYYY-MM>`;
+4. `renderCapitoli()` renders the same derived ensō as SVG in the visible monthly recap;
+5. `assicuraEnsoCapitolo()` regenerates the derived archive after import/render if the IndexedDB copy is missing.
+
+The PNG is not added to state/backup because the chapter already contains the data needed to reproduce it. Browser security does not allow a PWA to silently write arbitrary files into iOS Photos/Files without a user gesture; therefore the automatic archive is app-local, not a hidden download.
+
+The manual `btn-enso-export` UI and handler are removed.
+
+### PWA generation
+
+- APP version: `v60S.271.1-gemini-lab.4 · 2026-08-21`.
+- LAB service-worker cache: `sentiero-gemini-lab-271-4`.
+- language-generation stamp aligned to Lab 4.
+
+### Automated verification
+
+PASS:
+
+- baseline integrity/static audit/assets;
+- inline JS + service-worker syntax;
+- provider/local-ML eradication;
+- Gemini adapter/contracts;
+- export-secret contract;
+- deterministic `peso`;
+- strengthened `mic_ux_contract.js`;
+- new `enso_auto_contract.js`;
+- new `ocr_contract.js` covering resize/compression/orientation, image input, transcription-only prompt, editable truth, raw preservation, abort and photo non-persistence;
+- toast invariant.
+
+### Physical-device status
+
+- toast: **RESOLVED / PASS**;
+- Lab 4 microphone stop: **pending re-test**;
+- automatic monthly ensō: code-level/contract PASS, real month-boundary archival pending.

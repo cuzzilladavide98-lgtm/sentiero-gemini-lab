@@ -1033,7 +1033,7 @@ function pruneForSpace(state){
 /* ======================================================================
    STATO E UTILITÀ
    ====================================================================== */
-const APP_VERSION='v60S.271.1-gemini-lab.3 · 2026-08-21';
+const APP_VERSION='v60S.271.1-gemini-lab.4 · 2026-08-21';
 
 
 /* ══ COSA E CAMBIATO ══════════════════════════════════════════════════════
@@ -1057,7 +1057,7 @@ const NOVITA=[
  {righe:[
    'Per parlare basta un tocco sul cerchio. Parla, poi toccalo di nuovo per fermare. Se gia usavi il gesto verso l’alto, resta li; anche quello a sinistra per buttare resta li.',
    'Gli avvisi brevi adesso stanno sopra la barra in fondo allo schermo: non finiscono piu nascosti dietro Parla, Oggi, Diario e Altro.',
-   'Il doppio tocco sul microfono non deve piu fare due mestieri: per salvare l’ensō di oggi adesso c’e un tasto chiaro in Altro › Dati.'
+   'L’ensō non chiede piu un gesto o un pulsante per essere conservato: quando un mese si chiude, il suo segno entra da solo nel capitolo e viene archiviato sul dispositivo.'
  ]},
  /* v245 — IL CAMPO «da» E STATO TOLTO, e per una ragione che vale come lezione:
     conteneva un numero di versione, e il comando che alza la versione a ogni
@@ -3779,7 +3779,7 @@ function _mostraFermo(on){
     micBtn.classList.toggle('fermo',!!on);
     micLabel.textContent=on?'Microfono aperto \u00b7 tocca il cerchio per fermare':'';
     const bf=document.getElementById('btn-fermo');
-    if(bf) bf.classList.toggle('hidden',!!on||!recording);   /* preso il fermo, il tasto non serve piu */
+    if(bf) bf.classList.toggle('hidden',!recording);   /* il tasto FERMA resta visibile finche la voce e aperta: e il paracadute esplicito del secondo tap */
   }catch(_){}
 }
 /* il tasto compare appena si comincia a parlare, e sparisce quando si chiude */
@@ -3790,9 +3790,20 @@ function _tastoFermo(on){
 
 function _startHold(e){
   if(!SR){ const txt=live.textContent.trim(); if(txt) document.querySelector('#confirm-row').classList.remove('hidden'); return; }
-  /* se il microfono e gia fermo, questo tocco lo CHIUDE: e l'unico modo di
-     uscirne, e deve essere il piu ovvio possibile. */
-  if(_fermo){ _fermo=false; _mostraFermo(false); if(recording) stopRec(); return; }
+  /* v273 LAB — LO STOP NON DIPENDE PIU DALLO STATO DEL GESTO.
+     Il difetto visto su iPhone era semplice: il secondo tocco fermava soltanto
+     se `_fermo` era rimasto true. Ma `_fermo` e una proprieta del gesto
+     (swipe/lock), non la verita sul microfono. Su Safari puo cambiare per un
+     pointercancel o per una traiettoria minima e il microfono resta aperto.
+     La verita e `recording`: se la voce e aperta e arriva un NUOVO contatto sul
+     cerchio, quel contatto significa FERMA. Punto. */
+  if(recording&&!_holdActive){
+    _fermo=false; _holdSu=0; _buttaVia=0; _butta=false;
+    try{ _mostraButta(0); _mostraFermo(false); }catch(_){}
+    stopRec();
+    try{ haptic(); }catch(_){}
+    return;
+  }
   if(_holdActive) return;
   _holdActive=true; _pressT0=Date.now(); try{ nota('mgi'); }catch(_){}
   _holdY0=(e&&typeof e.clientY==='number')?e.clientY:0;
@@ -3940,12 +3951,20 @@ try{
   if(bf) bf.onclick=function(e){
     e.stopPropagation();
     if(!recording) return;
-    _fermo=true; _holdActive=false; _holdSu=0;
-    _mostraFermo(true);
+    _holdActive=false; _holdSu=0; _fermo=false;
+    stopRec();
     try{ haptic(); }catch(_){}
   };
 }catch(_){}
 micBtn.addEventListener('pointerdown',function(e){ if(!mioGesto('voce',e)) return; _startHold(e); });
+/* Tastiera e VoiceOver generano un click semantico senza pointerdown. Il gesto
+   fisico continua a passare dai pointer; detail===0 e la sua alternativa
+   accessibile e deve avere la stessa semantica: avvia / ferma. */
+micBtn.addEventListener('click',function(e){
+  if(e&&e.detail) return;
+  if(!SR) return;
+  if(recording) stopRec(); else startRec();
+});
 window.addEventListener('pointermove',function(e){ if(!mioGesto('voce',e)) return; _muoviHold(e); },{passive:true});
 window.addEventListener('pointerup',function(e){ if(!mioGesto('voce',e)) return; _endHold(e); });
 window.addEventListener('pointercancel',function(e){ if(!mioGesto('voce',e)) return; _endHold(e); });
@@ -10234,57 +10253,94 @@ function renderPatto(){
   if(binp) binp.addEventListener('keydown',e=>{ if(e.key==='Enter'){ e.preventDefault(); nasciPatto(); } });
 }
 /* v145: renderCammino estirpato - il passato vive nella stanza del giardino */
-/* ══ L'ENSO ESPORTABILE — Altro › Dati › «Salva l’ensō di oggi» ══
-   Composizione manuale (niente serializzazione SVG): fondo nero, traccia, il fuoco vivo
-   fotografato dal canvas rAF cosi com'e in questo istante, la firma se il giorno e sigillato.
-   Coordinate: canvas fx 300 logico (C=150,R=79), SVG 200 (offset +50). */
-let _ensoExpBusy=false;
-function ensoEsporta(){
-  if(_ensoExpBusy) return; _ensoExpBusy=true;
-  try{
-    const fx=document.getElementById('enso-fx'); if(!fx){ _ensoExpBusy=false; return; }
-    const S1=1200, k=S1/300;
-    const cv=document.createElement('canvas'); cv.width=S1; cv.height=S1;
-    const ctx=cv.getContext('2d');
-    ctx.fillStyle='#000'; ctx.fillRect(0,0,S1,S1);
-    ctx.strokeStyle='rgba(245,242,234,0.10)'; ctx.lineWidth=4.5*k;
-    ctx.beginPath(); ctx.arc(150*k,150*k,79*k,0,Math.PI*2); ctx.stroke();
+/* ══ L'ENSŌ CHE NON CHIEDE DI ESSERE SALVATO — v273 LAB ═════════════════════
+   Il doppio tocco e poi il pulsante erano entrambi memoria affidata alla persona:
+   se non ricordi di esportare, perdi proprio il segno che dovrebbe ricordarti il
+   mese. Il recap mensile ha gia il momento giusto: quando `capitolo` si chiude,
+   i dati sono stabili. Da quelli nasce un ensō deterministico che:
+     1. compare dentro il capitolo mensile;
+     2. viene archiviato automaticamente in IndexedDB sul dispositivo;
+     3. non gonfia lo state e quindi non entra nel JSON di backup;
+     4. e rigenerabile dal capitolo stesso dopo un import.
+   Nessun download silenzioso verso Foto/File: Safari non garantisce scritture
+   arbitrarie fuori dalla sandbox senza un gesto dell'utente. Qui "automatico"
+   significa davvero automatico e affidabile: archivio locale dell'app, senza
+   prompt e senza pulsanti. */
+const ENSO_DB='sentiero-gemini-lab-enso-v1', ENSO_STORE='archivio';
+let _ensoDbP=null;
+function ensoDb(){
+  if(_ensoDbP) return _ensoDbP;
+  _ensoDbP=new Promise((resolve,reject)=>{
     try{
-      const v=window._ensoView||null;
-      if(v){ const sx=(v.cx-150*v.k)*v.dpr, sy=(v.cy-150*v.k)*v.dpr, sl=300*v.k*v.dpr;
-        ctx.drawImage(fx,sx,sy,sl,sl,0,0,S1,S1); }
-      else ctx.drawImage(fx,0,0,fx.width,fx.height,0,0,S1,S1);
-    }catch(_){}
-    try{
-      if(micBtn.classList.contains('sealed')){
-        ctx.fillStyle=CERALACCA;
-        ctx.beginPath(); ctx.arc((14+50)*k,(60+50)*k,5*k,0,Math.PI*2); ctx.fill();
-        [[14-9,60-5,1.7],[15+7,59-8,1.2],[13-4,61+9,1.4]].forEach(s=>{
-          ctx.beginPath(); ctx.arc((s[0]+50)*k,(s[1]+50)*k,s[2]*k,0,Math.PI*2); ctx.fill(); });
-      }
-    }catch(_){}
-    cv.toBlob(async function(b){
-      try{
-        if(!b){ _ensoExpBusy=false; return; }
-        const nome='enso-'+todayKey()+'.png';
-        try{
-          const f=new File([b],nome,{type:'image/png'});
-          if(navigator.canShare&&navigator.canShare({files:[f]})&&navigator.share){
-            await navigator.share({files:[f]});
-            try{ toast('L\u2019ens\u014d di oggi \u00e8 tuo'); }catch(_){}
-            _ensoExpBusy=false; return;
-          }
-        }catch(e){ if(e&&e.name==='AbortError'){ _ensoExpBusy=false; return; } }
-        try{
-          const u=URL.createObjectURL(b);
-          const a=document.createElement('a'); a.href=u; a.download=nome;
-          document.body.appendChild(a); a.click(); a.remove();
-          setTimeout(function(){ try{ URL.revokeObjectURL(u); }catch(_){} },4000);
-          try{ toast('Ens\u014d scaricato'); }catch(_){}
-        }catch(_){ try{ toast('Esportazione non riuscita'); }catch(__){} }
-      }finally{ _ensoExpBusy=false; }
-    },'image/png');
-  }catch(_){ _ensoExpBusy=false; }
+      const rq=indexedDB.open(ENSO_DB,1);
+      rq.onupgradeneeded=()=>{ const db=rq.result; if(!db.objectStoreNames.contains(ENSO_STORE)) db.createObjectStore(ENSO_STORE,{keyPath:'id'}); };
+      rq.onsuccess=()=>resolve(rq.result); rq.onerror=()=>reject(rq.error||new Error('enso-db'));
+    }catch(e){ reject(e); }
+  });
+  return _ensoDbP;
+}
+function _ensoCapColore(pt){
+  if(pt&&pt.pieno) return '#F5F2EA';
+  if(pt&&pt.p>0) return '#E8A84C';
+  return 'rgba(245,242,234,.10)';
+}
+function _ensoCapAlpha(pt){
+  if(pt&&pt.pieno) return 0.96;
+  if(pt&&pt.p>0) return Math.max(.24,Math.min(.86,.24+(+pt.p||0)*.62));
+  return .10;
+}
+function capitoloEnsoSvg(c){
+  const pts=(c&&Array.isArray(c.pietre))?c.pietre:[]; if(!pts.length) return '';
+  const n=pts.length, r=43, circ=2*Math.PI*r, slot=circ/n, seg=Math.max(1,slot*.72);
+  let out='<svg class="cap-enso" viewBox="0 0 120 120" aria-label="Ensō del mese"><circle class="base" cx="60" cy="60" r="43"/>';
+  pts.forEach((pt,i)=>{
+    const off=-(i*slot);
+    const sw=pt&&pt.pieno?8.8:(pt&&pt.p>0?7.2:4.2);
+    out+='<circle class="seg" cx="60" cy="60" r="43" stroke="'+_ensoCapColore(pt)+'" stroke-opacity="'+_ensoCapAlpha(pt).toFixed(2)+'" stroke-width="'+sw+'" stroke-dasharray="'+seg.toFixed(2)+' '+(circ-seg).toFixed(2)+'" stroke-dashoffset="'+off.toFixed(2)+'" transform="rotate(-90 60 60)"/>';
+    if(pt&&pt.oro){ const a=-Math.PI/2+(i+.5)*Math.PI*2/n, rr=54; const x=60+Math.cos(a)*rr, y=60+Math.sin(a)*rr;
+      out+='<circle class="oro" cx="'+x.toFixed(2)+'" cy="'+y.toFixed(2)+'" r="'+(pt.oro===2?2.3:1.7)+'"/>'; }
+  });
+  return out+'</svg>';
+}
+function capitoloEnsoCanvas(c,size){
+  const pts=(c&&Array.isArray(c.pietre))?c.pietre:[]; if(!pts.length) return null;
+  const S1=size||900, cv=document.createElement('canvas'); cv.width=S1; cv.height=S1;
+  const ctx=cv.getContext('2d'); if(!ctx) return null;
+  ctx.fillStyle='#000'; ctx.fillRect(0,0,S1,S1);
+  const cx=S1/2,cy=S1/2,r=S1*.31,n=pts.length,gap=.34*(Math.PI*2/n);
+  ctx.lineCap='round';
+  ctx.strokeStyle='rgba(245,242,234,.08)'; ctx.lineWidth=S1*.035;
+  ctx.beginPath(); ctx.arc(cx,cy,r,0,Math.PI*2); ctx.stroke();
+  pts.forEach((pt,i)=>{
+    const a0=-Math.PI/2+i*Math.PI*2/n+gap/2, a1=-Math.PI/2+(i+1)*Math.PI*2/n-gap/2;
+    ctx.globalAlpha=_ensoCapAlpha(pt); ctx.strokeStyle=_ensoCapColore(pt);
+    ctx.lineWidth=S1*(pt&&pt.pieno?.044:(pt&&pt.p>0?.036:.020));
+    ctx.beginPath(); ctx.arc(cx,cy,r,a0,a1); ctx.stroke();
+    if(pt&&pt.oro){ const a=(a0+a1)/2,rr=r+S1*.075; ctx.globalAlpha=1; ctx.fillStyle='#E8A84C';
+      ctx.beginPath(); ctx.arc(cx+Math.cos(a)*rr,cy+Math.sin(a)*rr,S1*(pt.oro===2?.012:.008),0,Math.PI*2); ctx.fill(); }
+  });
+  ctx.globalAlpha=1;
+  return cv;
+}
+function _canvasBlob(cv){ return new Promise(resolve=>{ try{ cv.toBlob(b=>resolve(b||null),'image/png'); }catch(_){ resolve(null); } }); }
+async function archiviaEnsoCapitolo(c){
+  if(!c||!/^\d{4}-\d{2}$/.test(c.mese||'')) return false;
+  const cv=capitoloEnsoCanvas(c,900); if(!cv) return false;
+  const blob=await _canvasBlob(cv); if(!blob) return false;
+  const db=await ensoDb();
+  await new Promise((resolve,reject)=>{ try{
+    const tx=db.transaction(ENSO_STORE,'readwrite');
+    tx.objectStore(ENSO_STORE).put({id:'mese:'+c.mese,mese:c.mese,tipo:'mese',mime:'image/png',blob:blob,quando:new Date().toISOString()});
+    tx.oncomplete=()=>resolve(); tx.onerror=()=>reject(tx.error||new Error('enso-put')); tx.onabort=()=>reject(tx.error||new Error('enso-abort'));
+  }catch(e){ reject(e); } });
+  try{ nota('ens',1); }catch(_){}
+  return true;
+}
+const _ensoCapSession=new Set();
+function assicuraEnsoCapitolo(c){
+  if(!c||!c.mese||_ensoCapSession.has(c.mese)) return;
+  _ensoCapSession.add(c.mese);
+  Promise.resolve().then(()=>archiviaEnsoCapitolo(c)).catch(()=>{ _ensoCapSession.delete(c.mese); try{ nota('ens',2); }catch(_){} });
 }
 /* ══ IL DONO — poche volte l'anno, vero caso: una riga trovata, mai guadagnata.
    MAI oro, MAI voce dell'osservatrice, MAI numeri. Un tiro al giorno, quiete di
@@ -12014,7 +12070,9 @@ async function maybeChiudiCapitolo(){
       if(riga&&/\d/.test(riga)) riga='';   /* dove parla l\u2019osservatrice, mai numeri */
       const fonte=riga?'ai':'locale';
       if(!riga) riga=capitoloRigaLocale(f);
-      S.capitoli.push({id:'c'+Date.now().toString(36)+i,mese:mese,pietre:f.pietre,stats:f.stats,riga:riga,fonte:fonte,createdAt:new Date().toISOString()});
+      const cap={id:'c'+Date.now().toString(36)+i,mese:mese,pietre:f.pietre,stats:f.stats,riga:riga,fonte:fonte,createdAt:new Date().toISOString()};
+      S.capitoli.push(cap);
+      try{ await archiviaEnsoCapitolo(cap); _ensoCapSession.add(mese); }catch(_){}   /* archivio derivato: il capitolo non fallisce se IndexedDB non c'e */
     }
     S.capitoli=sanitizeCapitoli(S.capitoli);
     save(); try{ renderCapitoli(); }catch(_){}
@@ -12030,6 +12088,7 @@ function renderCapitoli(){   /* la costellazione: cenere=spento, anello oro=parz
   const caps=S.capitoli||[];
   if(!caps.length){ box.innerHTML=''; return; }
   const c=caps[caps.length-1];
+  try{ assicuraEnsoCapitolo(c); }catch(_){}   /* import/restore: se l'archivio locale manca, il capitolo lo ricrea da solo */
   const nG=(c.stats&&c.stats.giorni)||c.pietre.length||30;
   const STEP=340/nG;
   let fila='';
@@ -12049,6 +12108,7 @@ function renderCapitoli(){   /* la costellazione: cenere=spento, anello oro=parz
     '<div class="cap-angoli"></div><div class="cap-fermaglio"><b></b></div>'+
     '<span class="cap-eyebrow">capitolo</span>'+
     '<span class="cap-mese">'+escapeHtml(meseNome(c.mese,true))+'<small>'+escapeHtml(c.mese.slice(0,4))+'</small></span>'+
+    capitoloEnsoSvg(c)+
     '<svg class="cap-fila" viewBox="0 0 340 46" xmlns="http://www.w3.org/2000/svg">'+fila+'</svg>'+
     '<p class="cap-riga">'+escapeHtml(c.riga)+'</p>'+
     '<div class="cap-firma">\u2014 l\u2019osservatrice</div>'+
@@ -13284,7 +13344,6 @@ function renderLingua(){
 }
 
 { const _bd=document.querySelector('#btn-diagnostica'); if(_bd) _bd.onclick=scaricaDiagnostica; }
-{ const _be=document.querySelector('#btn-enso-export'); if(_be) _be.onclick=ensoEsporta; }
 document.querySelector('#btn-export').onclick=()=>{
   try{
     /* la diagnosi di cantiere viaggia nel backup: chi legge il file sa dispositivo, versione e forma dello stato.

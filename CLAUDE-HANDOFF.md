@@ -2,7 +2,7 @@
 
 ## 1. Executive summary
 
-Current review milestone: `v60S.271.1-gemini-lab.2 · 2026-08-21`. This is an experimental migration branch of Sentiero from Anthropic + two local ML/LLM experiments to Google Gemini, while preserving Sentiero's deterministic offline engine. The branch introduces a provider-neutral AI layer, structured-output contracts, Gemini multimodal OCR, explicit quota/error handling, secret separation, LAB storage/cache isolation, and a hardened `peso` boundary.
+Current review milestone: `v60S.271.1-gemini-lab.4 · 2026-08-21`. This is an experimental migration branch of Sentiero from Anthropic + two local ML/LLM experiments to Google Gemini, while preserving Sentiero's deterministic offline engine. The branch introduces a provider-neutral AI layer, structured-output contracts, Gemini multimodal OCR, explicit quota/error handling, secret separation, LAB storage/cache isolation, and a hardened `peso` boundary.
 
 ## 2. Baseline
 
@@ -104,7 +104,7 @@ Generative content is sent directly from the browser to Google using the user's 
 
 ## 18. Tests
 
-See `TEST-REPORT.md`. Static, syntax, eradication, secret/cache isolation and deterministic `peso` tests pass. Real iPhone tests additionally passed Gemini connection, one ordinary distillation and one grief/`peso` case. Lab 3 adds automated microphone-gesture and toast-position contracts; those two UI fixes still require physical-device re-test.
+See `TEST-REPORT.md`. Static, syntax, eradication, secret/cache isolation and deterministic `peso` tests pass. Real iPhone tests additionally passed Gemini connection, one ordinary distillation and one grief/`peso` case. Lab 3 toast correction has passed on the physical iPhone. Lab 3 microphone stop failed real-device UX testing; Lab 4 replaces its stop authority and adds an automatic monthly-ensō archive. Lab 4 microphone stop still requires physical-device re-test. OCR now also has a static/data-flow contract, but actual image quality and camera-picker behavior still require a real photo test.
 
 ## 19. Manual testing
 
@@ -113,14 +113,16 @@ User-run physical-iPhone results received on 2026-08-21:
 - **PASS** connection test, app reported `gemini-3.5-flash-lite`;
 - **PASS** “Domani alle 18 voglio fare una passeggiata di mezz’ora” -> diary preserved + one scheduled quest at 18:00 + duration detail;
 - **PASS** grief/`peso` input -> diary preserved, no synthetic quest;
-- **FAIL UX in Lab 2** microphone start/stop was harder than it should be;
-- **FAIL UX in Lab 2** toast could sit under the bottom navigation.
+- **PASS in Lab 3** toast is now fully visible above the bottom navigation on the physical iPhone;
+- **FAIL UX in Lab 3** microphone still did not reliably stop on the second tap; the user had to stop it “a tentoni”.
 
-Lab 3 changes the primary microphone gesture to tap-to-start / tap-to-stop while retaining swipe-up/left advanced gestures, and moves toast into a safe lane above `--barra-h`. These two fixes are pending focused iPhone re-test. The old hidden double-tap ensō export was not dropped: it was moved to a visible `Altro › Dati` action because double tap now conflicts with the primary microphone gesture.
+Lab 4 removes `_fermo` as a stop authority: if `recording` is true, any fresh microphone contact stops immediately; the visible `ferma` control also calls `stopRec()` directly, and semantic/VoiceOver activation follows the same toggle. Swipe-up/left remain optional gestures. This Lab 4 microphone path awaits focused iPhone re-test.
+
+The old manual/double-tap ensō export is no longer a user action. Monthly chapter closure now automatically derives the ensō, renders it in the monthly recap and archives a PNG in LAB-local IndexedDB. The archive is derived from canonical chapter data and can be regenerated after import; it does not enter backup JSON.
 
 ## 20. Known issues
 
-See `KNOWN-ISSUES.md`. The missing-asset blocker is resolved. Real API/iPhone validation is now partial rather than absent; microphone/toast Lab 3 re-test, OCR/offline/quota tests and the EEA/public-distribution model remain open.
+See `KNOWN-ISSUES.md`. The missing-asset blocker and toast regression are resolved. Real API/iPhone validation is partial; Lab 4 microphone re-test, OCR/offline/quota tests, real month-boundary ensō archival and the EEA/public-distribution model remain open.
 
 ## 21. Diff summary
 
@@ -145,7 +147,7 @@ In particular, independently re-check:
 1. Run the complete LAB package locally and execute the real-key test protocol on desktop browser first.
 2. Run golden/adversarial `peso` and distillation inputs against Gemini.
 3. Test OCR with easy + difficult pages.
-4. Test standalone iPhone install/offline/reload/background abort.
+4. Re-test Lab 4 microphone stop, then test standalone iPhone offline/reload/background abort.
 5. Freeze the manual-test results in `TEST-REPORT.md` and only then ask Claude to review the branch against baseline.
 6. If accepted, cherry-pick/provider-layer changes into mainline rather than replacing the whole main file blindly.
 
