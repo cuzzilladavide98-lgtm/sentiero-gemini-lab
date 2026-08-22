@@ -1,6 +1,6 @@
 # Sentiero Gemini Lab — AI task matrix
 
-Build: `v60S.271.1-gemini-lab.17`
+Build: `v60S.271.1-gemini-lab.18`
 
 Questa mappa descrive le chiamate vive del runtime. Il dominio continua a funzionare senza Gemini; le righe sotto sono arricchimenti generativi o trasformazioni che hanno un fallback/uscita sicura.
 
@@ -12,8 +12,8 @@ Questa mappa descrive le chiamate vive del runtime. Il dominio continua a funzio
 | `observer` | Mente Osservatrice giornaliera | heavy | testo | 420 | medium | 30 | osservatrice locale/silenzio |
 | `observer-distill` | distillazione osservatrice su periodo | heavy | testo | 600 | medium | 30 | output locale/silenzio |
 | `fruit` | frutto del mattino | heavy | testo | 900 | medium | 25 | frutto di casa / silenzio su `peso` |
-| `desiderio` | desiderio grande nella Stanza | cheap | JSON strutturato | 400 | medium | 20 | funzione non procede senza generativa |
-| `pietra` | prossima pietra del desiderio | cheap | JSON strutturato | 200 | low | 15 | stato esistente non viene corrotto |
+| `desiderio` | desiderio grande nella Stanza | cheap | 3.7: JSON Schema; Flash-Lite fallback: protocollo `T1..T4/P` | 600 / 220 | medium / minimal | 20 | giuria locale 3–4 tappe + limiti parole; nessuna mutazione se il wire non valida |
+| `pietra` | prossima pietra del desiderio | cheap | testo discriminato `COMPIUTO` / `PIETRA:` | 120 | low | 15 | una sola decisione semanticamente; parser locale e limite 9 parole |
 | `capitolo` | chiusura del mese | cheap | testo | 200 | low | 12 | capitolo locale |
 | `sfida` | rituale stabile → forma alzata | cheap | testo | 100 | minimal | 10 | forma manuale/locale |
 | `seme` | semina/riflessione | cheap | testo | 150 | minimal | 8 | nessun seme generativo |
@@ -56,7 +56,7 @@ Il banco Lab 9 su iPhone ha raggiunto `gemini-3.7-flash` due volte (circa 13–1
 
 ### Lab 11 routing note
 - `observer`: plain text response; deterministic engine selects the fact, Gemini writes only the wording. No JSON envelope.
-- Structured JSON remains for tasks with multiple semantic fields (`distill`, `desiderio`, `pietra`, etc.).
+- Structured JSON resta dove porta valore reale: `distill` e il percorso primario 3.7 di `desiderio`. `pietra` e una decisione singola e usa un protocollo testuale discriminato; Flash-Lite per `desiderio` usa un protocollo lineare compatto dopo evidenza fisica di structured output `incomplete`.
 - OCR routing/background behavior is unchanged from Lab 9/10 pending the evening physical test.
 
 
@@ -72,7 +72,7 @@ Il banco Lab 9 su iPhone ha raggiunto `gemini-3.7-flash` due volte (circa 13–1
 
 Il test fisico Lab 12 ha mostrato che `observer` e `seme` producevano un buon risultato solo dopo fallback: `gemini-3.7-flash` rispondeva ma il client registrava `schema:parse`, poi Flash-Lite completava. Per i task che devono restituire **un solo valore testuale** lo schema JSON non aggiunge informazione e aggiunge una superficie di guasto.
 
-Da Lab 13 `observer`, `fruit`, `sfida`, `seme`, `terra` e `capitolo` chiedono testo semplice e passano comunque dai giudici locali di prodotto. `distill`, `desiderio` e `pietra` restano structured output perché hanno più campi semanticamente distinti. Gli eventuali fallimenti di questi ultimi registrano una firma strutturale sicura (`model_output`, numero di text item, lunghezza, delimitatori JSON) senza salvare contenuto.
+Da Lab 18 `observer`, `fruit`, `sfida`, `seme`, `terra`, `capitolo` e `pietra` chiedono testo semplice e passano comunque dai giudici locali. `distill` resta structured; `desiderio` usa JSON Schema su 3.7 e un fallback testuale validato su Flash-Lite. Gli eventuali fallimenti di questi ultimi registrano una firma strutturale sicura (`model_output`, numero di text item, lunghezza, delimitatori JSON) senza salvare contenuto.
 
 Il banco read-only aggiunge **Sussurro**: rigioca un pacchetto reale già conservato dalle spunte, passa dal gate `sussurroServeGemini()`, chiama `observer-line`, applica `raffinaRiga()` + `rigaDaButtare()` e non persiste l'output.
 
@@ -96,3 +96,11 @@ Per i JSON multi-field il client usa ora il `response_format` singolo canonico `
 ## Quota policy (Lab 17)
 
 Every task in the table shares the same adapter-level governor. A `429` cools the model that returned it and is **not** immediately retried on that same model. If a different fallback model remains available, it may be attempted once. If the whole route is cooling down, the task exits locally with zero network calls. Laboratory batch tests stop at that point. This prevents test/debug traffic from consuming the very quota needed by production flows.
+
+
+### Lab 18 — model-specific wire contracts
+
+- Evidenza fisica Lab 17: il rate governor ha evitato il retry dello stesso 3.7; una sola prova ha fatto 3.7→429 e poi un solo fallback Flash-Lite. Il cooldown 3.7 e stato persistito.
+- Il fallback Flash-Lite ha risposto HTTP 200 ma con Interaction `incomplete` e JSON troncato (`schema:parse`): non e un problema di rete e non dimostra che 3.7 non sappia fare il Desiderio.
+- `desiderio`: 3.7 conserva JSON Schema; Flash-Lite usa `T1/T2/T3/[T4]/P`, poi `_desiderioPayloadOk()` impone 3–4 tappe, max 8 parole/tappa e max 9 parole per la prima pietra.
+- `pietra`: non e piu trattata come multi-field. Risponde `COMPIUTO` oppure `PIETRA: ...`; il parser locale accetta solo questi due esiti.

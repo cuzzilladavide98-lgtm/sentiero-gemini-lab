@@ -27,6 +27,7 @@ python tests/lcd_scope_contract.py
 python tests/lcd_visual_delta_contract.py
 node tests/lcd_subtractive_contract.js
 node tests/persistence_contract.js
+node tests/pietra_protocol_contract.js
 python tests/asset_contract.py
 ```
 
@@ -86,3 +87,14 @@ Lab 9 aggiunge `background_ocr_contract.js`, `lcd_smooth_contract.js` e `read_on
 - `desiderio_bench_contract.js`: il wire schema del Desiderio non affida più a `minItems/maxItems` il vincolo 3..4; il backend riceve una forma più semplice e la giuria locale continua a imporre 3–4 tappe + prima pietra.
 - `capitolo_bench_contract.js`: aggiunge il Capitolo read-only, ma solo quando esiste davvero un mese che il prodotto considererebbe da rilegare.
 - La diagnostica degli errori structured include anche lo `status` dell'Interaction, se presente, senza salvare contenuti.
+
+### Lab 17
+
+- `rate_governor_contract.js`: un 429 mette in cooldown il singolo modello, non ritenta subito lo stesso modello e ferma i banchi quando l'intera catena e in pausa.
+- La diagnostica distingue chiamate sospese localmente da fallimenti di rete/API.
+
+### Lab 18
+
+- `desiderio_bench_contract.js`: 3.7 conserva JSON Schema; Flash-Lite usa un protocollo testuale compatto solo come fallback, dopo evidenza fisica di output structured `incomplete`. La stessa giuria locale impone 3-4 tappe, massimo 8 parole e una pietra massimo 9 parole.
+- `pietra_protocol_contract.js`: la prossima Pietra usa il discriminante testuale `COMPIUTO` / `PIETRA: ...`, piu adatto a un output che semanticamente contiene una sola decisione.
+- `rate_governor_contract.js`: i 429 avvenuti prima di un fallback riuscito entrano comunque nei contatori diagnostici.

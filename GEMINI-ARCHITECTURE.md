@@ -1,6 +1,6 @@
 # Sentiero Gemini Lab — Architecture
 
-Current LAB build: `v60S.271.1-gemini-lab.17 · 2026-08-22`.
+Current LAB build: `v60S.271.1-gemini-lab.18 · 2026-08-22`.
 
 ## Baseline
 
@@ -289,3 +289,14 @@ request to preferred model
 ```
 
 `rate_limit_exceeded` uses a short cooldown (at least one minute, or longer if `Retry-After` says so). `quota_exceeded` is treated as daily quota and held until the next Pacific reset. This layer is intentionally provider-specific and remains inside the Gemini adapter; domain functions only see `limite`/`quota` and keep their local/offline behaviour.
+
+
+## Lab 18 — format follows the job *and* the model
+
+Structured output is not a religious constraint. The stable rule is: use JSON Schema when it reduces ambiguity **and the serving model has shown it can close that contract reliably**; otherwise use the smallest textual protocol that can be validated locally.
+
+- `distill`: JSON Schema on all serving paths.
+- `desiderio`: 3.7 JSON Schema; Flash-Lite compact `T1..T4/P` fallback after physical `status: incomplete` evidence on the small JSON contract. The domain validator is identical after either transport.
+- `pietra`: `COMPIUTO` or `PIETRA: ...`; this is a tagged union with one semantic value, so JSON adds failure surface without adding information.
+
+The provider-neutral boundary remains intact: domain code still receives validated domain objects. A transport format is never allowed to bypass the local judge.

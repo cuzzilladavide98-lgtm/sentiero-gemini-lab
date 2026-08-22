@@ -550,3 +550,19 @@ Changes:
 - diagnostics distinguish real failures from locally suspended calls and expose only safe rate-code/wait metadata.
 
 The Desiderio schema experiment remains **PENDING**: Lab 16 did not test it because the request was rejected by rate limiting before any input/output tokens were processed.
+
+
+## 2026-08-22 — LAB 18: Desire transport split + Pietra simplification
+
+### Physical evidence from Lab 17
+- One read-only Desire attempt produced exactly two network calls: `gemini-3.7-flash` returned HTTP 429 and entered a ~32 s cooldown; no same-model retry occurred.
+- The different-model fallback `gemini-3.5-flash-lite` returned HTTP 200 with 12 output tokens but `status: incomplete`; the safe-shape ended in `schema:parse`.
+- Therefore the Lab 17 quota governor is physically validated for the no-same-model-retry path. The Desire semantic schema is **not** disproven on 3.7 because 3.7 never processed the request.
+
+### Changes
+- 3.7 Desire keeps the canonical Interactions `response_format` JSON Schema path.
+- Flash-Lite Desire fallback uses a compact text protocol (`T1`, `T2`, `T3`, optional `T4`, `P`) and the same strict local domain validator.
+- Local Desire validation now also enforces max 8 words per crest step and max 9 words for the first stone.
+- Pietra becomes a strict textual tagged union: `COMPIUTO` or `PIETRA: ...`; JSON is removed because the job is one decision, not genuinely multi-field data.
+- Safe structured diagnostics append an incomplete reason if Google exposes one, without logging response content.
+- Daily diagnostics count 429 attempts embedded in fallback traces, not only the final HTTP code.

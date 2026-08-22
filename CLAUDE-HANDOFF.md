@@ -2,7 +2,7 @@
 
 ## 1. Executive summary
 
-Current review milestone: `v60S.271.1-gemini-lab.17 · 2026-08-22`. This is an experimental migration branch of Sentiero from Anthropic + two local ML/LLM experiments to Google Gemini, while preserving Sentiero's deterministic offline engine. The branch introduces a provider-neutral AI layer, structured-output contracts, Gemini multimodal OCR, explicit quota/error handling, secret separation, LAB storage/cache isolation, and a hardened `peso` boundary.
+Current review milestone: `v60S.271.1-gemini-lab.18 · 2026-08-22`. This is an experimental migration branch of Sentiero from Anthropic + two local ML/LLM experiments to Google Gemini, while preserving Sentiero's deterministic offline engine. The branch introduces a provider-neutral AI layer, structured-output contracts, Gemini multimodal OCR, explicit quota/error handling, secret separation, LAB storage/cache isolation, and a hardened `peso` boundary.
 
 ## 2. Baseline
 
@@ -262,3 +262,8 @@ Lab 15 estrae `askDesiderioResult()` come generatore puro structured e fa riusar
 Lab 16 physical iPhone diagnostics must not be interpreted as multiple AI-family regressions. The session hit HTTP 429 before token processing (`inputToken=0`, `outputToken=0`) and the client amplified the event: five logical operations produced ten network calls because of same-model retries. Lab 17 replaces that behaviour with per-model cooldown, different-model fallback at most once, and batch-stop semantics.
 
 Review requirement: preserve this governor or replace it only with an equivalent/better implementation. In particular, do not restore immediate same-model 429 retries in the foreground PWA and do not allow a laboratory batch to continue firing requests after every model in its route is rate-limited. The Desiderio structured schema remains pending a clean post-cooldown physical run; Lab 16 provides no evidence for or against the schema because the backend returned 429 before token usage.
+
+
+## Lab 18 delta for reviewer
+
+Physical Lab 17 evidence validated the quota-governor's critical behavior: 3.7 returned 429, was not retried immediately, and entered persisted per-model cooldown; Flash-Lite was tried once. That fallback returned `status: incomplete` structured text and failed local schema parsing. Lab 18 therefore uses a model-specific Desire wire: 3.7 remains canonical JSON Schema; Flash-Lite uses a compact `T1..T4/P` protocol parsed into the same domain object and then subjected to stricter local invariants. `Pietra` is simplified to the textual tagged union `COMPIUTO` / `PIETRA:` because it is semantically a single decision. No state mutation occurs on invalid transport.

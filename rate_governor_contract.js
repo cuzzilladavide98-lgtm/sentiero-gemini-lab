@@ -14,4 +14,5 @@ assert(block.includes('if(mi<chain.length-1) break'),'429 must fall through only
 assert(s.includes('if(_bancoStopQuota(righe,box,note)) return;'),'voice bench does not stop on exhausted chain');
 assert(s.includes("zero chiamate inutili"),'bench quota UX missing');
 assert(s.includes("'pausa:'"),'cooldown-only diagnostics must be distinguished from real failures');
+assert(s.includes("match(/:429/g)"),'diagnostics must count 429 attempts hidden inside successful/fallback traces');
 console.log('PASS: 429 uses per-model cooldown, no same-model hammering, and benches stop without useless calls');

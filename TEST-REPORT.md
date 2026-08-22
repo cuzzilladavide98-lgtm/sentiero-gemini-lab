@@ -2,7 +2,7 @@
 
 Date: 2026-08-22  
 Baseline: `v60S.271.1 · 2026-08-20`  
-LAB: `v60S.271.1-gemini-lab.17 · 2026-08-22`
+LAB: `v60S.271.1-gemini-lab.18 · 2026-08-22`
 
 ## Automated tests executed
 
@@ -36,7 +36,7 @@ Result: same-device export/import leaves the Gemini key in place while the expor
 
 ### 6. PWA cache isolation — PASS
 
-LAB uses cache generation `sentiero-gemini-lab-271-6`; activation deletes only LAB-prefixed caches; static lookup is scoped to the LAB cache; Gemini API traffic bypasses the service worker.
+LAB uses cache generation `sentiero-gemini-lab-271-18`; activation deletes only LAB-prefixed caches; static lookup is scoped to the LAB cache; Gemini API traffic bypasses the service worker.
 
 ### 7. Gemini adapter/contracts — PASS
 
@@ -303,3 +303,16 @@ PENDING: inserire un desiderio reale e un ostacolo reale in **Prova un Desiderio
 - full pre-existing JS contracts, static audit, syntax, asset, LCD/OLED, OCR/background, peso, microphone, persistence and secret-isolation checks remain PASS.
 
 Physical status: **PENDING** for the new cooldown UX. Lab 16 physical evidence is the regression fixture: 5 logical operations → 10 HTTP calls, all 429.
+
+
+## Lab 18 additions
+
+Physical Lab 17 diagnostics: **rate-governor partial PASS** — one Desire test made 2 HTTP calls total: 3.7 returned 429 and was put in cooldown without same-model retry; Flash-Lite was attempted once. Flash-Lite returned 12 output tokens with Interaction `incomplete` and failed the structured parser.
+
+Automated Lab 18 contracts add:
+- 3.7 Desire JSON Schema + Flash-Lite compact line-protocol fallback, both converging on the same stricter local validator;
+- Pietra `COMPIUTO`/`PIETRA:` parser and 9-word ceiling;
+- 429 counting through fallback traces;
+- safe incomplete-reason signature when exposed by the API.
+
+Physical checks still pending: Desire Lab 18, OCR Max background, LCD partial ring progression, Fruit after a non-empty previous day, and gate-dependent Sussurro/Pietra/Sfida/Capitolo.

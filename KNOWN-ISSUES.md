@@ -135,3 +135,10 @@ Google applies rate limits per project/tier and exposes current limits in AI Stu
 Physical iPhone diagnostics from Lab 16 showed five logical operations producing ten API requests, all `HTTP 429`, because each operation retried the same model once and the multi-voice bench continued after quota exhaustion. This was one quota/rate condition multiplied by client behaviour, not five independent product bugs.
 
 Lab 17 adds a per-model quota governor. A 429 never immediately retries the same model. The affected model enters a namespaced local cooldown; a different fallback model may be tried once if available. When every model in the current chain is cooling down, subsequent `aiCall()` operations are stopped locally with zero network requests. The laboratory stops the remaining batch instead of producing a column of RATE errors. Machine-readable `rate_limit_exceeded` and `quota_exceeded` codes are distinguished when present; `Retry-After` is honoured, and a daily-quota cooldown is held through the next Pacific quota reset. No prompt, response, key, or user content is stored in the cooldown state.
+
+
+## Lab 18 — Desire still pending 3.7 physical completion
+
+Lab 17 did **not** produce a clean 3.7 Desire result: 3.7 was rate-limited before token processing. Flash-Lite then returned an HTTP-success Interaction marked `incomplete`, with truncated structured text. Lab 18 therefore keeps 3.7 structured and changes only the Flash-Lite fallback transport to a compact line protocol with strict local validation.
+
+Pending physical check: rerun the same `Mangiare` / `La voglia di essere asciutto` read-only Desire. A PASS can be either `gemini-3.7-flash · json` or `gemini-3.5-flash-lite · linee`, provided the local 3–4/word-limit validator accepts it and state remains unchanged.
