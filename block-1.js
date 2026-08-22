@@ -1037,7 +1037,7 @@ function pruneForSpace(state){
 /* ======================================================================
    STATO E UTILITÀ
    ====================================================================== */
-const APP_VERSION='v60S.271.1-gemini-lab.16 · 2026-08-22';
+const APP_VERSION='v60S.271.1-gemini-lab.17 · 2026-08-22';
 
 /* Lab 15: la distillazione multi-campo e stata validata su iPhone con 3.7 diretto.
    Il Seme distingue ora un output vuoto da un errore e lascia che la produzione
@@ -3139,7 +3139,9 @@ function diagnosticaSicura(){
       operazioni:rr.length,
       richiesteApi:rr.reduce((n,e)=>n+(Number.isFinite(e.api)?e.api:0),0),
       riuscite:rr.filter(e=>e.msg==='ok').length,
-      fallite:rr.filter(e=>e.msg!=='ok').length,
+      fallite:rr.filter(e=>String(e.msg||'').startsWith('errore:')).length,
+      sospese:rr.filter(e=>String(e.msg||'').startsWith('pausa:')).length,
+      rateLimit429:rr.filter(e=>Number(e.http)===429).length,
       inputToken:rr.reduce((n,e)=>n+(Number.isFinite(e.tin)?e.tin:0),0),
       outputToken:rr.reduce((n,e)=>n+(Number.isFinite(e.tout)?e.tout:0),0),
       thinkingToken:rr.reduce((n,e)=>n+(Number.isFinite(e.think)?e.think:0),0),
@@ -3148,7 +3150,9 @@ function diagnosticaSicura(){
       pollBackground:rr.reduce((n,e)=>n+(Number(e.poll)||0),0),
       deleteBackgroundFallite:rr.filter(e=>Number(e.deleted)<0).length
     };
-    d.geminiUltimi=rr.slice(-8).map(e=>({task:String(e.task||'').slice(0,24),model:String(e.model||'').slice(0,32),profile:String(e.profile||'').slice(0,12),resolution:String(e.resolution||'').slice(0,12),status:String(e.status||'').slice(0,16),format:String(e.format||'').slice(0,8),msg:String(e.msg||'').slice(0,32),ms:Number(e.ms)||0,tin:Number(e.tin)||0,tout:Number(e.tout)||0,think:Number(e.think)||0,http:Number(e.http)||0,api:Number(e.api)||0,background:Number(e.background)||0,poll:Number(e.poll)||0,deleted:Number(e.deleted)||0,salti:String(e.salti||'').slice(0,96)}));
+    d.geminiUltimi=rr.slice(-8).map(e=>({task:String(e.task||'').slice(0,24),model:String(e.model||'').slice(0,32),profile:String(e.profile||'').slice(0,12),resolution:String(e.resolution||'').slice(0,12),status:String(e.status||'').slice(0,16),format:String(e.format||'').slice(0,8),msg:String(e.msg||'').slice(0,32),ms:Number(e.ms)||0,tin:Number(e.tin)||0,tout:Number(e.tout)||0,think:Number(e.think)||0,http:Number(e.http)||0,api:Number(e.api)||0,background:Number(e.background)||0,poll:Number(e.poll)||0,deleted:Number(e.deleted)||0,rate:String(e.rate||'').slice(0,40),wait:Number(e.wait)||0,salti:String(e.salti||'').slice(0,120)}));
+    const mods=[...new Set([].concat(AI_CHAINS.max.heavy,AI_CHAINS.max.cheap,AI_CHAINS.balanced.heavy,AI_CHAINS.balanced.cheap,AI_CHAINS.fast.heavy))];
+    d.geminiCooldown=mods.map(m=>{ const x=_aiRateGet(m); return x?{model:m,kind:x.kind||'limite',code:x.code||'',secondi:Math.max(1,Math.ceil((x.until-Date.now())/1000))}:null; }).filter(Boolean);
   }catch(_){}
   try{ scatolaScrivi(); d.scatola={voci:SCATOLA_VOCI,sessione:_scatolaSes,nastro:_scatola.slice(-SCATOLA_TETTO)}; }catch(_){}
   return d;
@@ -4736,6 +4740,20 @@ function _bancoCard(nome,testo,piede){
     '<div style="margin-top:6px">'+escapeHtml(testo)+'</div>'+
     (piede?'<small>'+escapeHtml(piede)+'</small>':'')+'</div>';
 }
+function _bancoRateText(){
+  const st=_aiRateChainState(aiModels('observer')); if(!st.blocked) return '';
+  return st.kind==='quota'
+    ?('quota giornaliera raggiunta · Sentiero resta locale · riprova dopo il reset (~'+_aiRateHuman(st.waitMs)+')')
+    :('limite temporaneo Gemini · Sentiero resta locale · riprova tra ~'+_aiRateHuman(st.waitMs));
+}
+function _bancoStopQuota(righe,box,note){
+  const tx=_bancoRateText(); if(!tx) return false;
+  righe.push(_bancoCard('Gemini in pausa',tx,'le altre prove non vengono inviate: zero chiamate inutili'));
+  if(box) box.innerHTML=righe.join('');
+  if(note) note.textContent='Banco fermato sulla quota: nessun altro test viene mandato a Gemini.';
+  return true;
+}
+function _bancoErrore(e){ const x=String((e&&e.message)||e||''); return (x==='RATE'||x==='limite'||x==='quota')?'quota temporaneamente raggiunta':x; }
 async function eseguiBancoVoci(){
   if(_bancoVociInCorso) return;
   const btn=document.querySelector('#btn-banco-voci'),note=document.querySelector('#banco-voci-note'),box=document.querySelector('#banco-voci-esiti');
@@ -4744,6 +4762,7 @@ async function eseguiBancoVoci(){
   _bancoVociInCorso=true; if(btn){ btn.disabled=true; btn.textContent='In corso…'; } if(box) box.innerHTML='';
   const righe=[];
   try{
+    if(_bancoStopQuota(righe,box,note)) return;
     if(note) note.textContent='Provo la distillazione strutturata su una voce reale e non pesante…';
     try{
       const de=(S.diary||[]).find(e=>e&&e.testo&&e.peso!==true&&String(e.testo).trim().length>=8);
@@ -4760,9 +4779,10 @@ async function eseguiBancoVoci(){
             const sint='JSON valido · '+nq+(nq===1?' quest':' quest')+' · '+nr+(nr===1?' rituale':' rituali')+' · peso '+(dp.peso===true?'sì':'no');
             righe.push(_bancoCard('Distillazione strutturata',sint,prof+' · '+(dm.model||'?')+' · '+(Date.now()-tD)+' ms · nessun salvataggio'));
           }
-        }catch(e){ righe.push(_bancoCard('Distillazione strutturata','errore: '+String((e&&e.message)||e),prof+' · '+(Date.now()-tD)+' ms')); }
+        }catch(e){ righe.push(_bancoCard('Distillazione strutturata','errore: '+_bancoErrore(e),prof+' · '+(Date.now()-tD)+' ms')); }
       }
     }catch(_){ righe.push(_bancoCard('Distillazione strutturata','(non testata: materiale non disponibile)','nessuna chiamata Gemini')); }
+    if(_bancoStopQuota(righe,box,note)) return;
 
     if(note) note.textContent='Provo la Mente Osservatrice sullo stesso fatto che userebbe davvero…';
     const ob=_observerBenchInput();
@@ -4774,9 +4794,10 @@ async function eseguiBancoVoci(){
         const o=await askObserver(ob.digest);
         righe.push(_bancoCard('Osservatrice',(o&&o.note)||'(silenzio)',prof+' · '+((o&&o.model)||'?')+' · '+(Date.now()-t0)+' ms'));
       }catch(e){
-        righe.push(_bancoCard('Osservatrice','errore: '+String((e&&e.message)||e),prof+' · '+(Date.now()-t0)+' ms'));
+        righe.push(_bancoCard('Osservatrice','errore: '+_bancoErrore(e),prof+' · '+(Date.now()-t0)+' ms'));
       }
     }
+    if(_bancoStopQuota(righe,box,note)) return;
 
     if(note) note.textContent='Provo lo Scritto distillato senza salvarlo…';
     const pp=buildPeriodPackage(), haPeriodo=(pp&&((pp.diario&&pp.diario.length)||(pp.giorni_attivi|0)>0));
@@ -4792,9 +4813,10 @@ async function eseguiBancoVoci(){
         const tx=od&&od.text?od.text:('(errore: '+((od&&od.err)||'nessun esito')+')');
         righe.push(_bancoCard('Scritto distillato',tx,prof+' · '+((od&&od.model)||'?')+' · '+(Date.now()-t2)+' ms'));
       }catch(e){
-        righe.push(_bancoCard('Scritto distillato','errore: '+String((e&&e.message)||e),prof+' · '+(Date.now()-t2)+' ms'));
+        righe.push(_bancoCard('Scritto distillato','errore: '+_bancoErrore(e),prof+' · '+(Date.now()-t2)+' ms'));
       }
     }
+    if(_bancoStopQuota(righe,box,note)) return;
 
     if(note) note.textContent='Controllo se il Frutto ha davvero un ieri da leggere…';
     const fp=fruttoPacchetto(S,todayKey());
@@ -4811,9 +4833,10 @@ async function eseguiBancoVoci(){
         else if(f&&f.errore) txt='(errore: '+f.errore+')';
         righe.push(_bancoCard('Frutto',txt,prof+' · '+((f&&f.meta&&f.meta.model)||'?')+' · '+(Date.now()-t1)+' ms'));
       }catch(e){
-        righe.push(_bancoCard('Frutto','errore: '+String((e&&e.message)||e),prof+' · '+(Date.now()-t1)+' ms'));
+        righe.push(_bancoCard('Frutto','errore: '+_bancoErrore(e),prof+' · '+(Date.now()-t1)+' ms'));
       }
     }
+    if(_bancoStopQuota(righe,box,note)) return;
 
     if(note) note.textContent='Provo il Seme con la stessa candidatura che userebbe oggi…';
     try{
@@ -4833,12 +4856,13 @@ async function eseguiBancoVoci(){
             righe.push(_bancoCard('Seme',ok?st:'(veto locale: la domanda non passa il contratto)',prof+' · '+(sr.model||'?')+' · '+(Date.now()-t3)+' ms'));
           }
         }catch(e){
-          righe.push(_bancoCard('Seme','errore: '+String((e&&e.message)||e),prof+' · '+(Date.now()-t3)+' ms'));
+          righe.push(_bancoCard('Seme','errore: '+_bancoErrore(e),prof+' · '+(Date.now()-t3)+' ms'));
         }
       }
     }catch(e){
       righe.push(_bancoCard('Seme','(non testato: candidatura non disponibile)','nessuna chiamata Gemini'));
     }
+    if(_bancoStopQuota(righe,box,note)) return;
 
     if(note) note.textContent='Rigioco un Sussurro reale senza salvarlo…';
     try{
@@ -4854,9 +4878,10 @@ async function eseguiBancoVoci(){
             const line=raffinaRiga(grezzo),male=rigaDaButtare(line);
             righe.push(_bancoCard('Sussurro',male?('(veto locale: '+male+')'):line,prof+' · '+((sr&&sr.model)||'?')+' · '+(Date.now()-t4)+' ms · pacchetto reale'));
           }
-        }catch(e){ righe.push(_bancoCard('Sussurro','errore: '+String((e&&e.message)||e),prof+' · '+(Date.now()-t4)+' ms')); }
+        }catch(e){ righe.push(_bancoCard('Sussurro','errore: '+_bancoErrore(e),prof+' · '+(Date.now()-t4)+' ms')); }
       }
     }catch(_){ righe.push(_bancoCard('Sussurro','(non testato: pacchetto non disponibile)','nessuna chiamata Gemini')); }
+    if(_bancoStopQuota(righe,box,note)) return;
 
     if(note) note.textContent='Controllo se la Montagna chiederebbe davvero una nuova Pietra…';
     try{
@@ -4870,9 +4895,10 @@ async function eseguiBancoVoci(){
           const pr=await askPietraResult();
           let tx='(nessun esito)'; if(pr&&pr.out){ if(pr.out.compiuto===true) tx='(montagna compiuta)'; else if(pr.out.pietra) tx=String(pr.out.pietra); }
           righe.push(_bancoCard('Pietra',tx,prof+' · '+((pr&&pr.model)||'?')+' · '+(Date.now()-tP)+' ms · nessun salvataggio'));
-        }catch(e){ righe.push(_bancoCard('Pietra','errore: '+String((e&&e.message)||e),prof+' · '+(Date.now()-tP)+' ms')); }
+        }catch(e){ righe.push(_bancoCard('Pietra','errore: '+_bancoErrore(e),prof+' · '+(Date.now()-tP)+' ms')); }
       }
     }catch(_){ righe.push(_bancoCard('Pietra','(non testata: stato non disponibile)','nessuna chiamata Gemini')); }
+    if(_bancoStopQuota(righe,box,note)) return;
 
     if(note) note.textContent='Controllo se esiste una Sfida che il motore proporrebbe davvero…';
     try{
@@ -4886,11 +4912,12 @@ async function eseguiBancoVoci(){
       }else{
         const tF=Date.now();
         try{ const fx=await askSfida(sf.id); righe.push(_bancoCard('Sfida',fx,prof+' · modello in Diagnostica · '+(Date.now()-tF)+' ms · nessun salvataggio')); }
-        catch(e){ righe.push(_bancoCard('Sfida','errore: '+String((e&&e.message)||e),prof+' · '+(Date.now()-tF)+' ms')); }
+        catch(e){ righe.push(_bancoCard('Sfida','errore: '+_bancoErrore(e),prof+' · '+(Date.now()-tF)+' ms')); }
       }
     }catch(_){ righe.push(_bancoCard('Sfida','(non testata: candidatura non disponibile)','nessuna chiamata Gemini')); }
+    if(_bancoStopQuota(righe,box,note)) return;
 
-    /* Lab 16 — Capitolo: altra famiglia reale, senza inventare un mese.
+    /* Lab 17 — Capitolo: altra famiglia reale, senza inventare un mese.
        Usa solo un mese che il prodotto stesso considererebbe da rilegare e non
        salva ne capitolo ne ensō. Se non esiste, il gate resta chiuso. */
     try{
@@ -4900,7 +4927,7 @@ async function eseguiBancoVoci(){
       }else{
         const mese=cand[cand.length-1], f=capitoloFotografia(S,mese), tC=Date.now();
         try{ const cx=await askCapitolo(f,mese); righe.push(_bancoCard('Capitolo',cx,prof+' · modello in Diagnostica · '+(Date.now()-tC)+' ms · nessun salvataggio')); }
-        catch(e){ righe.push(_bancoCard('Capitolo','errore: '+String((e&&e.message)||e),prof+' · '+(Date.now()-tC)+' ms')); }
+        catch(e){ righe.push(_bancoCard('Capitolo','errore: '+_bancoErrore(e),prof+' · '+(Date.now()-tC)+' ms')); }
       }
     }catch(_){ righe.push(_bancoCard('Capitolo','(non testato: candidatura non disponibile)','nessuna chiamata Gemini')); }
 
@@ -4918,6 +4945,11 @@ async function eseguiBancoDesiderio(){
   if(!GEMINI_KEY){ if(note) note.textContent='Serve la chiave Gemini.'; return; }
   if(!des||!ost){ if(note) note.textContent='Scrivi sia il desiderio sia cosa ti ha fermato finora.'; return; }
   const prof=(S.settings&&S.settings.aiModel)||'balanced', t0=Date.now();
+  const c0=_aiRateChainState(aiModels('desiderio'));
+  if(c0.blocked){
+    if(box) box.innerHTML=_bancoCard('Desiderio strutturato',c0.kind==='quota'?'quota giornaliera raggiunta':'Gemini è in pausa per limite temporaneo','nessuna chiamata API · riprova tra ~'+_aiRateHuman(c0.waitMs));
+    if(note) note.textContent='La prova non parte: aspetto la quota invece di martellare Gemini.'; return;
+  }
   _bancoDesiderioInCorso=true; if(btn){ btn.disabled=true; btn.textContent='In corso…'; } if(box) box.innerHTML='';
   if(note) note.textContent='Provo la stessa chiamata strutturata della Montagna, senza creare nulla…';
   try{
@@ -4927,8 +4959,9 @@ async function eseguiBancoDesiderio(){
     if(box) box.innerHTML=_bancoCard('Desiderio strutturato','cresta: '+cresta.join(' → ')+' · prima pietra: '+pietra,prof+' · '+((r&&r.model)||'?')+' · '+(Date.now()-t0)+' ms · nessun salvataggio');
     if(note) note.textContent='Prova finita. Desiderio, ostacolo, cresta e pietra non sono stati salvati da Sentiero.';
   }catch(e){
-    if(box) box.innerHTML=_bancoCard('Desiderio strutturato','errore: '+String((e&&e.message)||e),prof+' · '+(Date.now()-t0)+' ms · nessun salvataggio');
-    if(note) note.textContent='La prova non ha modificato lo stato.';
+    const ex=String((e&&e.message)||e), quota=(ex==='limite'||ex==='quota'||ex==='RATE');
+    if(box) box.innerHTML=_bancoCard('Desiderio strutturato',quota?'quota temporaneamente raggiunta':('errore: '+ex),prof+' · '+(Date.now()-t0)+' ms · nessun salvataggio');
+    if(note) note.textContent=quota?'Nessun difetto del Desiderio dimostrato: Gemini ha risposto 429. Aspetto la quota.':'La prova non ha modificato lo stato.';
   }finally{ _bancoDesiderioInCorso=false; if(btn){ btn.disabled=false; btn.textContent='Prova senza salvare'; } }
 }
 
@@ -7267,6 +7300,61 @@ const GEMINI_MEDIA_ENDPOINT='https://generativelanguage.googleapis.com/v1beta/in
 const AI_MAX_CONCURRENCY=2;
 let _aiQueue=[],_aiActive=0,_aiSeq=0;
 
+/* ══ LAB 17 — GOVERNO DELLA QUOTA, NON MARTELLO ════════════════════════════
+   Un 429 non e un difetto del contenuto: e una porta temporaneamente chiusa.
+   Prima riprovavamo quasi subito lo STESSO modello e il banco proseguiva con
+   tutte le altre voci: una sola quota esaurita diventava dieci chiamate inutili.
+   Ora il 429 mette in pausa quel modello; se esiste un fallback diverso lo si
+   prova una volta, altrimenti Sentiero torna locale senza altra rete. La pausa
+   sopravvive al reload, ma contiene soltanto modello/kind/scadenza: nessun dato. */
+const AI_RATE_LS='sentiero-gemini-lab-rate-v1';
+const AI_RATE_FLOOR_MS=60000;
+let _aiRateModels=Object.create(null);
+function _aiRateLoad(){
+  try{ const x=JSON.parse(localStorage.getItem(AI_RATE_LS)||'null'); if(x&&typeof x==='object') _aiRateModels=x; }catch(_){ _aiRateModels=Object.create(null); }
+  _aiRatePrune();
+}
+function _aiRateSave(){ try{ localStorage.setItem(AI_RATE_LS,JSON.stringify(_aiRateModels)); }catch(_){} }
+function _aiRatePrune(){
+  const now=Date.now(); let dirty=false;
+  for(const m of Object.keys(_aiRateModels||{})){ const x=_aiRateModels[m]; if(!x||!Number.isFinite(x.until)||x.until<=now){ delete _aiRateModels[m]; dirty=true; } }
+  if(dirty) _aiRateSave();
+}
+function _geminiErrorCode(data){ try{ return String((data&&data.error&&data.error.code)||'').toLowerCase().replace(/[^a-z0-9_]/g,'').slice(0,40); }catch(_){ return ''; } }
+function _aiRetryAfterMs(resp){
+  try{ const h=resp&&resp.headers&&resp.headers.get&&resp.headers.get('retry-after'); if(!h) return 0;
+    const n=Number(h); if(Number.isFinite(n)&&n>=0) return Math.min(86400000,n*1000);
+    const t=Date.parse(h); if(Number.isFinite(t)) return Math.max(0,Math.min(86400000,t-Date.now()));
+  }catch(_){} return 0;
+}
+function _aiPacificParts(ms){
+  try{ const f=new Intl.DateTimeFormat('en-US',{timeZone:'America/Los_Angeles',year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',hourCycle:'h23'});
+    const o={}; for(const q of f.formatToParts(new Date(ms))) if(q.type!=='literal') o[q.type]=q.value;
+    return {y:+o.year,m:+o.month,d:+o.day,h:+o.hour};
+  }catch(_){ return null; }
+}
+function _aiNextPacificReset(){
+  const now=Date.now(),p=_aiPacificParts(now); if(!p) return now+6*3600000;
+  const d=new Date(Date.UTC(p.y,p.m-1,p.d+1)); const ty=d.getUTCFullYear(),tm=d.getUTCMonth()+1,td=d.getUTCDate();
+  for(const off of [7,8]){ const cand=Date.UTC(ty,tm-1,td,off,2,0); const q=_aiPacificParts(cand); if(q&&q.y===ty&&q.m===tm&&q.d===td&&q.h===0) return cand; }
+  return now+12*3600000;
+}
+function _aiRatePut(model,kind,resp,data){
+  const code=_geminiErrorCode(data), ra=_aiRetryAfterMs(resp), now=Date.now();
+  let until=now+Math.max(AI_RATE_FLOOR_MS,ra||0);
+  if(kind==='quota'||code==='quota_exceeded') until=Math.max(until,_aiNextPacificReset());
+  _aiRateModels[model]={until:until,kind:kind||'limite',code:code||''}; _aiRateSave();
+  return {until:until,waitMs:Math.max(0,until-now),kind:kind||'limite',code:code||''};
+}
+function _aiRateGet(model){ _aiRatePrune(); const x=_aiRateModels[model]; return x&&x.until>Date.now()?x:null; }
+function _aiRateChainState(chain){
+  _aiRatePrune(); const a=(chain||[]).map(m=>({model:m,rate:_aiRateGet(m)})); const blocked=a.length>0&&a.every(x=>!!x.rate);
+  const rs=a.filter(x=>x.rate); const wait=rs.length?Math.max(...rs.map(x=>x.rate.until-Date.now())):0;
+  return {blocked:blocked,waitMs:Math.max(0,wait),kind:rs.some(x=>x.rate.kind==='quota')?'quota':'limite',models:rs.map(x=>x.model)};
+}
+function _aiRateHuman(ms){ const s=Math.max(1,Math.ceil((ms||0)/1000)); return s<90?(s+' s'):(Math.ceil(s/60)+' min'); }
+_aiRateLoad();
+
 function _aiPriority(opt){ return Number.isFinite(opt.priority)?opt.priority:10; }
 function _aiSleep(ms,signal){ return new Promise((resolve,reject)=>{
   if(signal&&signal.aborted){ reject(Object.assign(new Error('aborted'),{name:'AbortError'})); return; }
@@ -7320,8 +7408,10 @@ function _geminiPickStructured(data,schema){
 function _geminiDetail(data){
   try{ return String((data&&data.error&&data.error.message)||data.message||'').slice(0,400); }catch(_){ return ''; }
 }
-function _geminiQuotaKind(detail){
-  const d=String(detail||'');
+function _geminiQuotaKind(detail,data){
+  const code=_geminiErrorCode(data),d=String(detail||'');
+  if(code==='quota_exceeded') return 'quota';
+  if(code==='rate_limit_exceeded') return 'limite';
   return /per day|daily|rpd|requests per day|quota.*day/i.test(d)?'quota':'limite';
 }
 function _aiProfileReasoning(task,requested){
@@ -7432,7 +7522,8 @@ function _geminiLog(task,res){
     salti:[res.salti||'',res.retries?('retry:'+res.retries):''].filter(Boolean).join(' ').slice(0,120),
     status:String(res.status||'').slice(0,16),format:String(res.format||'').slice(0,8),
     api:res.attempts||0,http:res.http||0,background:res.background?1:0,poll:res.polls||0,deleted:res.deleted===true?1:(res.deleted===false?-1:0),
-    msg:res.err?('errore:'+res.err):'ok'}); }catch(_){}
+    rate:res.rateCode||'',wait:Number.isFinite(res.waitMs)?Math.ceil(res.waitMs/1000):0,
+    msg:res.err?((res.cooldown&&!(res.attempts>0)?'pausa:':'errore:')+res.err):'ok'}); }catch(_){}
 }
 
 /* Provider-neutral entry point. Il dominio passa intenzione + contratto; solo
@@ -7539,8 +7630,14 @@ async function _geminiBackground(opt,model,task,started){
   }
 }
 async function _geminiRun(opt){
-  const task=String(opt.task||'generic'); const started=Date.now(); const chain=opt.models||aiModels(task);
+  const task=String(opt.task||'generic'), started=Date.now(), rawChain=(opt.models||aiModels(task)).slice();
   let retries=0, apiAttempts=0; const salti=[];
+  const chain=[];
+  for(const m of rawChain){ const cd=_aiRateGet(m); if(cd) salti.push(m+':cooldown'); else chain.push(m); }
+  if(!chain.length){
+    const cs=_aiRateChainState(rawChain),z={err:cs.kind||'limite',model:rawChain[0]||'',cooldown:true,waitMs:cs.waitMs,retries:0,durationMs:Date.now()-started,salti:salti.join(' '),attempts:0};
+    _geminiLog(task,z); return z;
+  }
   for(let mi=0;mi<chain.length;mi++){
     const model=chain[mi]; let attempt=0;
     /* Solo il primo tentativo OCR Massimo su 3.7 usa background: e' il caso
@@ -7615,8 +7712,14 @@ async function _geminiRun(opt){
         const z={err:'immagine-grande',http:413,model:model,retries:retries,durationMs:Date.now()-started}; z.attempts=apiAttempts; _geminiLog(task,z); return z;
       }
       if(r.status===429){
-        if(attempt<1){ attempt++; retries++; try{ await _aiSleep(_aiRetryDelay(r,attempt),opt.signal); }catch(_){ return {err:'annullata'}; } continue; }
-        const z={err:_geminiQuotaKind(detail),http:429,model:model,retries:retries,durationMs:Date.now()-started}; z.attempts=apiAttempts; _geminiLog(task,z); return z;
+        const kind=_geminiQuotaKind(detail,data), cd=_aiRatePut(model,kind,r,data);
+        salti.push(model+':429');
+        /* Non riprovare subito lo stesso modello: se c'e un fallback diverso lo
+           proviamo UNA volta. Se anche quello e in pausa, la prossima aiCall
+           verra fermata localmente senza consumare altre richieste. */
+        if(mi<chain.length-1) break;
+        const z={err:kind,http:429,model:model,retries:retries,durationMs:Date.now()-started,cooldown:true,waitMs:cd.waitMs,rateCode:cd.code,salti:salti.join(' ')};
+        z.attempts=apiAttempts; _geminiLog(task,z); return z;
       }
       if(r.status>=500){
         if(attempt<1){ attempt++; retries++; try{ await _aiSleep(_aiRetryDelay(r,attempt),opt.signal); }catch(_){ return {err:'annullata'}; } continue; }
@@ -8678,7 +8781,9 @@ function regCantiere(tipo,dati){
       if(Number.isFinite(dati.http)&&dati.http>=100&&dati.http<=599) v.http=Math.round(dati.http);
       if(dati.effort) v.effort=clampStr(dati.effort,10);           /* v155: la leva com'era posizionata a quel battito */
       if(dati.stop) v.stop=clampStr(dati.stop,20);                 /* campo legacy preservato soltanto per leggere vecchi registri */
-      if(dati.salti) v.salti=clampStr(dati.salti,80);              /* v146: chi ha saltato nella catena, e perche */
+      if(dati.salti) v.salti=clampStr(dati.salti,120);             /* Lab 17: include anche cooldown/429, sempre senza contenuto */
+      if(dati.rate) v.rate=clampStr(dati.rate,40);
+      if(Number.isFinite(dati.wait)&&dati.wait>=0&&dati.wait<172800) v.wait=Math.round(dati.wait);
       /* Lab 10: Lab 9 li calcolava ma il registro non li persisteva; senza questi
          tre numeri il test dell'OCR background risultava invisibile in Diagnostica. */
       if(Number.isFinite(dati.background)) v.background=dati.background?1:0;
@@ -12911,8 +13016,10 @@ function renderSettings(){
     const tk=todayKey(), rr=(S.registro||[]).filter(e=>e&&e.tipo==='gemini'&&String(e.t||'').slice(0,10)===tk);
     const ok=rr.filter(e=>e.msg==='ok').length, api=rr.reduce((n,e)=>n+(Number.isFinite(e.api)?e.api:0),0);
     const retry=rr.reduce((n,e)=>{ const m=String(e.salti||'').match(/retry:(\d+)/); return n+(m?Number(m[1]):0); },0);
-    n.textContent=rr.length?('Oggi: '+api+' richieste Gemini · '+ok+' riuscite'+(retry?(' · '+retry+' retry'):'')+(rr.length-ok?(' · '+(rr.length-ok)+' fallite'):''))
-      :'Oggi: nessuna richiesta Gemini';
+    const fail=rr.filter(e=>String(e.msg||'').startsWith('errore:')).length, pause=rr.filter(e=>String(e.msg||'').startsWith('pausa:')).length;
+    const cs=_aiRateChainState(aiModels('observer'));
+    n.textContent=rr.length?('Oggi: '+api+' richieste Gemini · '+ok+' riuscite'+(retry?(' · '+retry+' retry'):'')+(fail?(' · '+fail+' fallite'):'')+(pause?(' · '+pause+' sospese'):'')+(cs.blocked?(' · pausa quota ~'+_aiRateHuman(cs.waitMs)) : ''))
+      :'Oggi: nessuna richiesta Gemini'+(cs.blocked?(' · pausa quota ~'+_aiRateHuman(cs.waitMs)):'');
   } }catch(_){}
   const mdl=(S.settings.aiModel)||'balanced';
   document.querySelectorAll('#seg-model button').forEach(b=>b.classList.toggle('on',b.dataset.model===mdl));

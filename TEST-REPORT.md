@@ -1,8 +1,8 @@
-# Test Report — Sentiero Gemini Lab 16
+# Test Report — Sentiero Gemini Lab 17
 
 Date: 2026-08-22  
 Baseline: `v60S.271.1 · 2026-08-20`  
-LAB: `v60S.271.1-gemini-lab.16 · 2026-08-22`
+LAB: `v60S.271.1-gemini-lab.17 · 2026-08-22`
 
 ## Automated tests executed
 
@@ -291,3 +291,15 @@ PENDING: Distillazione strutturata deve mostrare JSON valido e, idealmente, `gem
 ### Acceptance fisica Lab 15
 PENDING: inserire un desiderio reale e un ostacolo reale in **Prova un Desiderio**, verificare `gemini-3.7-flash` + cresta + prima pietra e allegare diagnostica. Nessun dato deve comparire in Oggi/Diario/Montagna dopo il test.
 \n\n## Lab 16 — Desiderio wire schema semplificato\n\n### Evidenza fisica precedente\n\nLab 15: `desiderio` ha fallito su entrambi i modelli con `schema:parse`; nessun HTTP error e nessuna mutazione di stato.\n\n### Nuovi contratti\n\n- wire schema `desiderio` senza `minItems/maxItems`;\n- descrizione remota ancora “esattamente 3 o 4 tappe”;\n- `_desiderioPayloadOk()` obbligatoria localmente: 3–4 tappe + pietra;\n- helper read-only e produzione condividono la stessa call;\n- `Capitolo` read-only usa il gate reale e non persiste capitolo/ensō;\n- safe diagnostics aggiungono lo status Interaction quando disponibile.\n\n### Acceptance fisica Lab 16\n\n- Desiderio real-input structured: **PENDING**\n- Capitolo: **PENDING / gate-dependent**\n- OCR Max background: **PENDING**\n- LCD progress incrementale: **PENDING**\n
+
+## Lab 17 — rate governor tests — PASS
+
+- 429 on a single model causes one network request, zero same-model retry and a local cooldown.
+- A second call during that cooldown performs zero network requests.
+- 429 on the preferred model may fall through once to a different model.
+- `quota_exceeded` is distinguished from transient `rate_limit_exceeded`.
+- multi-voice laboratory stops when the configured chain is fully cooling down.
+- cooldown-only operations are diagnostic `pausa:*`, not counted as independent API failures.
+- full pre-existing JS contracts, static audit, syntax, asset, LCD/OLED, OCR/background, peso, microphone, persistence and secret-isolation checks remain PASS.
+
+Physical status: **PENDING** for the new cooldown UX. Lab 16 physical evidence is the regression fixture: 5 logical operations → 10 HTTP calls, all 429.

@@ -2,7 +2,7 @@
 
 ## 1. Executive summary
 
-Current review milestone: `v60S.271.1-gemini-lab.16 · 2026-08-22`. This is an experimental migration branch of Sentiero from Anthropic + two local ML/LLM experiments to Google Gemini, while preserving Sentiero's deterministic offline engine. The branch introduces a provider-neutral AI layer, structured-output contracts, Gemini multimodal OCR, explicit quota/error handling, secret separation, LAB storage/cache isolation, and a hardened `peso` boundary.
+Current review milestone: `v60S.271.1-gemini-lab.17 · 2026-08-22`. This is an experimental migration branch of Sentiero from Anthropic + two local ML/LLM experiments to Google Gemini, while preserving Sentiero's deterministic offline engine. The branch introduces a provider-neutral AI layer, structured-output contracts, Gemini multimodal OCR, explicit quota/error handling, secret separation, LAB storage/cache isolation, and a hardened `peso` boundary.
 
 ## 2. Baseline
 
@@ -256,3 +256,9 @@ Evidenza fisica Lab 14: la distillazione structured multi-field è PASS direttam
 
 Lab 15 estrae `askDesiderioResult()` come generatore puro structured e fa riusare lo stesso helper a `esprimiDesiderio()`. Il nuovo banco manuale permette di inserire **desiderio e ostacolo reali** e provare `AI_SCHEMAS.desiderio` senza salvare input/output, creare `S.desiderio` o aggiungere quest. La Pietra successiva non viene sintetizzata: il relativo banco continua a rispettare il gate di stato reale.
 \n\n## Stato aggiuntivo — Lab 16 (2026-08-22)\n\nIl test fisico Lab 15 di `Desiderio` ha fallito in modo ripetibile: ciascuna operazione ha provato 3.7 e poi Flash-Lite; entrambe le risposte erano tronche prima di formare un JSON valido (`schema:parse`). Nessuna mutazione di stato è avvenuta.\n\nLab 16 mantiene `Desiderio` structured ma rimuove `minItems/maxItems` dal **wire schema**. Il prompt continua a richiedere 3–4 tappe e `_desiderioPayloadOk()` impone localmente 3–4 tappe + prima pietra. `maxOutputTokens` sale da 400 a 600 per lasciare margine, senza alterare il routing. La diagnostica safe-shape aggiunge lo `status` Interaction quando disponibile.\n\nÈ stato aggiunto un banco `Capitolo` read-only: usa esclusivamente un mese che `capitoloCandidati()` considera realmente da rilegare e non persiste capitoli o ensō.\n
+
+## Lab 17 physical-rate finding
+
+Lab 16 physical iPhone diagnostics must not be interpreted as multiple AI-family regressions. The session hit HTTP 429 before token processing (`inputToken=0`, `outputToken=0`) and the client amplified the event: five logical operations produced ten network calls because of same-model retries. Lab 17 replaces that behaviour with per-model cooldown, different-model fallback at most once, and batch-stop semantics.
+
+Review requirement: preserve this governor or replace it only with an equivalent/better implementation. In particular, do not restore immediate same-model 429 retries in the foreground PWA and do not allow a laboratory batch to continue firing requests after every model in its route is rate-limited. The Desiderio structured schema remains pending a clean post-cooldown physical run; Lab 16 provides no evidence for or against the schema because the backend returned 429 before token usage.

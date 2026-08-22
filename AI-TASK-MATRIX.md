@@ -1,6 +1,6 @@
 # Sentiero Gemini Lab — AI task matrix
 
-Build: `v60S.271.1-gemini-lab.16`
+Build: `v60S.271.1-gemini-lab.17`
 
 Questa mappa descrive le chiamate vive del runtime. Il dominio continua a funzionare senza Gemini; le righe sotto sono arricchimenti generativi o trasformazioni che hanno un fallback/uscita sicura.
 
@@ -92,3 +92,7 @@ Per i JSON multi-field il client usa ora il `response_format` singolo canonico `
 - **Pietra**: resta gate-dependent sullo stato reale; non si simula che una pietra sia stata spostata.
 - **Seme**: testo vuoto = nessuna domanda emessa; in produzione subentra il vivaio locale, non un errore tecnico.
 \n\n## Lab 16 — Desiderio structured + Capitolo read-only\n\n- `desiderio`: resta multi-campo e quindi structured. Il wire schema non usa più `minItems/maxItems`; la richiesta descrive “3 o 4 tappe”, mentre `_desiderioPayloadOk()` impone localmente 3–4 elementi e una prima pietra non vuota prima che il risultato possa entrare nel prodotto. Motivo: il test fisico Lab 15 ha prodotto output JSON tronchi con **entrambi** i modelli, mentre Distill structured passava sullo stesso device.\n- `capitolo`: aggiunto al banco read-only soltanto se `capitoloCandidati()` trova davvero un mese arretrato non ancora rilegato. Riusa `capitoloFotografia()` + `askCapitolo()` e non salva capitolo/ensō.\n- `terra`: rimane codice generativo scollegato dalla UI (`preparaDomandaTerra()` ritorna subito dalla v271); non viene forzato in laboratorio perché non è una chiamata viva del prodotto.\n
+
+## Quota policy (Lab 17)
+
+Every task in the table shares the same adapter-level governor. A `429` cools the model that returned it and is **not** immediately retried on that same model. If a different fallback model remains available, it may be attempted once. If the whole route is cooling down, the task exits locally with zero network calls. Laboratory batch tests stop at that point. This prevents test/debug traffic from consuming the very quota needed by production flows.

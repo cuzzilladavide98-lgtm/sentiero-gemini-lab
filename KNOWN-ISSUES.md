@@ -1,4 +1,4 @@
-# Known Issues — Gemini Lab 7
+# Known Issues — Gemini Lab 17
 
 ## RESOLVED — Baseline static assets
 
@@ -129,3 +129,9 @@ Google applies rate limits per project/tier and exposes current limits in AI Stu
 - **PENDING — OCR Max background:** richiede Stanza disponibile e test fisico.
 - **PENDING — LCD ring increment:** chiusura PASS; andamento intermedio da osservare in una giornata non già sigillata.
 \n\n## Lab 16 — aperti / chiusi\n\n- **Desiderio structured Lab 15:** FAIL fisico. 3.7 e Flash-Lite hanno entrambi prodotto JSON tronco con lo schema 3..4 sul wire.\n- **Desiderio Lab 16:** PENDING fisico. Wire schema semplificato; vincolo 3–4 mantenuto localmente.\n- **Capitolo read-only:** PENDING / gate-dependent. Parte solo se esiste davvero un mese arretrato non rilegato.\n- **OCR Max background:** ancora PENDING, da testare nella Stanza serale.\n- **LCD incrementale 0→parziale→chiuso:** PENDING fino a giornata nuova.\n
+
+## RESOLVED IN LAB 17 — 429 amplification in the laboratory
+
+Physical iPhone diagnostics from Lab 16 showed five logical operations producing ten API requests, all `HTTP 429`, because each operation retried the same model once and the multi-voice bench continued after quota exhaustion. This was one quota/rate condition multiplied by client behaviour, not five independent product bugs.
+
+Lab 17 adds a per-model quota governor. A 429 never immediately retries the same model. The affected model enters a namespaced local cooldown; a different fallback model may be tried once if available. When every model in the current chain is cooling down, subsequent `aiCall()` operations are stopped locally with zero network requests. The laboratory stops the remaining batch instead of producing a column of RATE errors. Machine-readable `rate_limit_exceeded` and `quota_exceeded` codes are distinguished when present; `Retry-After` is honoured, and a daily-quota cooldown is held through the next Pacific quota reset. No prompt, response, key, or user content is stored in the cooldown state.

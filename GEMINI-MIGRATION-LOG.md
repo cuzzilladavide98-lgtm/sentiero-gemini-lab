@@ -533,3 +533,20 @@ Verificare se `gemini-3.7-flash` chiude la distillazione multi-field con `api:1`
 - Aggiunto banco manuale **Prova un Desiderio**: la persona inserisce un desiderio reale e un ostacolo reale; Gemini restituisce cresta + prima pietra tramite lo schema di produzione, ma Sentiero non salva input né output e non crea quest/desideri.
 - Pietra resta testabile soltanto con un desiderio davvero attivo e senza pietra viva, per non inventare progressi di montagna.
 \n\n## 2026-08-22 — Lab 16\n\n### Evidenza fisica che ha aperto il lavoro\n\n- Lab 15 Desiderio: FAIL. Due operazioni reali; ciascuna ha eseguito 3.7 → Flash-Lite e ha terminato `errore:schema`. Gli output erano strutturalmente tronchi (5/1 caratteri nella firma sicura), non errori HTTP.\n- Stato invariato: il banco era read-only e non ha creato desideri/quest.\n\n### Modifiche Lab 16\n\n- eliminati `minItems/maxItems` dal wire schema di `AI_SCHEMAS.desiderio`; il prompt conserva “3–4 tappe”;\n- aggiunta `_desiderioPayloadOk()` come giuria locale obbligatoria 3–4 + pietra;\n- budget Desiderio 400 → 600 output token;\n- `DESIDERIO_SYS` non duplica più il JSON letterale: lascia a `response_format` la sintassi;\n- diagnostica structured safe-shape include `data.status` quando presente;\n- aggiunto `Capitolo` al banco read-only con gate reale `capitoloCandidati()`.\n
+
+## 2026-08-22 — LAB 17: quota governor after physical 429 burst
+
+Physical iPhone Lab 16 diagnostics showed `5` logical Gemini operations, `10` API requests, `0` successes, `5` failures, `5` retries and `HTTP 429` on Desiderio/Distill/Observer. The content families were not independently broken: the client was amplifying a single rate/quota condition by retrying the same model and continuing the test batch.
+
+Changes:
+- 429 no longer retries the same model immediately;
+- the affected model enters a per-model cooldown;
+- a different model in the configured chain can be attempted once;
+- when all models are cooling down, later calls return locally with `attempts:0`;
+- `Retry-After` is honoured; machine-readable `rate_limit_exceeded` vs `quota_exceeded` is used when available;
+- daily quota cooldown targets the next Pacific reset;
+- `Prova altre voci` stops the batch when the chain is exhausted instead of hammering every family;
+- Desiderio bench reports quota as quota, not as a schema/content failure;
+- diagnostics distinguish real failures from locally suspended calls and expose only safe rate-code/wait metadata.
+
+The Desiderio schema experiment remains **PENDING**: Lab 16 did not test it because the request was rejected by rate limiting before any input/output tokens were processed.

@@ -76,17 +76,26 @@ const fruitSchema={type:'object',additionalProperties:false,properties:{frutto:{
   assert.strictEqual(r.err,undefined); assert.strictEqual(m.calls[0].url,'https://generativelanguage.googleapis.com/v1beta/interactions');
   console.log('[PASS] media route -> documented v1beta Interactions endpoint');
 
-  // 429 once: retry exactly once, with actual API attempt count preserved.
-  m=make(async(_u,_o,n)=>n===1?response(429,{error:{message:'rate limit'}},'0'):success('ok'));
+  // Lab 17: a 429 never retries the SAME model immediately. It enters cooldown.
+  m=make(async()=>response(429,{error:{code:'rate_limit_exceeded',message:'rate limit'}},'1'));
   r=await m.aiCall({task:'x',models:['gemini-3.5-flash-lite'],user:'x'});
-  assert.strictEqual(r.err,undefined); assert.strictEqual(r.retries,1); assert.strictEqual(r.attempts,2); assert.strictEqual(m.calls.length,2); assert.strictEqual(m.logs.at(-1).api,2);
-  console.log('[PASS] 429 retry/backoff path + real-attempt diagnostics');
+  assert.strictEqual(r.err,'limite'); assert.strictEqual(r.retries,0); assert.strictEqual(r.attempts,1); assert.strictEqual(m.calls.length,1); assert.strictEqual(r.cooldown,true);
+  const before=m.calls.length;
+  const r2=await m.aiCall({task:'x',models:['gemini-3.5-flash-lite'],user:'x'});
+  assert.strictEqual(r2.err,'limite'); assert.strictEqual(r2.attempts,0); assert.strictEqual(m.calls.length,before);
+  console.log('[PASS] 429 => model cooldown; next call is blocked locally with zero network');
 
-  // Daily quota: retry then terminal quota classification.
-  m=make(async()=>response(429,{error:{message:'requests per day quota exceeded'}},'0'));
+  // A model-specific 429 may fall through once to a DIFFERENT model.
+  m=make(async(_u,_o,n)=>n===1?response(429,{error:{code:'rate_limit_exceeded',message:'rate limit'}},'1'):success('fallback','gemini-3.5-flash-lite'));
+  r=await m.aiCall({task:'x',models:['gemini-3.7-flash','gemini-3.5-flash-lite'],user:'x'});
+  assert.strictEqual(r.err,undefined); assert.strictEqual(r.attempts,2); assert.strictEqual(m.calls.length,2); assert(/429/.test(r.salti));
+  console.log('[PASS] 429 preferred model => one different-model fallback, no same-model retry');
+
+  // Daily quota: one call, classified from the machine-readable code and put in cooldown.
+  m=make(async()=>response(429,{error:{code:'quota_exceeded',message:'daily quota exceeded'}},null));
   r=await m.aiCall({task:'x',models:['gemini-3.5-flash-lite'],user:'x'});
-  assert.strictEqual(r.err,'quota'); assert.strictEqual(r.attempts,2); assert.strictEqual(m.calls.length,2);
-  console.log('[PASS] daily quota classification');
+  assert.strictEqual(r.err,'quota'); assert.strictEqual(r.attempts,1); assert.strictEqual(m.calls.length,1); assert.strictEqual(r.cooldown,true);
+  console.log('[PASS] daily quota classification + no futile immediate retry');
 
   // Missing preferred model: fall through to second model without losing attempt accounting.
   m=make(async(_u,opt,n)=>n===1?response(404,{error:{message:'model not found'}}):success('second','gemini-3.5-flash-lite'));
