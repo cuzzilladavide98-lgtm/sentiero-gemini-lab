@@ -2,7 +2,7 @@
 
 Date: 2026-08-22  
 Baseline: `v60S.271.1 · 2026-08-20`  
-LAB: `v60S.271.1-gemini-lab.18 · 2026-08-22`
+LAB: `v60S.271.1-gemini-lab.19 · 2026-08-22`
 
 ## Automated tests executed
 
@@ -36,7 +36,7 @@ Result: same-device export/import leaves the Gemini key in place while the expor
 
 ### 6. PWA cache isolation — PASS
 
-LAB uses cache generation `sentiero-gemini-lab-271-18`; activation deletes only LAB-prefixed caches; static lookup is scoped to the LAB cache; Gemini API traffic bypasses the service worker.
+LAB uses cache generation `sentiero-gemini-lab-271-19`; activation deletes only LAB-prefixed caches; static lookup is scoped to the LAB cache; Gemini API traffic bypasses the service worker.
 
 ### 7. Gemini adapter/contracts — PASS
 
@@ -316,3 +316,19 @@ Automated Lab 18 contracts add:
 - safe incomplete-reason signature when exposed by the API.
 
 Physical checks still pending: Desire Lab 18, OCR Max background, LCD partial ring progression, Fruit after a non-empty previous day, and gate-dependent Sussurro/Pietra/Sfida/Capitolo.
+
+
+## Lab 19 additions
+
+### Physical evidence inherited from Lab 18
+- Desire overall: **PASS** — real input produced a valid crest and first stone via `gemini-3.5-flash-lite` compact lines, no product-state mutation in the lab.
+- Desire 3.7 structured transport: **RETIRED after repeated physical `incomplete/schema:parse`**; this is a transport decision, not a claim that 3.7 cannot reason about the job.
+
+### Automated Lab 19 contracts
+- both 3.7 and Flash-Lite use the same `T1..T4/P` Desire wire and the same strict local 3–4/word-count validator;
+- period distillation excludes `peso` dates from diary text and check denominators;
+- newest-first diary selection uses the newest six safe entries rather than the oldest six;
+- streak/last-seal metrics are absent from the period package so a suspended peso day cannot leak indirectly;
+- observer-distill strips protocol artifacts and passes a local quality gate before display/save.
+
+Physical PENDING: observer-distill quality on the now-safe package, OCR Max background in the evening Stanza, LCD partial-ring progression on the next open day, Fruit on the next eligible safe prior day, and gate-dependent Sussurro/Pietra/Sfida/Capitolo.

@@ -5,9 +5,9 @@ assert(h.includes('function _geminiPickStructured(data,schema)'),'structured mod
 assert(h.includes('_geminiStructuredJson(cand[i].text)'),'structured picker must parse each candidate safely');
 assert(h.includes('_schemaValueOk(j,schema)'),'structured picker must validate before accepting a candidate');
 const d0=h.indexOf('async function askDistill(transcript)'),d1=h.indexOf('/* ══ IL BANCO DEL SUSSURRO',d0);
-assert(d0>0&&d1>d0&&h.slice(d0,d1).includes('schema:AI_SCHEMAS.distill'),'Distill must remain structured');
+assert(d0>0&&d1>d0&&h.slice(d0,d1).includes('schema:AI_SCHEMAS.distill'),'Distill must remain structured: it genuinely returns many independent fields');
 const x0=h.indexOf('async function askDesiderioResult(testo,ostacolo)'),x1=h.indexOf('async function esprimiDesiderio(testo,ostacolo)',x0);
 const des=h.slice(x0,x1);
-assert(des.includes("model==='gemini-3.7-flash'")&&des.includes('schema:AI_SCHEMAS.desiderio'),'primary 3.7 Desire path must remain structured');
-assert(des.includes("task:'desiderio-lite'")&&des.includes('_desiderioLiteParse(res.text)'),'Flash-Lite fallback must use validated compact text after physical incomplete JSON evidence');
-console.log('PASS: true structured jobs stay schema-validated while Desire has a model-specific robust fallback');
+assert(!des.includes('schema:AI_SCHEMAS.desiderio'),'Desire must not be treated as a structured-output transport after repeated physical incomplete responses');
+assert(des.includes('_desiderioLiteParse(res.text)'),'Desire still needs strict local reconstruction of its domain object');
+console.log('PASS: genuine structured Distill stays schema-validated; Desire uses a smaller validated transport');

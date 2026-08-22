@@ -28,6 +28,7 @@ python tests/lcd_visual_delta_contract.py
 node tests/lcd_subtractive_contract.js
 node tests/persistence_contract.js
 node tests/pietra_protocol_contract.js
+node tests/period_peso_contract.js
 python tests/asset_contract.py
 ```
 
@@ -98,3 +99,8 @@ Lab 9 aggiunge `background_ocr_contract.js`, `lcd_smooth_contract.js` e `read_on
 - `desiderio_bench_contract.js`: 3.7 conserva JSON Schema; Flash-Lite usa un protocollo testuale compatto solo come fallback, dopo evidenza fisica di output structured `incomplete`. La stessa giuria locale impone 3-4 tappe, massimo 8 parole e una pietra massimo 9 parole.
 - `pietra_protocol_contract.js`: la prossima Pietra usa il discriminante testuale `COMPIUTO` / `PIETRA: ...`, piu adatto a un output che semanticamente contiene una sola decisione.
 - `rate_governor_contract.js`: i 429 avvenuti prima di un fallback riuscito entrano comunque nei contatori diagnostici.
+
+### Lab 19
+
+- `desiderio_bench_contract.js`: both Gemini models use the same compact `T1..T4/P` wire; the local 3–4/word-count judge remains authoritative.
+- `period_peso_contract.js`: period distillation excludes `peso` days from both diary text and behavioural denominators, fixes newest-first diary selection, and applies a final protocol/quality gate.

@@ -1,4 +1,4 @@
-# Known Issues — Gemini Lab 17
+# Known Issues — Gemini Lab 19
 
 ## RESOLVED — Baseline static assets
 
@@ -142,3 +142,10 @@ Lab 17 adds a per-model quota governor. A 429 never immediately retries the same
 Lab 17 did **not** produce a clean 3.7 Desire result: 3.7 was rate-limited before token processing. Flash-Lite then returned an HTTP-success Interaction marked `incomplete`, with truncated structured text. Lab 18 therefore keeps 3.7 structured and changes only the Flash-Lite fallback transport to a compact line protocol with strict local validation.
 
 Pending physical check: rerun the same `Mangiare` / `La voglia di essere asciutto` read-only Desire. A PASS can be either `gemini-3.7-flash · json` or `gemini-3.5-flash-lite · linee`, provided the local 3–4/word-limit validator accepts it and state remains unchanged.
+
+
+## Lab 19 — Desire transport resolved, period distillation hardened
+
+Physical Lab 18 evidence: the Desire feature produced a valid 3-step crest + first stone through `gemini-3.5-flash-lite` using the compact line protocol. The preceding 3.7 structured attempt again ended `incomplete/schema:parse`. Lab 19 therefore removes structured output from Desire entirely: both models use the same compact wire and converge through the strict local domain validator. This avoids one known-fragile call in Max while preserving 3.7-first routing.
+
+Period distillation now excludes every `peso` day from diary text and behavioral denominators and no longer sends global streak/last-seal fields that could indirectly encode a suspended grief day. Physical quality of `observer-distill` remains pending.

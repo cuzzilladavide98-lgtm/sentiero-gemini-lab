@@ -7,7 +7,7 @@ assert(x.includes('askDistill(String(de.testo))'),'bench must exercise the real 
 assert(x.includes('e.peso!==true'),'structured distillation bench must exclude peso material');
 assert(x.includes('askObserver(ob.digest)'),'bench must exercise observer on the locally selected fact');
 assert(x.includes('askObserverDistill(pp)'),'bench must exercise observer-distill read-only');
-assert(x.includes('periodoPesa'),'observer-distill bench must not analyze a recent peso period');
+assert(!x.includes('periodoPesa'),'bench must rely on the sanitized production period package rather than a separate brittle peso check');
 assert(x.includes('scriviFrutto(S,todayKey())'),'bench may exercise fruit when real prior-day material exists');
 assert(x.includes('seminaCandidate(S'),'bench must use the real local Seed candidacy');
 assert(x.includes('askSemeResult(cand)'),'bench must exercise Seed and expose the actual serving model');

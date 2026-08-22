@@ -566,3 +566,12 @@ The Desiderio schema experiment remains **PENDING**: Lab 16 did not test it beca
 - Pietra becomes a strict textual tagged union: `COMPIUTO` or `PIETRA: ...`; JSON is removed because the job is one decision, not genuinely multi-field data.
 - Safe structured diagnostics append an incomplete reason if Google exposes one, without logging response content.
 - Daily diagnostics count 429 attempts embedded in fallback traces, not only the final HTTP code.
+
+
+## 2026-08-22 — LAB 19: Desire wire convergence + safe period distillation
+
+- Physical Lab 18: Desire succeeded through Flash-Lite compact lines; 3.7 structured again returned an incomplete structured response.
+- Removed Desire JSON transport from 3.7; both models now use T1/T2/T3/[T4]/P and the same strict local domain validator.
+- Hardened period distillation: peso dates are removed from diary text and behavioral denominators; global streak/seal metrics are omitted; newest safe diary entries are selected correctly.
+- Added a final local quality/protocol gate to observer-distill.
+- Added `period_peso_contract.js` and updated Desire/structured/single-value contracts.

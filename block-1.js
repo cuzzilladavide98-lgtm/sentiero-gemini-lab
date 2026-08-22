@@ -1037,7 +1037,7 @@ function pruneForSpace(state){
 /* ======================================================================
    STATO E UTILITÀ
    ====================================================================== */
-const APP_VERSION='v60S.271.1-gemini-lab.18 · 2026-08-22';
+const APP_VERSION='v60S.271.1-gemini-lab.19 · 2026-08-22';
 
 /* Lab 15: la distillazione multi-campo e stata validata su iPhone con 3.7 diretto.
    Il Seme distingue ora un output vuoto da un errore e lascia che la produzione
@@ -4602,7 +4602,6 @@ const AI_SCHEMAS={
   },required:['diario','quests','rituali','letture','menzioni','attriti','sguardo','peso','non_eseguibile']},
   fruit:{type:'object',additionalProperties:false,properties:{frutto:{type:'string'}},required:['frutto']},
   observer:{type:'object',additionalProperties:false,properties:{note:{type:'string'}},required:['note']},
-  desiderio:{type:'object',additionalProperties:false,properties:{cresta:{type:'array',description:'Esattamente 3 o 4 tappe grandi, in ordine.',items:{type:'string'}},pietra:{type:'string',description:'Una sola prima azione fisica e concreta.'}},required:['cresta','pietra']},
   pietra:{type:'object',additionalProperties:false,properties:{pietra:{type:'string'},compiuto:{type:'boolean'}}},
   sfida:{type:'object',additionalProperties:false,properties:{sfida:{type:'string'}},required:['sfida']},
   seme:{type:'object',additionalProperties:false,properties:{seme:{type:'string'}},required:['seme']},
@@ -4801,11 +4800,8 @@ async function eseguiBancoVoci(){
 
     if(note) note.textContent='Provo lo Scritto distillato senza salvarlo…';
     const pp=buildPeriodPackage(), haPeriodo=(pp&&((pp.diario&&pp.diario.length)||(pp.giorni_attivi|0)>0));
-    const periodoPesa=(S.diary||[]).slice(-6).some(e=>e&&e.peso===true);
-    if(periodoPesa){
-      righe.push(_bancoCard('Scritto distillato','(non testato: nel periodo c’è un giorno che pesa)','nessuna chiamata Gemini'));
-    }else if(!haPeriodo){
-      righe.push(_bancoCard('Scritto distillato','(non testato: non c’è ancora un periodo da rileggere)','nessuna chiamata Gemini'));
+    if(!haPeriodo){
+      righe.push(_bancoCard('Scritto distillato','(non testato: non c’è ancora un periodo ordinario da rileggere)','nessuna chiamata Gemini'));
     }else{
       const t2=Date.now();
       try{
@@ -8821,21 +8817,15 @@ function regCantiere(tipo,dati){
    cresta (3-4 tappe come orizzonte) e posa UNA pietra viva: una quest concreta, meno di un
    giorno. Spostata una pietra, il Motore posa la successiva. Niente percentuali: una
    montagna non sa quante pietre contiene - conta solo quante ne hai spostate. ══ */
-const DESIDERIO_SYS=
-"Sei la voce di Sentiero. La persona ha espresso un desiderio grande - una montagna - e ha nominato cio che finora l'ha fermata. Due compiti. CRESTA: da 3 a 4 tappe grandi, in ordine, massimo 8 parole ciascuna, concrete, niente gergo da coach. PRIMA PIETRA: una sola azione fisica e concreta, compibile in meno di un giorno, massimo 9 parole, che tenga conto dell'ostacolo nominato - il primo movimento reale, cosi piccolo che rifiutarlo costi piu che farlo. Italiano. Compila soltanto i campi dello schema strutturato richiesto: nessuna premessa, nessuna spiegazione.";
-/* Lab 18 — Flash-Lite ha restituito piu volte Interaction `incomplete` su questo
-   piccolo JSON, mentre 3.7 e la Distillazione strutturata funzionano. Il fallback
-   non finge che JSON sia obbligatorio: usa un protocollo testuale minimo e lo
-   valida localmente. Stesso significato, trasporto piu robusto. */
-const DESIDERIO_LITE_SYS=
+const DESIDERIO_WIRE_SYS=
 "Sei la voce di Sentiero. Costruisci una montagna da un desiderio e dal suo ostacolo. Rispondi SOLO in questo protocollo, una voce per riga, senza markdown o testo extra:\nT1: prima tappa\nT2: seconda tappa\nT3: terza tappa\nT4: quarta tappa facoltativa\nP: prima azione concreta\nREGOLE: 3 o 4 tappe totali, massimo 8 parole ciascuna; P e una sola azione fisica sotto un giorno, massimo 9 parole; italiano, niente gergo da coach.";
+/* Lab 19 — il protocollo lineare diventa il wire canonico del Desiderio su
+   entrambi i modelli. Evidenza fisica: 3.7 ha chiuso ripetutamente il piccolo
+   structured output come `incomplete`, mentre lo stesso significato su Flash-Lite
+   in T1..T4/P e arrivato completo e ha superato la giuria locale. Il dominio
+   continua ad avere un oggetto {cresta,pietra}; cambia solo il trasporto. */
 const PIETRA_SYS=
 "Sei la voce di Sentiero. La persona muove una montagna spostando una pietra alla volta. Ricevi desiderio, ostacolo storico, cresta e pietre gia spostate. Restituisci SOLO uno dei due formati: `COMPIUTO` se la montagna e onestamente mossa; altrimenti `PIETRA: ...` con una sola azione fisica e concreta, meno di un giorno, massimo 9 parole, passo successivo naturale, mai gia spostato. Italiano. Niente JSON, markdown o spiegazioni.";
-function _desJson(txt){
-  if(!txt) return null;
-  const full=txt.trim().startsWith('{')?txt.trim():'{'+txt.trim();
-  try{ return JSON.parse(full); }catch(_){ return null; }
-}
 function _pietraViva(){
   if(!S.desiderio) return null;
   return (S.quests||[]).find(q=>q&&!q.fatto&&q.monte===S.desiderio.id)||null;
@@ -8845,7 +8835,7 @@ function _desiderioPayloadOk(out){
   if(!out||typeof out!=='object'||Array.isArray(out)) return false;
   const c=Array.isArray(out.cresta)?out.cresta.map(x=>String(x||'').trim()).filter(Boolean):[];
   const p=String(out.pietra||'').trim();
-  /* La legge 3..4 resta interamente locale. Lab 18 aggiunge anche i limiti di
+  /* La legge 3..4 resta interamente locale. Lab 19 mantiene anche i limiti di
      concisione che prima vivevano solo nel prompt: un trasporto alternativo non
      deve poter allargare la semantica del prodotto. */
   return c.length>=3&&c.length<=4&&c.every(x=>_nParole(x)<=8)&&!!p&&_nParole(p)<=9;
@@ -8870,22 +8860,18 @@ async function askDesiderioResult(testo,ostacolo){
   if(!des||!ost) throw new Error('mancano dati');
   const chain=aiModels('desiderio'), salti=[]; let last='modello';
   for(const model of chain){
-    /* 3.7 mantiene il vero JSON Schema: e il percorso di qualita gia validato
-       dalla Distillazione. Flash-Lite usa invece il protocollo compatto: sui test
-       fisici il suo piccolo structured output si e chiuso `incomplete`. */
-    if(model==='gemini-3.7-flash'){
-      const res=await aiCall({system:DESIDERIO_SYS,
-        user:'DATI (JSON):\n'+JSON.stringify({desiderio:des,ostacolo:ost}),
-        task:'desiderio',models:[model],schema:AI_SCHEMAS.desiderio,maxOutputTokens:600,reasoning:'medium',timeout:45000,priority:20});
-      if(!res.err){ const out=(res&&res.json)||_desJson(res&&res.text); if(_desiderioPayloadOk(out)) return {out:out,model:res.model||model,tin:res.tin||0,tout:res.tout||0,thought:res.thought||0,salti:salti.concat(res.salti||[]).filter(Boolean).join(' '),wire:'json'}; last='schema'; }
-      else { last=res.err; if(_desiderioFatalErr(res.err)) throw new Error(res.err); }
-      salti.push(model+':'+last); continue;
-    }
-    const res=await aiCall({system:DESIDERIO_LITE_SYS,
+    const is37=model==='gemini-3.7-flash';
+    const res=await aiCall({system:DESIDERIO_WIRE_SYS,
       user:'DATI (JSON):\n'+JSON.stringify({desiderio:des,ostacolo:ost}),
-      task:'desiderio-lite',models:[model],maxOutputTokens:220,reasoning:'minimal',timeout:30000,priority:20});
-    if(!res.err){ const out=_desiderioLiteParse(res.text); if(out) return {out:out,model:res.model||model,tin:res.tin||0,tout:res.tout||0,thought:res.thought||0,salti:salti.concat(res.salti||[]).filter(Boolean).join(' '),wire:'linee'}; last='schema'; }
-    else { last=res.err; if(_desiderioFatalErr(res.err)) throw new Error(res.err); }
+      task:'desiderio',models:[model],maxOutputTokens:260,reasoning:is37?'low':'minimal',timeout:is37?40000:30000,priority:20});
+    if(!res.err){
+      const out=_desiderioLiteParse(res.text);
+      if(out) return {out:out,model:res.model||model,tin:res.tin||0,tout:res.tout||0,thought:res.thought||0,
+        salti:salti.concat(res.salti||[]).filter(Boolean).join(' '),wire:'linee'};
+      last='schema';
+    }else{
+      last=res.err; if(_desiderioFatalErr(res.err)) throw new Error(res.err);
+    }
     salti.push(model+':'+last);
   }
   throw new Error(last||'schema');
@@ -9626,8 +9612,15 @@ const OBSERVER_DISTILL_SYS=
 "- 3-6 frasi. Italiano. Niente emoji, niente virgolette, nessun titolo ne preambolo: solo lo scritto.";
 function buildPeriodPackage(){
   const tk=todayKey(); const today=new Date(tk+'T12:00:00');
-  const win=Object.keys(S.checks||{}).filter(k=>{ if(!/^\d{4}-\d{2}-\d{2}$/.test(k)) return false; const d=Math.round((today-new Date(k+'T12:00:00'))/86400000); return d>=0&&d<=29; });
-  /* plan-aware (.30): fatte/previste sui giorni in cui il task era DAVVERO in piano, come il sussurro .17 */
+  /* Lab 19 — un giorno `peso` non entra nella rilettura del periodo, neppure
+     indirettamente come giorno mancato. Viene sospeso dal denominatore, dai
+     controlli e dal testo. Il periodo riparte dal materiale ordinario rimasto. */
+  const pesoDays=new Set((S.diary||[]).filter(e=>e&&e.peso===true&&/^\d{4}-\d{2}-\d{2}$/.test(String(e.data||''))).map(e=>String(e.data)));
+  const win=Object.keys(S.checks||{}).filter(k=>{
+    if(!/^\d{4}-\d{2}-\d{2}$/.test(k)||pesoDays.has(k)) return false;
+    const d=Math.round((today-new Date(k+'T12:00:00'))/86400000); return d>=0&&d<=29;
+  });
+  /* plan-aware: fatte/previste soltanto sui giorni realmente in piano e non sospesi */
   const cons={};
   (S.scheduled||[]).forEach(s=>{ if(!s||!s.id||!s.titolo) return;
     let fatte=0,prev=0;
@@ -9635,22 +9628,34 @@ function buildPeriodPackage(){
       const dw=dowOf(new Date(k+'T12:00:00'));
       const inPlan=(Array.isArray(s.days)&&s.days.includes(dw))||(s.date&&s.date===k);
       if(!inPlan) return;
-      prev++;
-      if(S.checks[k]&&S.checks[k][s.id]===true) fatte++;
+      prev++; if(S.checks[k]&&S.checks[k][s.id]===true) fatte++;
     });
     if(prev>=3) cons[s.titolo]={fatte,prev,r:fatte/prev};
   });
   const ranked=Object.entries(cons).sort((a,b)=>b[1].r-a[1].r);
-  const dia=(S.diary||[]).slice(-6).map(e=>clampStr(e&&e.testo||'',200)).filter(Boolean);
+  /* Diary is newest-first: take the six newest safe entries, never the oldest six. */
+  const dia=(S.diary||[]).filter(e=>e&&e.peso!==true&&!pesoDays.has(String(e.data||''))&&e.testo)
+    .slice(0,6).map(e=>clampStr(e.testo,200)).filter(Boolean);
   return {battito:'distillato', periodo:'ultimi '+win.length+' giorni attivi', giorni_attivi:win.length,
     piu_costanti:ranked.slice(0,2).map(([t,c])=>t+' '+c.fatte+'/'+c.prev+' previste'),
     meno_costanti:ranked.slice(-2).map(([t,c])=>t+' '+c.fatte+'/'+c.prev+' previste'),
-    streak:S.streak||0, ultimo_sigillo:S.lastSealed||'mai', diario:dia};
+    diario:dia};
+}
+function observerDistillVeto(t){
+  const s=String(t||'').trim(); if(!s) return 'vuoto';
+  const prot=haProtocollo(s); if(prot) return 'protocollo: '+prot;
+  if(s.length<50) return 'troppo corto';
+  if(s.length>1400) return 'troppo lungo';
+  if(/```|\b(?:the prompt|system instruction|assistant:|analysis:)\b/i.test(s)) return 'meta';
+  return null;
 }
 async function askObserverDistill(pkg){
   const res=await aiCall({system:OBSERVER_DISTILL_SYS,user:'DATI DEL PERIODO (JSON):\n'+JSON.stringify(pkg),task:'observer-distill',maxOutputTokens:600,reasoning:'medium',timeout:45000,priority:30});
-  if(res&&res.text) return {text:clampStr(res.text,1400),model:res.model||'',tin:res.tin||0,tout:res.tout||0,thought:res.thought||0,salti:res.salti||''};
-  return {err:(res&&res.err)||'modello',model:(res&&res.model)||''};
+  if(!res||res.err) return {err:(res&&res.err)||'modello',model:(res&&res.model)||''};
+  const text=clampStr(scrostaProtocollo(res.text),1400).trim();
+  const veto=observerDistillVeto(text);
+  if(veto) return {err:'qualita',veto:veto,model:res.model||'',tin:res.tin||0,tout:res.tout||0,thought:res.thought||0,salti:res.salti||''};
+  return {text:text,model:res.model||'',tin:res.tin||0,tout:res.tout||0,thought:res.thought||0,salti:res.salti||''};
 }
 let _lastDistill='';
 /* v165: rimosso runDistill - pannello morto, i suoi elementi non esistono dall'HTML da molte versioni */

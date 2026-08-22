@@ -1,6 +1,6 @@
 # Sentiero Gemini Lab — Architecture
 
-Current LAB build: `v60S.271.1-gemini-lab.18 · 2026-08-22`.
+Current LAB build: `v60S.271.1-gemini-lab.19 · 2026-08-22`.
 
 ## Baseline
 
@@ -300,3 +300,10 @@ Structured output is not a religious constraint. The stable rule is: use JSON Sc
 - `pietra`: `COMPIUTO` or `PIETRA: ...`; this is a tagged union with one semantic value, so JSON adds failure surface without adding information.
 
 The provider-neutral boundary remains intact: domain code still receives validated domain objects. A transport format is never allowed to bypass the local judge.
+
+
+## Lab 19 — use structure only where structure earns its cost
+
+Repeated physical evidence separated two jobs that looked similar on paper. `distill` genuinely benefits from JSON Schema because it returns many independent fields and has passed on 3.7. `desiderio` needs only an ordered crest and one stone; its structured transport repeatedly ended incomplete while the compact line wire completed and passed local validation. Lab 19 therefore makes `T1..T4/P` the canonical Desire transport on every model. The provider still chooses wording/reasoning; the client reconstructs and validates the domain object.
+
+The same principle is applied to reflection safety: `buildPeriodPackage()` is now a data-boundary function. Dates containing `peso:true` are removed before behavioral ratios or diary excerpts are built, and global streak/seal metrics are omitted from that package. The model never receives a performance-shaped shadow of a suspended grief day.

@@ -2,7 +2,7 @@
 
 ## 1. Executive summary
 
-Current review milestone: `v60S.271.1-gemini-lab.18 · 2026-08-22`. This is an experimental migration branch of Sentiero from Anthropic + two local ML/LLM experiments to Google Gemini, while preserving Sentiero's deterministic offline engine. The branch introduces a provider-neutral AI layer, structured-output contracts, Gemini multimodal OCR, explicit quota/error handling, secret separation, LAB storage/cache isolation, and a hardened `peso` boundary.
+Current review milestone: `v60S.271.1-gemini-lab.19 · 2026-08-22`. This is an experimental migration branch of Sentiero from Anthropic + two local ML/LLM experiments to Google Gemini, while preserving Sentiero's deterministic offline engine. The branch introduces a provider-neutral AI layer, structured-output contracts, Gemini multimodal OCR, explicit quota/error handling, secret separation, LAB storage/cache isolation, and a hardened `peso` boundary.
 
 ## 2. Baseline
 
@@ -267,3 +267,10 @@ Review requirement: preserve this governor or replace it only with an equivalent
 ## Lab 18 delta for reviewer
 
 Physical Lab 17 evidence validated the quota-governor's critical behavior: 3.7 returned 429, was not retried immediately, and entered persisted per-model cooldown; Flash-Lite was tried once. That fallback returned `status: incomplete` structured text and failed local schema parsing. Lab 18 therefore uses a model-specific Desire wire: 3.7 remains canonical JSON Schema; Flash-Lite uses a compact `T1..T4/P` protocol parsed into the same domain object and then subjected to stricter local invariants. `Pietra` is simplified to the textual tagged union `COMPIUTO` / `PIETRA:` because it is semantically a single decision. No state mutation occurs on invalid transport.
+
+
+## Lab 19 delta for reviewer
+
+Physical Lab 18 result closes Desire at the product level: Flash-Lite `T1..T4/P` produced a valid crest/stone. 3.7 structured ended `incomplete/schema:parse` again in the same run. Lab 19 removes that known-fragile structured Desire attempt: both models use the compact tagged-line protocol, then `_desiderioPayloadOk()` remains the authority over 3–4 crest items and word ceilings. Distill remains canonical JSON Schema and already has a physical 3.7 PASS.
+
+A separate safety fix hardens `observer-distill`: `buildPeriodPackage()` removes all `peso` dates before calculating scheduled denominators or selecting diary excerpts; it selects the newest six safe diary entries and does not expose global streak/last-seal metrics. `observerDistillVeto()` blocks protocol/meta leakage before any generated period text can be shown or saved.

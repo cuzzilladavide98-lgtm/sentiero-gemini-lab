@@ -1,0 +1,429 @@
+{
+  "format": 2,
+  "version": "v60S.271.1-gemini-lab.19 · 2026-08-22",
+  "baseline": "v60S.271.1 · 2026-08-20",
+  "cache": "sentiero-gemini-lab-271-19",
+  "assets_restored": true,
+  "manual_device_results": {
+    "gemini_connection": "PASS — physical iPhone, gemini-3.5-flash-lite",
+    "ordinary_distillation": "PASS — diary preserved, next-day quest/time/detail correct",
+    "peso_grief_case": "PASS — diary preserved, no synthetic quest",
+    "toast": "PASS — physical iPhone",
+    "microphone_two_consecutive": "PASS — physical iPhone Home Screen PWA",
+    "offline_reopen": "PASS — physical iPhone Home Screen PWA",
+    "offline_microphone_diary": "PASS — transcript preserved to Diary",
+    "offline_manual_quests": "PASS — manually entered quests retained in Oggi",
+    "lcd_subtractive": "PASS — physical iPhone, dark-matte subtractive direction accepted",
+    "lcd_closed_ring": "PASS — physical iPhone, no legacy inner spiral; OLED semantics preserved",
+    "lcd_increment": "PENDING — verify partial progression on next open day",
+    "ocr_balanced": "PASS — physical iPhone, Flash-Lite, high resolution, useful handwriting transcription",
+    "ocr_max_foreground": "FAIL historical — 3.7 foreground timed out around 60 s",
+    "ocr_max_background": "PENDING — evening Stanza physical test",
+    "observer_37": "PASS — physical iPhone, gemini-3.7-flash direct",
+    "seed_37": "PASS — physical iPhone direct; later valid no-text case handled locally",
+    "structured_distill_37": "PASS — physical iPhone, JSON valid, gemini-3.7-flash direct, one API call",
+    "rate_governor": "PASS — physical iPhone; 3.7 429 caused cooldown, no same-model retry, one fallback",
+    "desiderio_lab18": "PASS overall — physical iPhone; 3.7 structured ended incomplete/schema, Flash-Lite T1..T4/P produced valid crest + first stone, no state mutation",
+    "desiderio_lab19_wire": "PENDING physical — both models now use the validated T1..T4/P wire; Max still tries 3.7 first",
+    "observer_distill_safe_period": "PENDING physical — Lab 19 excludes peso days before building the period package",
+    "fruit": "PENDING / gate-dependent — next eligible safe previous day",
+    "sussurro": "PENDING / gate-dependent — no real stored packet has passed the strength gate yet",
+    "pietra": "PENDING / gate-dependent — requires a real active desire and no live stone",
+    "sfida": "PENDING / gate-dependent — requires a mature ritual",
+    "capitolo": "PENDING / gate-dependent — requires a real prior month eligible for binding",
+    "monthly_enso_archive": "PENDING physical month-boundary — automated contract PASS"
+  },
+  "automated_suite": "PASS — full Lab 19 suite including immutable baseline/static/syntax, provider eradication, one compact Desire wire on both models + strict local reconstruction, safe period distillation excluding peso days and global streak/seal leakage, observer-distill quality gate, per-model 429 cooldown, structured Distill validation, secret isolation, peso, reusable microphone, OCR/background cleanup, persistence/rollback, automatic ensō, LCD/OLED isolation, diagnostics and assets",
+  "files": [
+    {
+      "path": "AI-TASK-MATRIX.md",
+      "bytes": 11144,
+      "sha256": "3a52b823f802e0dbd09c8799d7c44b9281d0fc438528b1252ba6554029288693"
+    },
+    {
+      "path": "ASSET-RESTORATION.md",
+      "bytes": 757,
+      "sha256": "2fd47259d07fb3b67dbfca3e845bd444837943bf1998e04b10636fa8fd6cd844"
+    },
+    {
+      "path": "CLAUDE-HANDOFF.md",
+      "bytes": 23566,
+      "sha256": "08fab03056e71af2e1c86c47b41edb57d50628637731459b04ba02911a88d448"
+    },
+    {
+      "path": "GEMINI-ARCHITECTURE.md",
+      "bytes": 19521,
+      "sha256": "c3a9557798563ad490302ea067844cd578217c4e8c078ecd521c0de1dcd4d0e3"
+    },
+    {
+      "path": "GEMINI-MIGRATION-LOG.md",
+      "bytes": 39158,
+      "sha256": "933f01508d53ba2fb05c54d49f1581d9a864fc6eaaa42a0f96d97a694398419b"
+    },
+    {
+      "path": "KNOWN-ISSUES.md",
+      "bytes": 13577,
+      "sha256": "f667afa14338f4a31591e122be01e3d226872ee9bf80c8d1bfc346daae91bb60"
+    },
+    {
+      "path": "LICENSE-Lora-OFL.txt",
+      "bytes": 4563,
+      "sha256": "948aed765160f7b974105606c21994715a171f89fca48e57bf1e0a23aca0bef1"
+    },
+    {
+      "path": "MANIFEST-gemini-lab.1.json",
+      "bytes": 1929,
+      "sha256": "9a25a22557577084fdff717adca295b327c86f9419a436b975e34ffdb3d1bc3c"
+    },
+    {
+      "path": "MANIFEST-gemini-lab.10.json",
+      "bytes": 12527,
+      "sha256": "2bae46b5cfd2f00a77ab03bbd8cb1bbde7b01c4d4c7042e22065822ae75b5969"
+    },
+    {
+      "path": "MANIFEST-gemini-lab.11.json",
+      "bytes": 12662,
+      "sha256": "9d49313c11f11186d07e14015fd838e26eb7e578e75dc0a0e8972eea994cbea3"
+    },
+    {
+      "path": "MANIFEST-gemini-lab.12.json",
+      "bytes": 14465,
+      "sha256": "bc6a492d3a24d9ce52364c0543d779ffb3b4692bf5b4b1d9faccc0de0db2cdea"
+    },
+    {
+      "path": "MANIFEST-gemini-lab.13.json",
+      "bytes": 14008,
+      "sha256": "cb32fb10ae6d4c0f24ee83c19c7c1cbc171bdfc519920cbd5df5fa55b06def19"
+    },
+    {
+      "path": "MANIFEST-gemini-lab.14.json",
+      "bytes": 15288,
+      "sha256": "4ee2ed9f896b55f547becafd43ba19f8bee0d14e5cc03ba1a35fb93569feea4f"
+    },
+    {
+      "path": "MANIFEST-gemini-lab.15.json",
+      "bytes": 14913,
+      "sha256": "1dc1060320c4e8b5c55299e52811d98dc49699870b49a2099cb2bbd30e1bb6c9"
+    },
+    {
+      "path": "MANIFEST-gemini-lab.16.json",
+      "bytes": 15959,
+      "sha256": "49ba028f4ef94958a2769befe210ca364ee20d845f5f63186ed489be3be05005"
+    },
+    {
+      "path": "MANIFEST-gemini-lab.17.json",
+      "bytes": 17091,
+      "sha256": "af887abd49f85681e10b30daeb58afe133d6d446b59e924978e23b302c33e32a"
+    },
+    {
+      "path": "MANIFEST-gemini-lab.18.json",
+      "bytes": 16664,
+      "sha256": "869c8e00cdd77c71aa662b831a6af351bb87a6d562dceb5926df937833e11543"
+    },
+    {
+      "path": "MANIFEST-gemini-lab.2.json",
+      "bytes": 5399,
+      "sha256": "c8b61fded757d814b5073f9e8f395e5a82742d60acefb3c606eabd4487abacb9"
+    },
+    {
+      "path": "MANIFEST-gemini-lab.3.json",
+      "bytes": 6945,
+      "sha256": "f583f954651438c7d1cad548a37053be26f920aa67808d75da5a3e1125a9c67c"
+    },
+    {
+      "path": "MANIFEST-gemini-lab.4.json",
+      "bytes": 7486,
+      "sha256": "d850edb31c6164305f747d4ac7bab702c4fb439aa3ebb610172ef42eed2c39b5"
+    },
+    {
+      "path": "MANIFEST-gemini-lab.5.json",
+      "bytes": 7956,
+      "sha256": "c11e83662669668c4cd1c978c99b3e39fad28e55e757f549664ef0038d66afed"
+    },
+    {
+      "path": "MANIFEST-gemini-lab.6.json",
+      "bytes": 8898,
+      "sha256": "dd873ecf1b2ed6a416b184e293913096ec518f274040f9e134a0f67e79780448"
+    },
+    {
+      "path": "MANIFEST-gemini-lab.7.json",
+      "bytes": 10174,
+      "sha256": "a60affea26d77a17bbf26d3490fdd8cd158a9fd82ada26b410a4e8d9f4ad8ba2"
+    },
+    {
+      "path": "MANIFEST-gemini-lab.8.json",
+      "bytes": 10729,
+      "sha256": "06778b35559e6f8952016ee0cf61e2591f66f9eb6e7aecb032defd129ea699af"
+    },
+    {
+      "path": "MANIFEST-gemini-lab.9.json",
+      "bytes": 11407,
+      "sha256": "32e6dcb30ac916fdedbf6e956b50188a3a26cd9588b1fb546f0ec68cd7af07a5"
+    },
+    {
+      "path": "MANIFEST-v271.1.json",
+      "bytes": 2134,
+      "sha256": "125d7b94808da392642f2dcd637e2f1fb7ad0ca27cb2f0956cde34de52110a52"
+    },
+    {
+      "path": "TEST-REPORT.md",
+      "bytes": 20825,
+      "sha256": "b46059e72934d8babcc71065eee5ed6108d551a344ead1a3f9575026e8be935e"
+    },
+    {
+      "path": "guida.html",
+      "bytes": 30518,
+      "sha256": "d8aaee48b7360898937b0a5e1512dbcf7f8fb9e890c7efd7e11d003a5d15d73f"
+    },
+    {
+      "path": "icon-180.png",
+      "bytes": 26585,
+      "sha256": "259c0011f3246ea87673286db747662a328650dbc7cc732bc2b8b08c4812933f"
+    },
+    {
+      "path": "icon-192.png",
+      "bytes": 29674,
+      "sha256": "c00616a553124e53b17ead7be8537972a71fb313fb31504159f65ca35f9a428f"
+    },
+    {
+      "path": "icon-512.png",
+      "bytes": 210463,
+      "sha256": "aac9a1b9c260ac71cf72e1b959a29d09547105dd5f3eba2d01d5ddbeb46c02ae"
+    },
+    {
+      "path": "index.html",
+      "bytes": 1288132,
+      "sha256": "9997f352edf6aa40e2a8fa064b31784132deb95f51d13cf3f394fb26dcd8c33e"
+    },
+    {
+      "path": "inizia.html",
+      "bytes": 14045,
+      "sha256": "7ef9ff6cd7d249c35167c190783495b07db32591068e532b65fb6cd253bdc9e6"
+    },
+    {
+      "path": "lingue/base-it.json",
+      "bytes": 13205,
+      "sha256": "9a466b5bab7184cf13f303219bc167589c84fa850af400ea3e9dbccd9f4d6119"
+    },
+    {
+      "path": "lingue/en.json",
+      "bytes": 21032,
+      "sha256": "004893604704999849f6e2a0764a46d7029aa83ee45df71b81e97b630b1856f3"
+    },
+    {
+      "path": "manifest.json",
+      "bytes": 744,
+      "sha256": "8e9927a6742bd882a35c3fe481bc91c6f1a70dc05a83446856deb179e160d3a4"
+    },
+    {
+      "path": "privacy.html",
+      "bytes": 20553,
+      "sha256": "f14e5cf4d09e829499652f1ac7d66eeb2564e241874b0b2a5c7590341b240ca2"
+    },
+    {
+      "path": "splash-1125x2436.png",
+      "bytes": 169939,
+      "sha256": "97f20c3c955757f18075c5e759fd8e18f68e87c3ef16633ea145c17073d26ac2"
+    },
+    {
+      "path": "splash-1170x2532.png",
+      "bytes": 174006,
+      "sha256": "2330b7b61c50e6f5fb807dee4344ed188d7fb86ccd79f9f47473978ddb22b8b6"
+    },
+    {
+      "path": "splash-1179x2556.png",
+      "bytes": 173708,
+      "sha256": "53d88ad2e8bbdbe5c3f40034b9eb487907b6bd70840c87562d22ab8dfb0dfd36"
+    },
+    {
+      "path": "splash-1290x2796.png",
+      "bytes": 187983,
+      "sha256": "0ca598a6fedb9951e8c20864d77e38995337999038a34f60ef8c7aef1e472393"
+    },
+    {
+      "path": "splash-750x1334.png",
+      "bytes": 104787,
+      "sha256": "25665200d6517fa87e62de038a00746b2348c196788dd2e57babd88d765d7740"
+    },
+    {
+      "path": "splash-828x1792.png",
+      "bytes": 139435,
+      "sha256": "19b649e1f63a6f4d3ac565f93dd52b93bc1eff3abc819ff7a173834e147a226c"
+    },
+    {
+      "path": "sw.js",
+      "bytes": 4789,
+      "sha256": "d3d9df1710b4e5465062b62ce704590a5f5a3129b8912d611b5f48dc04c9e18d"
+    },
+    {
+      "path": "tests/README.md",
+      "bytes": 6779,
+      "sha256": "1f2e95be90e44015f486a534bb3f9ed61e8ca3268d0669af296ad13637fad1e4"
+    },
+    {
+      "path": "tests/adapter.test.js",
+      "bytes": 9689,
+      "sha256": "26409f09283b59f49b1eb490542e85153a5d37bb60d795a018bf84bfdc8caa7d"
+    },
+    {
+      "path": "tests/api_profiles_contract.js",
+      "bytes": 1582,
+      "sha256": "c14ce5fa4fa0453107d4daeca0b9ee154257d8e9aa108970b48a792bdda997c9"
+    },
+    {
+      "path": "tests/asset_contract.py",
+      "bytes": 1169,
+      "sha256": "0c4d4e8c56f3d10c90fbcc48485efca657fcd24dfb138f67c208f213d49d1059"
+    },
+    {
+      "path": "tests/background_ocr_contract.js",
+      "bytes": 2453,
+      "sha256": "46a759254ca777ef2d47ff48be63292d758a62226d758694b88bed73a30ec4fb"
+    },
+    {
+      "path": "tests/capitolo_bench_contract.js",
+      "bytes": 1061,
+      "sha256": "34fdea4feac7aa5b5533f6b2fdf777158811be6bb0834968efb6709a462db6af"
+    },
+    {
+      "path": "tests/contracts.test.js",
+      "bytes": 5083,
+      "sha256": "3b133938af48152ac70d595bb1b39f4c2074f84d849cd0ae7292a6859a2c40a8"
+    },
+    {
+      "path": "tests/desiderio_bench_contract.js",
+      "bytes": 2255,
+      "sha256": "f8d3f363a2a05e21f6ff6dd3f7149cb41cb1533a318ea86b4e15c3333282c9a2"
+    },
+    {
+      "path": "tests/diagnostics_contract.js",
+      "bytes": 976,
+      "sha256": "d302fe2e6ed33a0b5d8450421cbe2037e3b61853e8fb02bf14e1cb74be87ca8d"
+    },
+    {
+      "path": "tests/enso_auto_contract.js",
+      "bytes": 2024,
+      "sha256": "85fa34b9874e6466fd1f24f7f6e0562cce065d073e55efd25eda833cb1fa9aba"
+    },
+    {
+      "path": "tests/export_secret_contract.js",
+      "bytes": 1899,
+      "sha256": "29299078bb999061add388e488fa364d2b70eb346fba1f1ce6053197b0f6dfac"
+    },
+    {
+      "path": "tests/extracted/block-0.js",
+      "bytes": 1306,
+      "sha256": "5bbef5703832994891bd053a614d0e156fb78800a4e8df8b84025bfd155fceb4"
+    },
+    {
+      "path": "tests/extracted/block-1.js",
+      "bytes": 1052225,
+      "sha256": "de5a6e633c8413b9917277579d692d314e9076564f5d4ad9cf8fe39cc23f3907"
+    },
+    {
+      "path": "tests/extracted/block-2.js",
+      "bytes": 62,
+      "sha256": "c05de338c0b536aca43c0fdf029ce03b1ca45700d5675682d0cca7c17945a624"
+    },
+    {
+      "path": "tests/lcd_ring_contract.js",
+      "bytes": 1537,
+      "sha256": "63ae8215ca0adb1dc9a6a34f5bb90be9df130ae072752a45517b60aa3d52a3f5"
+    },
+    {
+      "path": "tests/lcd_scope_contract.py",
+      "bytes": 1658,
+      "sha256": "72cc77d4c66e827802a7b75c5485603e7a2ff15dff8b14323d87efaae96b6d58"
+    },
+    {
+      "path": "tests/lcd_smooth_contract.js",
+      "bytes": 1368,
+      "sha256": "ea3b24ffbb998e987a7b51b96c72827b8b598da0eab0f94ae13690fc287093bf"
+    },
+    {
+      "path": "tests/lcd_subtractive_contract.js",
+      "bytes": 1715,
+      "sha256": "e70993b71d0e269423d0a14f11373c72db5a53d27f8ae717accba5c018e7e398"
+    },
+    {
+      "path": "tests/lcd_visual_delta_contract.py",
+      "bytes": 1481,
+      "sha256": "5ccd299d56454ecb43b178fbaf5df429253a7684afc82d3504472168ef6baf63"
+    },
+    {
+      "path": "tests/mic_ux_contract.js",
+      "bytes": 2767,
+      "sha256": "516010b371a4d67e636302afa52411ff9ddb55de6c1f01167403ad41e0c48e24"
+    },
+    {
+      "path": "tests/migrate_gemini.py",
+      "bytes": 43356,
+      "sha256": "5295ec3331f76601df6378323a845e4bc721f7e8f9f7cbb44979f26ee93d303a"
+    },
+    {
+      "path": "tests/migrate_support.py",
+      "bytes": 9506,
+      "sha256": "379f4dc4502ea2d9442af282412d2ae6e2b4c704f51c660354826d8f3a8cecba"
+    },
+    {
+      "path": "tests/observer_schema_contract.js",
+      "bytes": 1545,
+      "sha256": "b7143f5bce777e8e2fc939c1b24ad66e578436d68a3aec1596d43ffa59eb8afc"
+    },
+    {
+      "path": "tests/ocr_contract.js",
+      "bytes": 2985,
+      "sha256": "33c0fd9bf30063db57ef49d9299b86362ce32f944c2135ea2bd3fa3490eacdac"
+    },
+    {
+      "path": "tests/period_peso_contract.js",
+      "bytes": 1656,
+      "sha256": "1f2d2945117b89eff1e9e66caf1dab4f1a5a3bb05ea90092b010842800719341"
+    },
+    {
+      "path": "tests/persistence_contract.js",
+      "bytes": 1043,
+      "sha256": "6ce05d34dd6a51cc7f2192f7d4b8bbc154182773f7f9d3502fbfc093449f11fe"
+    },
+    {
+      "path": "tests/peso_contract.js",
+      "bytes": 1405,
+      "sha256": "2d1414d21ce79cd372b788925d6e5206710c291f1f1c02dc0dddb1242f9c1eef"
+    },
+    {
+      "path": "tests/pietra_protocol_contract.js",
+      "bytes": 1070,
+      "sha256": "bddb6347dc765f4797cb7b489e7e3834bf81b1c146c019ab149da51c1d972119"
+    },
+    {
+      "path": "tests/rate_governor_contract.js",
+      "bytes": 1345,
+      "sha256": "651c264f02377330400b6bd2e21abf15d9949d4065ef0c852350e0a2c4c0faf7"
+    },
+    {
+      "path": "tests/read_only_voice_bench_contract.js",
+      "bytes": 2752,
+      "sha256": "387d7e8f996389c0f6b60b13bbbf915139839a21af6fea8934989b368650ca58"
+    },
+    {
+      "path": "tests/single_field_text_contract.js",
+      "bytes": 2024,
+      "sha256": "a7709d3578fa4eb3bedad02394a731ab02eac6d242f793060740188c164736cc"
+    },
+    {
+      "path": "tests/static_audit.py",
+      "bytes": 6787,
+      "sha256": "aa6ed8d87f9c5e81d4805ec036570a07397636fd089f93db960ff2c5f7388b4d"
+    },
+    {
+      "path": "tests/static_checks.py",
+      "bytes": 4515,
+      "sha256": "2fd27d48a3b29b0f54b474bb895529f8e6b543f047a4acc170403072bbec7ba6"
+    },
+    {
+      "path": "tests/structured_multifield_contract.js",
+      "bytes": 1478,
+      "sha256": "6121e1b476bd31577e0941fef893c0de92d702d7db0690b8d40bf86e32e28bdc"
+    }
+  ]
+}
