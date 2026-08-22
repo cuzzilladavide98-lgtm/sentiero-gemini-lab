@@ -60,3 +60,7 @@ Lab 9 aggiunge `background_ocr_contract.js`, `lcd_smooth_contract.js` e `read_on
 - `observer_schema_contract.js`: final Interactions output extraction, current response-format shape, quality gate and structured fallback.
 - `api_profiles_contract.js`: Max uses per-task thinking levels.
 - `read_only_voice_bench_contract.js`: adds the active Seed family read-only.
+
+
+### Lab 13
+`single_field_text_contract.js` blocca la regressione che trasformerebbe nuovamente una singola riga in JSON monofield. `read_only_voice_bench_contract.js` include anche il Sussurro su pacchetto reale.

@@ -1,0 +1,22 @@
+const fs=require('fs'),assert=require('assert'),path=require('path');
+const h=fs.readFileSync(path.join(__dirname,'..','index.html'),'utf8');
+function section(a,b){const i=h.indexOf(a),j=h.indexOf(b,i);assert(i>0&&j>i);return h.slice(i,j);}
+const obs=section('async function askObserver(digest)','/* logica locale base');
+assert(!obs.includes('schema:AI_SCHEMAS.observer'));
+const seed=section('async function askSemeResult(cand)','function semeScrivi');
+assert(!seed.includes('schema:AI_SCHEMAS.seme'));
+const fruit=section('async function scriviFrutto(S,tk)','/* ── la carta');
+assert(!fruit.includes('schema:AI_SCHEMAS.fruit'));
+const sfida=section('async function askSfida(id)','function pattoMark');
+assert(!sfida.includes('schema:AI_SCHEMAS.sfida'));
+const terra=section('async function askDomandaTerra()','let _terraPreparo');
+assert(!terra.includes('schema:AI_SCHEMAS.terra'));
+const cap=section('async function askCapitolo(f,mese)','let _capitoliBusy');
+assert(!cap.includes('schema:AI_SCHEMAS.capitolo'));
+const des=section('async function esprimiDesiderio(testo,ostacolo)','async function prossimaPietra');
+assert(des.includes('schema:AI_SCHEMAS.desiderio'),'multi-field desiderio must stay structured');
+const pietra=section('async function prossimaPietra()','/* ══ LA STANZA DEL GIARDINO');
+assert(pietra.includes('schema:AI_SCHEMAS.pietra'),'multi-field pietra must stay structured');
+const dist=section('async function askDistill(transcript)','/* ══ IL BANCO DEL SUSSURRO');
+assert(dist.includes('schema:AI_SCHEMAS.distill'),'multi-field distillation must stay structured');
+console.log('PASS: one-value Gemini jobs use text; genuinely multi-field jobs keep structured output');

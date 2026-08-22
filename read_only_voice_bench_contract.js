@@ -8,10 +8,13 @@ assert(x.includes('askObserverDistill(pp)'),'bench must exercise observer-distil
 assert(x.includes('periodoPesa'),'observer-distill bench must not analyze a recent peso period');
 assert(x.includes('scriviFrutto(S,todayKey())'),'bench may exercise fruit when real prior-day material exists');
 assert(x.includes('seminaCandidate(S'),'bench must use the real local Seed candidacy');
-assert(x.includes('askSeme(cand)'),'bench must exercise the active Seed Gemini family read-only when candidacy exists');
+assert(x.includes('askSemeResult(cand)'),'bench must exercise Seed and expose the actual serving model');
 assert(x.includes('semeFiltro(st,mem,cand.tipo)'),'bench must apply the same local Seed quality contract');
+assert(x.includes('bancoPacchetti()')&&x.includes('sussurroServeGemini(e.pkg)'),'Sussurro bench must use a real stored production packet and the real local gate');
+assert(x.includes('askObserverLine(pac.pkg)'),'Sussurro bench must call the active production Gemini family read-only');
+assert(x.includes('raffinaRiga(grezzo)')&&x.includes('rigaDaButtare(line)'),'Sussurro bench must pass the same local final judge');
 assert(x.includes("(non testato: ieri vuoto)"),'empty yesterday must be labelled not tested, not as a model silence');
 assert(x.includes('nessuna chiamata Gemini'),'non-test cases must say that no API call happened');
 assert(!/observerNotes\s*\.|observerNotes\s*=|frutti\s*\.|frutti\s*=|addDiary\(|S\.quests\s*=/.test(x),
   'bench must not persist product outputs');
-console.log('PASS: extra Gemini voice bench mirrors real inputs, expands coverage and stays read-only');
+console.log('PASS: extra Gemini voice bench mirrors real Observer/Seed/Sussurro inputs and stays read-only');

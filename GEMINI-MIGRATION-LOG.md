@@ -486,3 +486,14 @@ Physical Lab 11 evidence split transport success from product quality. Diagnosti
 The LCD ring bug was separate and visual: Lab 7 had correctly made the world subtractive but also promoted the old Carta `disegnaFilo()` spiral into the LCD ensō. Lab 12 removes that renderer from the active code. LCD now reads the same `_ensoTarget`, `A0`, `ARCO` and `R` as OLED and draws one flat pigment progress arc. Closed means the same completed arc, not a second inner spiral. OLED seal-wave/spark/breathe ornaments are disabled only in LCD.
 
 The next live Gemini family added to the read-only bench is `seme`: the bench uses the real `seminaCandidate()` and `semeDigest()`, calls `askSeme()` only when production would have a candidate, applies the same `semeFiltro()`, and never persists the result.
+
+
+## 2026-08-22 — Lab 13
+
+- Conferma fisica Lab 12: cerchio LCD chiuso senza spirale legacy; Observer e Seme producono output utilizzabile; avanzamento intermedio del cerchio rimandato al nuovo giorno.
+- Diagnostica Lab 12: 2 operazioni di prodotto, 4 richieste API; entrambe completate da `gemini-3.5-flash-lite` dopo `gemini-3.7-flash:schema:parse`. Il profilo Max quindi funzionava grazie al fallback, non grazie al modello preferito.
+- Cambio architetturale: i task a valore testuale singolo non usano più un envelope JSON. Observer, Fruit, Sfida, Seme, Terra e Capitolo diventano plain text con validazione/giudizio locale.
+- Restano structured: Distill, Desiderio e Pietra.
+- Aggiunta diagnostica `safe shape` per i fallimenti structured multi-field, senza contenuti personali.
+- Banco read-only ampliato con Sussurro su pacchetto reale conservato, gate e giudice identici alla produzione.
+- Il banco mostra ora anche il **modello realmente servente** per Observer, Seme, Sussurro, Frutto e Scritto distillato, evitando l'ambiguità `profilo Max != risposta 3.7`.

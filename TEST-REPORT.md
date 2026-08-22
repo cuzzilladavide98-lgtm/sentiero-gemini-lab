@@ -243,3 +243,16 @@ Tutti i test statici e contrattuali devono passare prima del packaging; i tre pu
 - `api_profiles_contract.js`: Max reasoning is task-specific instead of globally high for every heavy task.
 - `read_only_voice_bench_contract.js`: adds the real Seed candidate/digest/API/filter path without product-state writes.
 - existing baseline, secret isolation, peso, microphone, offline architecture, OCR/background, persistence and LCD/OLED isolation contracts remain green.
+
+
+## Lab 13 — delta tests
+
+**Esito automatico: PASS.**
+
+- `observer_schema_contract.js`: Observer plain-text + quality gate; structured infrastructure preserved for multi-field jobs.
+- `single_field_text_contract.js`: Observer/Fruit/Sfida/Seme/Terra/Capitolo are text; Distill/Desiderio/Pietra remain schema-bound.
+- `read_only_voice_bench_contract.js`: production-like Observer + Seed + Sussurro; Sussurro uses a real stored packet, real gate, real final judge, zero product persistence.
+- adapter regression suite: stable v1 text, structured JSON, final model-output extraction, schema fallback, 403 model fallback, 429 retry/quota, offline/abort all PASS.
+- all previous LCD ring/smooth/subtractive, microphone, peso, OCR/background, persistence, secret isolation, ensō and asset contracts remain PASS.
+
+**Esiti fisici ereditati:** Lab 12 LCD closed-ring semantics PASS; Observer visible quality PASS; Seed visible quality PASS. Diagnostics revealed both visible outputs were served by Flash-Lite fallback after 3.7 schema parse; Lab 13 is the retest that must prove actual 3.7 serving for monofield voice tasks.

@@ -238,3 +238,15 @@ LCD rendering now has two explicit layers: a static pigment sky and a live pigme
 LCD is not allowed to replace the meaning of an interaction. The daily ensō therefore shares the OLED progress semantics (`_ensoTarget` on the same `A0 + ARCO*p` geometry) and changes only rendering material: pigment instead of emission. The legacy Carta spiral was an architectural leak and is no longer on the LCD path.
 
 Interactions response extraction now mirrors the documented final-output behavior: only the last useful `model_output` contributes user-visible text. Structured requests use `response_format` as an array. Max reasoning is routed by task instead of by a single heavy/cheap switch.
+
+
+## Lab 13 — separare struttura e voce
+
+Il principio dell'adapter viene reso più stretto: structured output si usa solo quando il dominio richiede più valori distinti. Un task che deve produrre una sola riga non viene più incapsulato in un JSON monofield.
+
+- testo semplice + giudice locale: `observer`, `observer-line`, `observer-distill`, `fruit`, `sfida`, `seme`, `terra`, `capitolo`, OCR;
+- JSON Schema + validazione locale: `distill`, `desiderio`, `pietra`.
+
+Motivo empirico: sul Lab 12 fisico, in profilo Massimo sia Observer sia Seme hanno effettuato due chiamate; 3.7 ha fallito `schema:parse` e Flash-Lite ha prodotto la risposta finale. La nuova divisione evita di trasformare una singola stringa in un problema di serializzazione e permette di verificare se Massimo usa davvero 3.7.
+
+Per i task multi-field rimasti strutturati, `_geminiSafeShape()` annota soltanto la forma tecnica di un output non parsabile (numero di model output, text item, lunghezza e presenza dei delimitatori), mai il testo.

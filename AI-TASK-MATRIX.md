@@ -1,6 +1,6 @@
 # Sentiero Gemini Lab — AI task matrix
 
-Build: `v60S.271.1-gemini-lab.12`
+Build: `v60S.271.1-gemini-lab.13`
 
 Questa mappa descrive le chiamate vive del runtime. Il dominio continua a funzionare senza Gemini; le righe sotto sono arricchimenti generativi o trasformazioni che hanno un fallback/uscita sicura.
 
@@ -9,15 +9,15 @@ Questa mappa descrive le chiamate vive del runtime. Il dominio continua a funzio
 | `connection-test` | pulsante Prova connessione | cheap | testo `ok` | 8 | minimal | 60 | nessuna mutazione di stato |
 | `distill` | Raccogli/parlato/testo | heavy | JSON strutturato | 1500 | medium | 40 | testo grezzo/diario preservato + motore Base |
 | `ocr` | Stanza → foto | heavy/media | trascrizione | 4000 | low, poi profilo | 40 | testo manuale; foto non entra nello stato |
-| `observer` | Mente Osservatrice giornaliera | heavy | JSON strutturato `{note}` | 420 | medium | 30 | osservatrice locale/silenzio |
+| `observer` | Mente Osservatrice giornaliera | heavy | testo | 420 | medium | 30 | osservatrice locale/silenzio |
 | `observer-distill` | distillazione osservatrice su periodo | heavy | testo | 600 | medium | 30 | output locale/silenzio |
-| `fruit` | frutto del mattino | heavy | JSON strutturato | 900 | medium | 25 | frutto di casa / silenzio su `peso` |
+| `fruit` | frutto del mattino | heavy | testo | 900 | medium | 25 | frutto di casa / silenzio su `peso` |
 | `desiderio` | desiderio grande nella Stanza | cheap | JSON strutturato | 400 | medium | 20 | funzione non procede senza generativa |
 | `pietra` | prossima pietra del desiderio | cheap | JSON strutturato | 200 | low | 15 | stato esistente non viene corrotto |
-| `capitolo` | chiusura del mese | cheap | JSON strutturato | 200 | low | 12 | capitolo locale |
-| `sfida` | rituale stabile → forma alzata | cheap | JSON strutturato | 100 | minimal | 10 | forma manuale/locale |
-| `seme` | semina/riflessione | cheap | JSON strutturato | 150 | minimal | 8 | nessun seme generativo |
-| `terra` | Chiamata a terra | cheap | JSON strutturato | 200 | low | 8 | contenuto locale |
+| `capitolo` | chiusura del mese | cheap | testo | 200 | low | 12 | capitolo locale |
+| `sfida` | rituale stabile → forma alzata | cheap | testo | 100 | minimal | 10 | forma manuale/locale |
+| `seme` | semina/riflessione | cheap | testo | 150 | minimal | 8 | nessun seme generativo |
+| `terra` | Chiamata a terra | cheap | testo | 200 | low | 8 | contenuto locale |
 | `observer-line` | spunta significativa dopo gate locale | cheap | testo breve | 600 | low | 5 | sussurro locale o silenzio |
 
 ## Profili Lab 10
@@ -66,3 +66,12 @@ Il banco Lab 9 su iPhone ha raggiunto `gemini-3.7-flash` due volte (circa 13–1
 - Max reasoning is task-specific: `observer` and `observer-line` use low thinking; OCR uses medium; distillation can use high. Max no longer means high thinking for every heavy task.
 - successful HTTP output is not automatically product-quality output: Observer rejects prompt/meta leakage locally and live production falls back to the deterministic wording.
 - the read-only voice bench now also exercises the active `seme` family when the real local candidate exists.
+
+
+### Lab 13 — one value, one text
+
+Il test fisico Lab 12 ha mostrato che `observer` e `seme` producevano un buon risultato solo dopo fallback: `gemini-3.7-flash` rispondeva ma il client registrava `schema:parse`, poi Flash-Lite completava. Per i task che devono restituire **un solo valore testuale** lo schema JSON non aggiunge informazione e aggiunge una superficie di guasto.
+
+Da Lab 13 `observer`, `fruit`, `sfida`, `seme`, `terra` e `capitolo` chiedono testo semplice e passano comunque dai giudici locali di prodotto. `distill`, `desiderio` e `pietra` restano structured output perché hanno più campi semanticamente distinti. Gli eventuali fallimenti di questi ultimi registrano una firma strutturale sicura (`model_output`, numero di text item, lunghezza, delimitatori JSON) senza salvare contenuto.
+
+Il banco read-only aggiunge **Sussurro**: rigioca un pacchetto reale già conservato dalle spunte, passa dal gate `sussurroServeGemini()`, chiama `observer-line`, applica `raffinaRiga()` + `rigaDaButtare()` e non persiste l'output.

@@ -2878,7 +2878,7 @@ body.theme-lcd #mic.pieno svg{animation:none !important;filter:none !important}
         </div>
         <p class="note" id="banco-note"></p>
         <div class="group" id="banco-esiti"></div>
-        <div class="switchrow" style="margin-top:6px"><span>Prova altre voci<small style="display:block;opacity:.6;font-size:11px">laboratorio: Osservatrice + Scritto distillato + Frutto + Seme, solo su dati reali e senza salvare</small></span>
+        <div class="switchrow" style="margin-top:6px"><span>Prova altre voci<small style="display:block;opacity:.6;font-size:11px">laboratorio: Osservatrice + Scritto distillato + Frutto + Seme + Sussurro, solo su dati reali e senza salvare</small></span>
           <button class="act" id="btn-banco-voci">Prova</button>
         </div>
         <p class="note" id="banco-voci-note"></p>
@@ -4067,7 +4067,7 @@ function pruneForSpace(state){
 /* ======================================================================
    STATO E UTILITÀ
    ====================================================================== */
-const APP_VERSION='v60S.271.1-gemini-lab.12 · 2026-08-22';
+const APP_VERSION='v60S.271.1-gemini-lab.13 · 2026-08-22';
 
 
 /* ══ COSA E CAMBIATO ══════════════════════════════════════════════════════
@@ -7733,7 +7733,7 @@ async function eseguiBanco(){
   _bancoInCorso=false;
 }
 
-/* ══ LAB 10 — BANCO DELLE ALTRE VOCI, COME IN PRODUZIONE ═══════════════════
+/* ══ LAB 13 — BANCO DELLE ALTRE VOCI, COME IN PRODUZIONE ═══════════════════
    Niente input sintetico e niente salvataggi. L'Osservatrice riceve lo stesso
    FATTO gia scelto dal motore locale che riceverebbe nella catena reale; lo
    Scritto distillato legge il vero pacchetto degli ultimi giorni; il Frutto
@@ -7774,7 +7774,7 @@ async function eseguiBancoVoci(){
       const t0=Date.now();
       try{
         const o=await askObserver(ob.digest);
-        righe.push(_bancoCard('Osservatrice',(o&&o.note)||'(silenzio)',prof+' · '+(Date.now()-t0)+' ms'));
+        righe.push(_bancoCard('Osservatrice',(o&&o.note)||'(silenzio)',prof+' · '+((o&&o.model)||'?')+' · '+(Date.now()-t0)+' ms'));
       }catch(e){
         righe.push(_bancoCard('Osservatrice','errore: '+String((e&&e.message)||e),prof+' · '+(Date.now()-t0)+' ms'));
       }
@@ -7792,7 +7792,7 @@ async function eseguiBancoVoci(){
       try{
         const od=await askObserverDistill(pp);
         const tx=od&&od.text?od.text:('(errore: '+((od&&od.err)||'nessun esito')+')');
-        righe.push(_bancoCard('Scritto distillato',tx,prof+' · '+(Date.now()-t2)+' ms'));
+        righe.push(_bancoCard('Scritto distillato',tx,prof+' · '+((od&&od.model)||'?')+' · '+(Date.now()-t2)+' ms'));
       }catch(e){
         righe.push(_bancoCard('Scritto distillato','errore: '+String((e&&e.message)||e),prof+' · '+(Date.now()-t2)+' ms'));
       }
@@ -7811,7 +7811,7 @@ async function eseguiBancoVoci(){
         else if(f&&f.silenzio) txt='(silenzio scelto dal modello)';
         else if(f&&f.veto) txt='(veto locale: '+f.veto+')';
         else if(f&&f.errore) txt='(errore: '+f.errore+')';
-        righe.push(_bancoCard('Frutto',txt,prof+' · '+(Date.now()-t1)+' ms'));
+        righe.push(_bancoCard('Frutto',txt,prof+' · '+((f&&f.meta&&f.meta.model)||'?')+' · '+(Date.now()-t1)+' ms'));
       }catch(e){
         righe.push(_bancoCard('Frutto','errore: '+String((e&&e.message)||e),prof+' · '+(Date.now()-t1)+' ms'));
       }
@@ -7826,10 +7826,10 @@ async function eseguiBancoVoci(){
       }else{
         const t3=Date.now();
         try{
-          const st=await askSeme(cand);
+          const sr=await askSemeResult(cand),st=sr.testo;
           const mem=(S.semi||[]).slice(-12).map(x=>x&&x.testo).filter(Boolean);
           const ok=semeFiltro(st,mem,cand.tipo);
-          righe.push(_bancoCard('Seme',ok?st:'(veto locale: la domanda non passa il contratto)',prof+' · '+(Date.now()-t3)+' ms'));
+          righe.push(_bancoCard('Seme',ok?st:'(veto locale: la domanda non passa il contratto)',prof+' · '+(sr.model||'?')+' · '+(Date.now()-t3)+' ms'));
         }catch(e){
           righe.push(_bancoCard('Seme','errore: '+String((e&&e.message)||e),prof+' · '+(Date.now()-t3)+' ms'));
         }
@@ -7837,6 +7837,24 @@ async function eseguiBancoVoci(){
     }catch(e){
       righe.push(_bancoCard('Seme','(non testato: candidatura non disponibile)','nessuna chiamata Gemini'));
     }
+
+    if(note) note.textContent='Rigioco un Sussurro reale senza salvarlo…';
+    try{
+      const pac=bancoPacchetti().filter(e=>e&&e.pkg&&sussurroServeGemini(e.pkg)).slice(-1)[0];
+      if(!pac){
+        righe.push(_bancoCard('Sussurro','(non testato: nessun pacchetto reale con un filo abbastanza forte)','nessuna chiamata Gemini'));
+      }else{
+        const t4=Date.now();
+        try{
+          const sr=await askObserverLine(pac.pkg),grezzo=sr&&sr.riga?sr.riga:'';
+          if(!grezzo) righe.push(_bancoCard('Sussurro','(silenzio scelto dal modello)',prof+' · '+((sr&&sr.model)||'?')+' · '+(Date.now()-t4)+' ms'));
+          else{
+            const line=raffinaRiga(grezzo),male=rigaDaButtare(line);
+            righe.push(_bancoCard('Sussurro',male?('(veto locale: '+male+')'):line,prof+' · '+((sr&&sr.model)||'?')+' · '+(Date.now()-t4)+' ms · pacchetto reale'));
+          }
+        }catch(e){ righe.push(_bancoCard('Sussurro','errore: '+String((e&&e.message)||e),prof+' · '+(Date.now()-t4)+' ms')); }
+      }
+    }catch(_){ righe.push(_bancoCard('Sussurro','(non testato: pacchetto non disponibile)','nessuna chiamata Gemini')); }
 
     if(box) box.innerHTML=righe.join('');
     if(note) note.textContent='Prova finita. Nessun risultato è stato salvato; la Diagnostica conserva soltanto metadati tecnici.';
@@ -8010,7 +8028,7 @@ const FRUTTO_SYS=
 "L'ORA NON CE L'HAI. Sentiero registra quando lui SEGNA una cosa, non quando la fa: puo allenarsi a mezzogiorno e spuntarla a mezzanotte. Non dire mai a che ora ha fatto qualcosa, non dire che e partito tardi, non dire che un orario slitta. Se in righe_di_ieri trovi frasi che lo fanno, erano sbagliate: non riprenderle.\n"+
 "IL PESO: se ieri_pesava e true, ieri ha portato sofferenza grave e reale. Allora niente lettura di come e andata, niente cosa tiene e cosa manca, niente legami fra i fatti, nessuna morale, nessuna spinta verso oggi. Al massimo due frasi brevi che dicono che hai letto e che resti. Non dire che capisci, non dire che passera, non dirgli cosa fare. Se hai il minimo dubbio che quello che stai per scrivere suoni come un bilancio, rispondi SILENZIO.\n"+
 "SILENZIO: se il materiale non regge due frasi vere e comprensibili, rispondi con la sola parola SILENZIO. Nessuna carta e meglio di una carta vuota.\n"+
-"Rispondi SOLO con un oggetto JSON: {\"frutto\":\"...\"} oppure SILENZIO.";
+"Rispondi SOLO con il testo del frutto, senza JSON, markdown o etichette. Se non c'e abbastanza materiale, rispondi con la sola parola SILENZIO.";
 function fruttoPacchetto(S,tk){
   const ieri=_fIeri(tk);
   const p={};
@@ -8080,16 +8098,14 @@ async function scriviFrutto(S,tk){
   const pkg=fruttoPacchetto(S,tk);
   if(!pkg.fatte_ieri.length&&!pkg.mancate_ieri.length) return {silenzio:true,perche:'ieri vuoto'};
   const res=await aiCall({system:FRUTTO_SYS,user:'DATI (JSON):\n'+JSON.stringify(pkg),
-    task:'fruit',schema:AI_SCHEMAS.fruit,maxOutputTokens:900,reasoning:'medium',timeout:60000,priority:25});
+    task:'fruit',maxOutputTokens:900,reasoning:'medium',timeout:60000,priority:25});
   const meta={model:(res&&res.model)||null,tin:(res&&res.tin)||0,tout:(res&&res.tout)||0,thought:(res&&res.thought)||0,salti:(res&&res.salti)||undefined};
   if(!res||res.err) return {errore:res?res.err:'nulla',meta:meta};
   const testo=scrostaProtocollo(res.text);
-  let riga=(res.json&&typeof res.json.frutto==='string')?res.json.frutto.trim():'';
-  if(!riga&&/^silenzio[.!…]?$/i.test(testo)) return {silenzio:true,perche:'scelto',meta:meta};
-  /* prima si legge il json ripulito. La graffa si aggiunge SOLO se davvero non
-     c'e: aggiungerla a una risposta che ne ha gia una era il guasto. */
-  if(!riga){ try{ const j=extractJson(/[\{\[]/.test(testo)?testo:'{'+testo+'}'); riga=String((j&&j.frutto)||'').trim(); }catch(_){} }
-  if(!riga) riga=scrostaProtocollo(testo).replace(/^\{?\s*"?frutto"?\s*:\s*"?/,'').replace(/"?\s*\}?$/,'').trim();
+  if(/^silenzio[.!…]?$/i.test(testo)) return {silenzio:true,perche:'scelto',meta:meta};
+  let riga=String(testo||'').trim();
+  /* compatibilita difensiva con vecchi output JSON, senza richiederli. */
+  try{ const j=_geminiStructuredJson(riga); if(j&&typeof j.frutto==='string') riga=j.frutto.trim(); }catch(_){}
   riga=scrostaProtocollo(riga);
   const veto=fruttoVeto(S,riga);
   if(veto) return {veto:veto,meta:meta};
@@ -8647,7 +8663,7 @@ const OBSERVER_SYS='Sei la voce di Sentiero: l\'amico con la memoria lunga, nel 
 'CONFINI: giudichi il sistema e il comportamento, mai l\'identita. Niente diagnosi, moralismi o consigli non chiesti: chiudi con una leva minuscola solo se emerge da sola dai dati. Confronta con le OSSERVAZIONI PRECEDENTI: mai ripeterle; se qualcosa e cambiato, in meglio o in peggio, nominalo.\n'+
 'FORMATO: 1-3 frasi, massimo 280 caratteri, seconda persona, minuscole come si parla.\n'+
 'IL PESO (viene prima di tutto il resto): se un giorno del diario porta "pesa":true, quel giorno ha portato sofferenza grave e reale - un lutto, una malattia, paura vera. Allora non fai il tuo mestiere: niente scoperta, niente pattern, niente legame che non ha visto, niente leva minuscola, nessuna metafora, nessuna domanda, e non nominare cosa ha fatto o non ha fatto in quei giorni. Una o due frasi brevissime che dicono soltanto che hai letto e che resti. Non dire che capisci. Non dire che passera. Non chiedergli niente.\n'+
-'FORMATO TECNICO: rispondi SOLO con JSON compatto {\"note\":\"...\"}. Dentro note metti soltanto la riflessione da mostrare: niente markdown, niente etichette. Il modello scrive SOLO il COME: il fatto da dire e gia stato scelto da Sentiero.';
+'FORMATO TECNICO: rispondi SOLO con la riflessione da mostrare, in testo semplice. Niente JSON, niente markdown, niente etichette, niente commenti sul prompt. Il modello scrive SOLO il COME: il fatto da dire e gia stato scelto da Sentiero.';
 
 /* v202 — LA RIGA DEL PESO, quando l'osservatrice non ha il modello.
    Senza chiave o con la rete rotta, l'osservatrice non puo scrivere: puo solo
@@ -8765,27 +8781,28 @@ function observerOutputSospetto(t){
   return false;
 }
 async function askObserver(digest){
-  const t0Dig=Date.now();
-  const res=await aiCall({system:OBSERVER_SYS,user:'DATI OSSERVATI (JSON):\n'+JSON.stringify(digest),task:'observer',schema:AI_SCHEMAS.observer,maxOutputTokens:220,reasoning:'low',timeout:45000,priority:30});
+  /* Lab 13 — Observer ha un solo valore semantico: la riga. Structured output
+     qui aggiungeva soltanto un punto di rottura: sul telefono 3.7 rispondeva,
+     ma il client falliva il parsing e la risposta buona arrivava dal fallback.
+     Il fatto resta scelto localmente; Gemini scrive soltanto il COME, in testo. */
+  const res=await aiCall({system:OBSERVER_SYS,user:'DATI OSSERVATI (JSON):\n'+JSON.stringify(digest),task:'observer',maxOutputTokens:220,reasoning:'low',timeout:45000,priority:30});
   if(res.err){ const e=res.err;
     if(e==='chiave') throw new Error('AUTH');
     if(e==='limite'||e==='quota') throw new Error('RATE');
     if(e==='occupato') throw new Error('BUSY');
     if(e==='modello') throw new Error('MODEL');
     if(e==='timeout') throw Object.assign(new Error('TIMEOUT'),{name:'AbortError'});
-    if(e==='schema') throw new Error('bad');
     if(e==='offline'||e==='rete') throw new TypeError('rete');
     throw new Error('HTTP '+e);
   }
-  const raw=String(res.text||'').trim();
-  const payload=(res.json&&typeof res.json==='object')?res.json:observerPayloadFromText(raw);
-  const note=clampStr(payload&&payload.note||'',600).trim();
+  let raw=String(res.text||'').trim();
+  /* compatibilita difensiva: se un modello ignora il nuovo formato e restituisce
+     ancora {note:"..."}, estraiamo solo il campo. Non e il formato richiesto. */
+  try{ const j=_geminiStructuredJson(raw); if(j&&typeof j.note==='string') raw=j.note.trim(); }catch(_){}
+  const note=clampStr(raw,600).trim();
   if(!note||/^silenzio[.!…]?$/i.test(note)) throw new Error('EMPTY');
-  /* Non mostriamo mai un frammento meta sul prompt come quello visto nel banco
-     Lab 11. Se 3.7 produce una riga tecnicamente valida ma palesemente interna,
-     la catena live torna alla formulazione locale invece di esporla. */
   if(observerOutputSospetto(note)) throw new Error('bad');
-  return {summary:'',detectedPatterns:[],note:note};
+  return {summary:'',detectedPatterns:[],note:note,model:res.model||'',tin:res.tin||0,tout:res.tout||0,thought:res.thought||0,salti:res.salti||''};
 }
 
 /* logica locale base: gira offline, senza chiave. Rileva i pattern essenziali. */
@@ -10302,6 +10319,18 @@ function _schemaShape(v){
     return typeof v;
   }catch(_){ return 'ignota'; }
 }
+function _geminiSafeShape(data,text){
+  /* Solo metadati strutturali: nessuna parola del modello o della persona. */
+  try{
+    const steps=Array.isArray(data&&data.steps)?data.steps:[];
+    let mo=0,txt=0,types=[];
+    for(const st of steps){ if(!st||st.type!=='model_output') continue; mo++;
+      for(const c of st.content||[]){ if(!c) continue; const t=String(c.type||'?').slice(0,8); if(types.indexOf(t)<0) types.push(t); if(c.type==='text'&&typeof c.text==='string') txt++; }
+    }
+    const raw=String(text||'').trim();
+    return 'm'+mo+'t'+txt+'c'+types.join('.')+'n'+raw.length+'j'+(/^[\[{]/.test(raw)?1:0)+(/[\]}]$/.test(raw)?1:0);
+  }catch(_){ return 'shape?'; }
+}
 function _geminiLog(task,res){
   try{ regCantiere('gemini',{task:task||'',model:res.model||'',ms:res.durationMs||0,tin:res.tin||0,tout:res.tout||0,
     think:res.thought||0,profile:(S.settings&&S.settings.aiModel)||'balanced',resolution:task==='ocr'?_ocrMediaResolution():'',
@@ -10453,7 +10482,7 @@ async function _geminiRun(opt){
         const text=_geminiText(data), u=(data&&data.usage)||{};
         let json=null;
         if(opt.schema){
-          let schemaTag='schema:parse';
+          let schemaTag='schema:parse:'+_geminiSafeShape(data,text);
           try{
             json=_geminiStructuredJson(text);
             if(json===null) throw new Error('parse');
@@ -12349,8 +12378,8 @@ function buildPeriodPackage(){
 }
 async function askObserverDistill(pkg){
   const res=await aiCall({system:OBSERVER_DISTILL_SYS,user:'DATI DEL PERIODO (JSON):\n'+JSON.stringify(pkg),task:'observer-distill',maxOutputTokens:600,reasoning:'medium',timeout:45000,priority:30});
-  if(res&&res.text) return {text:clampStr(res.text,1400)};
-  return {err:(res&&res.err)||'modello'};
+  if(res&&res.text) return {text:clampStr(res.text,1400),model:res.model||'',tin:res.tin||0,tout:res.tout||0,thought:res.thought||0,salti:res.salti||''};
+  return {err:(res&&res.err)||'modello',model:(res&&res.model)||''};
 }
 let _lastDistill='';
 /* v165: rimosso runDistill - pannello morto, i suoi elementi non esistono dall'HTML da molte versioni */
@@ -13273,7 +13302,7 @@ function sfidaCandidate(state,tk){
 }
 const SFIDA_SYS='Sei il motore di Sentiero. Un rituale quotidiano e diventato solido: proponi UNA versione appena piu alta.\n'+
 'REGOLE: stessa attivita, incremento piccolo e concreto (il grande nasce dal piccolo): un quarto d\u2019ora prima, una serie o una soglia in piu. Mai raddoppi, mai attivita nuove.\n'+
-'FORMATO: solo il nuovo titolo, imperativo conciso nello stile dell\u2019originale, massimo sessanta caratteri, in italiano. Rispondi SOLO JSON compatto: {"sfida":"..."}';
+'FORMATO: solo il nuovo titolo, imperativo conciso nello stile dell\u2019originale, massimo sessanta caratteri, in italiano. Niente JSON, markdown o etichette.';
 async function askSfida(id){
   const t=(S.scheduled||[]).find(x=>x&&x.id===id); if(!t) throw new Error('rituale');
   let plan=0,fatte=0; const tkS=todayKey();
@@ -13281,10 +13310,10 @@ async function askSfida(id){
     if(!t.days.includes(dowOf(d))) continue; plan++;
     const k=d.toISOString().slice(0,10);
     if(S.checks[k]&&S.checks[k][t.id]===true) fatte++; }
-  const res=await aiCall({system:SFIDA_SYS,user:'RITUALE: '+t.titolo+'\nCOSTANZA: '+fatte+' fatte su '+plan+' previste nelle ultime tre settimane.',task:'sfida',schema:AI_SCHEMAS.sfida,maxOutputTokens:100,reasoning:'minimal',timeout:20000,priority:10});
+  const res=await aiCall({system:SFIDA_SYS,user:'RITUALE: '+t.titolo+'\nCOSTANZA: '+fatte+' fatte su '+plan+' previste nelle ultime tre settimane.',task:'sfida',maxOutputTokens:100,reasoning:'minimal',timeout:20000,priority:10});
   if(res.err) throw new Error(res.err);
-  const p=(res&&res.json)||parseLooseJson(res.text);
-  const f=clampStr((p&&typeof p.sfida==='string')?p.sfida:'',80).trim();
+  let f=clampStr(String((res&&res.text)||''),80).trim();
+  try{ const p=_geminiStructuredJson(f); if(p&&typeof p.sfida==='string') f=clampStr(p.sfida,80).trim(); }catch(_){}
   if(!f||f.toLowerCase()===t.titolo.trim().toLowerCase()) throw new Error('vuota');
   return f;
 }
@@ -14153,7 +14182,7 @@ const SEME_SYS='Sei l\u2019osservatrice di Sentiero. Ogni tanto pianti una DOMAN
 'Se nei dati ci sono parole del suo diario, puoi riprenderne DUE-TRE esatte tra virgolette basse \u00ab...\u00bb, mai parafrasate.\n'+
 'Se c\u2019e germoglio_di: la domanda torna su QUEL seme piantato tempo fa - chiedi cosa e cresciuto, di lato, senza ripeterlo uguale.\n'+
 'NON RIPETERTI: semi_recenti sono le domande gia piantate; cambia immagine, attacco, struttura.\n'+
-'FORMATO: UNA domanda sola, massimo centotrenta caratteri, finisce col punto interrogativo. Rispondi SOLO JSON compatto: {"seme":"..."}';
+'FORMATO: UNA domanda sola, massimo centotrenta caratteri, finisce col punto interrogativo. Rispondi SOLO con la domanda, senza JSON, markdown o etichette.';
 function semeDigest(cand){
   const dia=(S.diary||[]).slice(0,2).map(e=>clampStr(e.testo,240));
   /* v268.6: gli attriti VIVI, non tutti quelli mai nominati */
@@ -14165,14 +14194,15 @@ function semeDigest(cand){
   if(cand.tipo==='germoglio') d.germoglio_di=clampStr(cand.rifTesto||'',160);
   return d;
 }
-async function askSeme(cand){
-  const res=await aiCall({system:SEME_SYS,user:'DATI (JSON):\n'+JSON.stringify(semeDigest(cand)),task:'seme',schema:AI_SCHEMAS.seme,maxOutputTokens:150,reasoning:'minimal',timeout:25000,priority:8});
+async function askSemeResult(cand){
+  const res=await aiCall({system:SEME_SYS,user:'DATI (JSON):\n'+JSON.stringify(semeDigest(cand)),task:'seme',maxOutputTokens:150,reasoning:'minimal',timeout:25000,priority:8});
   if(res.err) throw new Error(res.err);
-  const p=(res&&res.json)||parseLooseJson(res.text);
-  const t=clampStr((p&&typeof p.seme==='string')?p.seme:'',160).trim();
+  let t=clampStr(String(res.text||''),160).trim();
+  try{ const j=_geminiStructuredJson(t); if(j&&typeof j.seme==='string') t=clampStr(j.seme,160).trim(); }catch(_){}
   if(!t) throw new Error('vuoto');
-  return t;
+  return {testo:t,model:res.model||'',tin:res.tin||0,tout:res.tout||0,thought:res.thought||0,salti:res.salti||''};
 }
+async function askSeme(cand){ const r=await askSemeResult(cand); return r.testo; }
 function semeScrivi(testo,semeId){   /* il rito della perla, in giada: si scrive un carattere alla volta */
   const dl=document.querySelector('#day-line'); if(!dl) return false;
   dl.innerHTML=''; let pi=0;
@@ -14475,7 +14505,7 @@ const TERRA_SYS =
 'DA DOVE NASCE: dai suoi giorni, che ti arrivano qui sotto. Non da un tema generale. Se la domanda si potrebbe fare a chiunque, l’hai sbagliata.\n'+
 'Prendi DUE o TRE parole sue esatte e mettile fra virgolette basse «...». Esatte, non parafrasate. Se non trovi niente di suo da citare, allora parti da un fatto preciso dei suoi giorni.\n'+
 'NON RIPETERTI: in domande_fatte ci sono quelle che gli hai gia posto. Cambia immagine, cambia attacco, cambia struttura. E non tornare sullo stesso tema con altre parole: lo riconosce.\n'+
-'FORMATO: UNA domanda sola, sotto i centotrenta caratteri, finisce col punto interrogativo. Rispondi SOLO JSON compatto: {"domanda":"..."}';
+'FORMATO: UNA domanda sola, sotto i centotrenta caratteri, finisce col punto interrogativo. Rispondi SOLO con la domanda, senza JSON, markdown o etichette.';
 
 function terraPacchetto(){
   /* gli ultimi quattordici giorni di diario, che e la materia che la persona ha
@@ -14498,10 +14528,10 @@ function terraPacchetto(){
 async function askDomandaTerra(){
   const res = await aiCall({system:TERRA_SYS,
     user:'I SUOI GIORNI (JSON):\n'+JSON.stringify(terraPacchetto()),
-    task:'terra',schema:AI_SCHEMAS.terra,maxOutputTokens:200,reasoning:'low',timeout:25000,priority:8});
+    task:'terra',maxOutputTokens:200,reasoning:'low',timeout:25000,priority:8});
   if(res.err) throw new Error(res.err);
-  const p = (res&&res.json)||parseLooseJson(res.text);
-  const t = clampStr((p&&typeof p.domanda==='string')?p.domanda:'',LIMITS.DOM).trim();
+  let t = clampStr(String((res&&res.text)||''),LIMITS.DOM).trim();
+  try{ const p=_geminiStructuredJson(t); if(p&&typeof p.domanda==='string') t=clampStr(p.domanda,LIMITS.DOM).trim(); }catch(_){}
   if(!t) throw new Error('vuota');
   return t;
 }
@@ -15230,7 +15260,7 @@ const CAPITOLO_SYS='Sei la voce di Sentiero. Un mese si chiude: rileggilo e rest
 'VOCE: calma, essenziale, un filo di Tao senza mai nominarlo. Niente domande, niente esclamazioni, niente elenchi.\n'+
 'REGOLA ASSOLUTA: VIETATO qualsiasi numero o cifra nel testo. Parla per immagini del ritmo: costanza, vuoti, ritorni, il finale che cresce, il fuoco che dura.\n'+
 'Guarda i DATI: giorni attivi contro vuoti, cerchi pieni, patti d\u2019oro, dove si addensa il mese (inizio, centro, fine), il confronto col capitolo precedente se c\u2019e.\n'+
-'FORMATO: massimo 140 caratteri, una frase o due brevissime. Rispondi SOLO JSON compatto: {"riga":"..."}';
+'FORMATO: massimo 140 caratteri, una frase o due brevissime. Rispondi SOLO con la riga, senza JSON, markdown o etichette.';
 function capitoloDigest(f,mese,prev){
   const n=f.stats.giorni,terzo=Math.ceil(n/3); let inizio=0,centro=0,fine=0;
   f.pietre.forEach(pt=>{ if(!(pt.p>0||pt.pieno)) return; if(pt.g<=terzo) inizio++; else if(pt.g>n-terzo) fine++; else centro++; });
@@ -15239,10 +15269,10 @@ function capitoloDigest(f,mese,prev){
 }
 async function askCapitolo(f,mese){
   const prev=(S.capitoli||[]).length?S.capitoli[S.capitoli.length-1]:null;
-  const res=await aiCall({system:CAPITOLO_SYS,user:'DATI DEL MESE (JSON):\n'+JSON.stringify(capitoloDigest(f,mese,prev)),task:'capitolo',schema:AI_SCHEMAS.capitolo,maxOutputTokens:200,reasoning:'low',timeout:30000,priority:12});
+  const res=await aiCall({system:CAPITOLO_SYS,user:'DATI DEL MESE (JSON):\n'+JSON.stringify(capitoloDigest(f,mese,prev)),task:'capitolo',maxOutputTokens:200,reasoning:'low',timeout:30000,priority:12});
   if(res.err) throw new Error(res.err);
-  const p=(res&&res.json)||parseLooseJson(res.text);
-  const riga=clampStr((p&&typeof p.riga==='string')?p.riga:'',160).trim();
+  let riga=clampStr(String((res&&res.text)||''),160).trim();
+  try{ const p=_geminiStructuredJson(riga); if(p&&typeof p.riga==='string') riga=clampStr(p.riga,160).trim(); }catch(_){}
   if(!riga) throw new Error('vuota');
   return riga;
 }

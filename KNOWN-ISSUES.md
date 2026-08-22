@@ -101,3 +101,11 @@ Google applies rate limits per project/tier and exposes current limits in AI Stu
 - Observer: retest Max; a meta/prompt fragment must never be shown. If 3.7 violates the minimal `{note}` contract, the chain may fall through or production must use the deterministic local wording.
 - Seed bench: morning/evening candidacy is data/time dependent; `non testato` is correct when `seminaCandidate()` returns null.
 - OCR Max background remains pending a Stanza-available test.
+
+
+## Lab 13 — aperti
+
+- **Progressione intermedia cerchio LCD:** la geometria chiusa è passata sul telefono reale; l'incremento durante un nuovo giorno non è ancora stato osservato fisicamente perché il 22 agosto il cerchio era già sigillato. Retest previsto al primo completamento del giorno successivo.
+- **Structured output 3.7 multi-field:** il guasto `schema:parse` è stato eliminato dai task monofield, ma deve ancora essere caratterizzato sui task che hanno davvero bisogno di JSON (`distill`, `desiderio`, `pietra`). La diagnostica Lab 13 registra una forma tecnica sicura se ricapita.
+- **OCR Max background:** ancora PENDING fino a una Stanza realmente disponibile; nessuna modifica al percorso background in Lab 13.
+- **Frutto:** il 22 agosto il test era impossibile perché il giorno precedente era vuoto. Dopo le attività reali del 22, il primo test significativo sarà il mattino seguente.

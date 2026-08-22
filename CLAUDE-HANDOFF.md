@@ -231,3 +231,12 @@ Physical Lab 10 diagnostics: Observer hit `gemini-3.7-flash`, 1518 input tokens 
 Physical Lab 11 confirmed the LCD world no longer hitches, but exposed a semantic regression in the daily ensō: LCD still used the old Carta spiral, so progress/closure no longer matched OLED. Lab 12 removes the spiral path and renders `_ensoTarget` on the same OLED arc geometry using flat pigment only; OLED rendering remains unchanged.
 
 Diagnostics from the same physical session recorded 3/3 successful Gemini API requests, including two live `observer-line` calls and one `observer`. The bench Observer nevertheless exposed a meta fragment, proving HTTP/API success is not equivalent to acceptable product output. Lab 12 corrects Interactions extraction to the final `model_output`, uses the documented array `response_format`, returns Observer to a minimal `{note}` schema, routes Max Observer thinking to low, rejects prompt/meta leakage, and allows schema failure on a preferred model to fall through to the next model. The read-only bench additionally covers the active Seed family. OCR Max background remains time-gated pending.
+
+
+## Stato aggiuntivo — Lab 13 (2026-08-22)
+
+Il Lab 12 ha superato sul dispositivo il cerchio LCD chiuso, Observer e Seme come output di prodotto. Tuttavia la telemetria dimostra che in profilo Max Observer e Seme sono stati serviti da Flash-Lite dopo `gemini-3.7-flash:schema:parse` (due API attempts per operazione). Non considerare quindi 3.7 validato per quei task nel Lab 12.
+
+Lab 13 rimuove gli envelope JSON dai lavori monofield e li rende testo semplice con giudice locale. Structured output resta per Distill, Desiderio e Pietra, con safe-shape diagnostics in caso di parsing failure. Il banco read-only include ora un Sussurro costruito da un pacchetto reale già registrato.
+
+Pending fisici principali: actual-3.7 serving per Observer/Seme/Sussurro in Max; progressione incrementale LCD al primo giorno non già sigillato; Fruit con un ieri non vuoto; OCR Max background quando la Stanza è disponibile.
