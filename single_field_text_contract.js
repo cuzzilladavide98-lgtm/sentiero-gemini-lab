@@ -15,7 +15,7 @@ const cap=section('async function askCapitolo(f,mese)','let _capitoliBusy');
 assert(!cap.includes('schema:AI_SCHEMAS.capitolo'));
 const des=section('async function esprimiDesiderio(testo,ostacolo)','async function prossimaPietra');
 assert(des.includes('schema:AI_SCHEMAS.desiderio'),'multi-field desiderio must stay structured');
-const pietra=section('async function prossimaPietra()','/* ══ LA STANZA DEL GIARDINO');
+const pietra=section('async function askPietraResult()','async function prossimaPietra()');
 assert(pietra.includes('schema:AI_SCHEMAS.pietra'),'multi-field pietra must stay structured');
 const dist=section('async function askDistill(transcript)','/* ══ IL BANCO DEL SUSSURRO');
 assert(dist.includes('schema:AI_SCHEMAS.distill'),'multi-field distillation must stay structured');

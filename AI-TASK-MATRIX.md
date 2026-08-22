@@ -1,6 +1,6 @@
 # Sentiero Gemini Lab — AI task matrix
 
-Build: `v60S.271.1-gemini-lab.13`
+Build: `v60S.271.1-gemini-lab.14`
 
 Questa mappa descrive le chiamate vive del runtime. Il dominio continua a funzionare senza Gemini; le righe sotto sono arricchimenti generativi o trasformazioni che hanno un fallback/uscita sicura.
 
@@ -75,3 +75,12 @@ Il test fisico Lab 12 ha mostrato che `observer` e `seme` producevano un buon ri
 Da Lab 13 `observer`, `fruit`, `sfida`, `seme`, `terra` e `capitolo` chiedono testo semplice e passano comunque dai giudici locali di prodotto. `distill`, `desiderio` e `pietra` restano structured output perché hanno più campi semanticamente distinti. Gli eventuali fallimenti di questi ultimi registrano una firma strutturale sicura (`model_output`, numero di text item, lunghezza, delimitatori JSON) senza salvare contenuto.
 
 Il banco read-only aggiunge **Sussurro**: rigioca un pacchetto reale già conservato dalle spunte, passa dal gate `sussurroServeGemini()`, chiama `observer-line`, applica `raffinaRiga()` + `rigaDaButtare()` e non persiste l'output.
+
+
+### Lab 14 — structured multi-field bench
+
+Il test fisico Lab 13 ha finalmente dimostrato che i task monofield possono essere serviti direttamente da `gemini-3.7-flash`: Observer e Seme hanno chiuso con una sola chiamata ciascuno, nessun fallback.
+
+Lab 14 sposta quindi il banco sul problema rimasto: i lavori **davvero strutturati**. La distillazione viene rigiocata read-only su una voce reale non marcata `peso`; Pietra viene chiamata soltanto se esiste un desiderio attivo e non c'è gia una pietra viva; Sfida soltanto se `sfidaCandidate()` produce davvero una nuova forma da generare. Sussurro continua a non essere forzato se nessun pacchetto reale supera il gate.
+
+Per i JSON multi-field il client usa ora il `response_format` singolo canonico `{type:'text', mime_type:'application/json', schema:...}` e, in difesa, accetta soltanto un `model_output` che sia JSON valido **e** superi lo schema locale. Se il JSON valido si trova in un model_output precedente, la diagnostica registra `json-step:N` senza salvare il contenuto.

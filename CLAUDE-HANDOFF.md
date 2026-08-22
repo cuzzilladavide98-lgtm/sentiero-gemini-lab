@@ -2,7 +2,7 @@
 
 ## 1. Executive summary
 
-Current review milestone: `v60S.271.1-gemini-lab.7 · 2026-08-21`. This is an experimental migration branch of Sentiero from Anthropic + two local ML/LLM experiments to Google Gemini, while preserving Sentiero's deterministic offline engine. The branch introduces a provider-neutral AI layer, structured-output contracts, Gemini multimodal OCR, explicit quota/error handling, secret separation, LAB storage/cache isolation, and a hardened `peso` boundary.
+Current review milestone: `v60S.271.1-gemini-lab.14 · 2026-08-22`. This is an experimental migration branch of Sentiero from Anthropic + two local ML/LLM experiments to Google Gemini, while preserving Sentiero's deterministic offline engine. The branch introduces a provider-neutral AI layer, structured-output contracts, Gemini multimodal OCR, explicit quota/error handling, secret separation, LAB storage/cache isolation, and a hardened `peso` boundary.
 
 ## 2. Baseline
 
@@ -240,3 +240,12 @@ Il Lab 12 ha superato sul dispositivo il cerchio LCD chiuso, Observer e Seme com
 Lab 13 rimuove gli envelope JSON dai lavori monofield e li rende testo semplice con giudice locale. Structured output resta per Distill, Desiderio e Pietra, con safe-shape diagnostics in caso di parsing failure. Il banco read-only include ora un Sussurro costruito da un pacchetto reale già registrato.
 
 Pending fisici principali: actual-3.7 serving per Observer/Seme/Sussurro in Max; progressione incrementale LCD al primo giorno non già sigillato; Fruit con un ieri non vuoto; OCR Max background quando la Stanza è disponibile.
+
+
+## Stato aggiuntivo — Lab 14 (2026-08-22)
+
+Evidenza fisica Lab 13: `observer` e `seme` hanno entrambi risposto direttamente con `gemini-3.7-flash`, una sola API call per operazione, zero fallback/retry. Il Sussurro non è stato forzato: nessun pacchetto reale superava il gate locale.
+
+Lab 14 concentra il test sul structured output multi-field. `response_format` usa la forma object canonica per un singolo output JSON; l'estrattore scandisce i `model_output` dal più recente e accetta solo un payload che parse e validazione locale dichiarano conforme. Il banco read-only aggiunge distillazione strutturata su una voce reale non-`peso`, più Pietra e Sfida condizionate ai loro veri gate di produzione. Nessun output del banco modifica Diario, quest, desiderio, sfide o osservazioni.
+
+PENDING fisico: structured Distill con 3.7; Pietra solo se lo stato reale la rende chiamabile; Sfida solo con rituale maturo; Sussurro solo con pacchetto forte; OCR Max background nella finestra serale; incremento cerchio LCD sul primo giorno non già sigillato.

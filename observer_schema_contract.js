@@ -15,7 +15,7 @@ assert(f.includes('observerOutputSospetto(note)'),
   'Observer must reject meta/prompt leakage before it can reach the person');
 assert(f.includes("typeof j.note==='string'"),
   'Observer may defensively unwrap legacy JSON without requiring it');
-assert(h.includes("body.response_format=[{type:'text',mime_type:'application/json',schema:opt.schema}]") ,
+assert(h.includes("body.response_format={type:'text',mime_type:'application/json',schema:opt.schema}") ,
   'Structured output infrastructure must remain for genuinely multi-field tasks');
 assert(h.includes("for(let i=steps.length-1;i>=0;i--)"),
   'text extraction must follow the final model_output');

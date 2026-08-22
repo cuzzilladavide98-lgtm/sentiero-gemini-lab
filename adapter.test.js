@@ -39,7 +39,7 @@ const fruitSchema={type:'object',additionalProperties:false,properties:{frutto:{
   assert.strictEqual(m.calls[0].opt.headers['x-goog-api-key'],'test-key-not-real');
   const body=JSON.parse(m.calls[0].opt.body);
   assert.strictEqual(body.generation_config.thinking_level,'low');
-  assert.strictEqual(body.store,false); assert(Array.isArray(body.response_format)); assert.strictEqual(body.response_format[0].mime_type,'application/json');
+  assert.strictEqual(body.store,false); assert(body.response_format&&typeof body.response_format==='object'&&!Array.isArray(body.response_format)); assert.strictEqual(body.response_format.mime_type,'application/json');
   assert(!m.calls[0].opt.body.includes('test-key-not-real'),'key leaked into request body');
   assert.strictEqual(m.logs.at(-1).api,1);
   console.log('[PASS] adapter success + v1 endpoint + key/header + structured output + 3.7 thinking');
@@ -53,6 +53,16 @@ const fruitSchema={type:'object',additionalProperties:false,properties:{frutto:{
   r=await m.aiCall({task:'observer-line',models:['gemini-3.7-flash'],user:'x',reasoning:'low'});
   assert.strictEqual(r.err,undefined); assert.strictEqual(r.text,'frase finale');
   console.log('[PASS] final model_output extraction ignores earlier/meta model output');
+
+  // Structured output: if the final model_output is a stray fragment but an earlier
+  // model_output contains a schema-valid JSON object, recover only that validated object.
+  m=make(async()=>response(200,{model:'gemini-3.7-flash',steps:[
+    {type:'model_output',content:[{type:'text',text:'{"frutto":"bene"}'}]},
+    {type:'model_output',content:[{type:'text',text:'trailing fragment'}]}
+  ],usage:{total_input_tokens:11,total_output_tokens:6,total_thought_tokens:2}}));
+  r=await m.aiCall({task:'fruit',models:['gemini-3.7-flash'],schema:fruitSchema,user:'x'});
+  assert.strictEqual(r.err,undefined); assert.strictEqual(r.json.frutto,'bene'); assert(/json-step:1/.test(r.salti||''));
+  console.log('[PASS] structured extraction recovers only a schema-valid model_output');
 
   // A schema miss on the preferred model is a model-level failure: try the next model.
   m=make(async(_u,_o,n)=>n===1?success('{"wrong":true}','gemini-3.7-flash'):success('{"frutto":"bene"}','gemini-3.5-flash-lite'));

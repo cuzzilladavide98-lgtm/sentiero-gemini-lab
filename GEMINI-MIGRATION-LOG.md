@@ -497,3 +497,24 @@ The next live Gemini family added to the read-only bench is `seme`: the bench us
 - Aggiunta diagnostica `safe shape` per i fallimenti structured multi-field, senza contenuti personali.
 - Banco read-only ampliato con Sussurro su pacchetto reale conservato, gate e giudice identici alla produzione.
 - Il banco mostra ora anche il **modello realmente servente** per Observer, Seme, Sussurro, Frutto e Scritto distillato, evitando l'ambiguità `profilo Max != risposta 3.7`.
+
+
+## 2026-08-22 — Lab 14
+
+### Evidenza fisica ricevuta dal Lab 13
+- `observer`: PASS diretto su `gemini-3.7-flash`, ~22.39 s, una sola API call, nessun fallback.
+- `seme`: PASS diretto su `gemini-3.7-flash`, ~6.07 s, una sola API call, nessun fallback.
+- `sussurro`: NOT TESTED, perché nessun pacchetto reale aveva un filo abbastanza forte; zero chiamate Gemini per quella sezione.
+- structured monofield workaround: chiuso; non serve più JSON per una singola frase.
+
+### Modifiche Lab 14
+- single JSON output usa `response_format` object canonico invece dell'array equivalente;
+- parser strutturato scandisce i model_output in ordine inverso e accetta solo un JSON che passa lo schema locale;
+- recovery da model_output non finale viene marcato `json-step:N` in diagnostica;
+- banco read-only aggiunge **Distillazione strutturata** su una voce reale non `peso`;
+- banco aggiunge **Pietra** soltanto se esiste desiderio e non esiste pietra viva;
+- banco aggiunge **Sfida** soltanto se il motore locale segnala un rituale maturo che necessita davvero una nuova forma;
+- nessun output di banco viene persistito nel prodotto.
+
+### Obiettivo del prossimo test fisico
+Verificare se `gemini-3.7-flash` chiude la distillazione multi-field con `api:1`, `format:json`, senza `schema:parse` e senza fallback. Questo è il test più importante prima di giudicare Desiderio/Pietra.

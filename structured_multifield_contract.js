@@ -1,0 +1,12 @@
+const fs=require('fs'),assert=require('assert'),path=require('path');
+const h=fs.readFileSync(path.join(__dirname,'..','index.html'),'utf8');
+assert(h.includes("body.response_format={type:'text',mime_type:'application/json',schema:opt.schema}"),'single structured text format must use canonical object response_format');
+assert(h.includes('function _geminiPickStructured(data,schema)'),'structured model-output picker missing');
+assert(h.includes('_geminiStructuredJson(cand[i].text)'),'structured picker must parse each candidate safely');
+assert(h.includes('_schemaValueOk(j,schema)'),'structured picker must validate before accepting a candidate');
+assert(h.includes("schemaRecovery='json-step:'+pick.back"),'non-final structured recovery must be visible in diagnostics');
+const d0=h.indexOf('async function askDistill(transcript)'),d1=h.indexOf('/* ══ IL BANCO DEL SUSSURRO',d0);
+assert(d0>0&&d1>d0&&h.slice(d0,d1).includes('schema:AI_SCHEMAS.distill'),'Distill must remain structured');
+const p0=h.indexOf('async function askPietraResult()'),p1=h.indexOf('async function prossimaPietra()',p0);
+assert(p0>0&&p1>p0&&h.slice(p0,p1).includes('schema:AI_SCHEMAS.pietra'),'Pietra must remain structured');
+console.log('PASS: canonical multi-field structured output + validated model-output recovery');

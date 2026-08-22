@@ -3,6 +3,8 @@ const h=fs.readFileSync(path.join(__dirname,'..','index.html'),'utf8');
 const a=h.indexOf('async function eseguiBancoVoci()'); const b=h.indexOf('/* ══ IL FRUTTO DI IERI',a); assert(a>0&&b>a);
 const x=h.slice(a,b);
 assert(x.includes('_observerBenchInput()'),'bench must construct the production-like observer input');
+assert(x.includes('askDistill(String(de.testo))'),'bench must exercise the real structured distillation on a real non-peso diary entry');
+assert(x.includes('e.peso!==true'),'structured distillation bench must exclude peso material');
 assert(x.includes('askObserver(ob.digest)'),'bench must exercise observer on the locally selected fact');
 assert(x.includes('askObserverDistill(pp)'),'bench must exercise observer-distill read-only');
 assert(x.includes('periodoPesa'),'observer-distill bench must not analyze a recent peso period');
@@ -12,9 +14,13 @@ assert(x.includes('askSemeResult(cand)'),'bench must exercise Seed and expose th
 assert(x.includes('semeFiltro(st,mem,cand.tipo)'),'bench must apply the same local Seed quality contract');
 assert(x.includes('bancoPacchetti()')&&x.includes('sussurroServeGemini(e.pkg)'),'Sussurro bench must use a real stored production packet and the real local gate');
 assert(x.includes('askObserverLine(pac.pkg)'),'Sussurro bench must call the active production Gemini family read-only');
+assert(x.includes('askPietraResult()'),'bench must exercise Pietra only through the pure structured generator when production would request one');
+assert(x.includes('_pietraViva()'),'Pietra bench must respect the live-stone gate');
+assert(x.includes('sfidaCandidate(S,todayKey())'),'Sfida bench must use the real maturity candidate');
+assert(x.includes('askSfida(sf.id)'),'Sfida bench must call the production generator only for a real candidate');
 assert(x.includes('raffinaRiga(grezzo)')&&x.includes('rigaDaButtare(line)'),'Sussurro bench must pass the same local final judge');
 assert(x.includes("(non testato: ieri vuoto)"),'empty yesterday must be labelled not tested, not as a model silence');
 assert(x.includes('nessuna chiamata Gemini'),'non-test cases must say that no API call happened');
 assert(!/observerNotes\s*\.|observerNotes\s*=|frutti\s*\.|frutti\s*=|addDiary\(|S\.quests\s*=/.test(x),
   'bench must not persist product outputs');
-console.log('PASS: extra Gemini voice bench mirrors real Observer/Seed/Sussurro inputs and stays read-only');
+console.log('PASS: read-only Gemini bench exercises real Distill/Observer/Seed/Sussurro/Pietra/Sfida gates without product persistence');

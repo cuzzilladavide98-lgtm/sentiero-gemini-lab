@@ -1,6 +1,6 @@
 # Sentiero Gemini Lab — Architecture
 
-Current LAB build: `v60S.271.1-gemini-lab.6 · 2026-08-21`.
+Current LAB build: `v60S.271.1-gemini-lab.14 · 2026-08-22`.
 
 ## Baseline
 
@@ -250,3 +250,12 @@ Il principio dell'adapter viene reso più stretto: structured output si usa solo
 Motivo empirico: sul Lab 12 fisico, in profilo Massimo sia Observer sia Seme hanno effettuato due chiamate; 3.7 ha fallito `schema:parse` e Flash-Lite ha prodotto la risposta finale. La nuova divisione evita di trasformare una singola stringa in un problema di serializzazione e permette di verificare se Massimo usa davvero 3.7.
 
 Per i task multi-field rimasti strutturati, `_geminiSafeShape()` annota soltanto la forma tecnica di un output non parsabile (numero di model output, text item, lunghezza e presenza dei delimitatori), mai il testo.
+
+
+## Lab 14 — JSON multi-field: formato canonico + estrazione validata
+
+I test fisici Lab 13 hanno chiuso il problema monofield: Observer e Seme arrivano direttamente da 3.7 quando il profilo è Massimo. Il residuo architetturale è quindi limitato ai task che hanno davvero più campi (`distill`, `desiderio`, `pietra`).
+
+Per questi task Lab 14 usa un singolo `response_format` text/application-json come object, mantenendo schema JSON e validazione locale. La risposta non viene più presa alla cieca dal solo ultimo step: i `model_output` vengono esaminati dal più recente al più vecchio e soltanto un candidato che sia parseabile e conforme allo schema viene accettato. Qualunque altro frammento resta un fallimento del modello e può attivare il fallback.
+
+Il banco read-only usa la stessa funzione `askDistill()` su una voce reale non `peso`; Pietra riusa una funzione pura `askPietraResult()` e non muta lo stato; Sfida riusa `sfidaCandidate()` e `askSfida()` solo quando la produzione chiederebbe davvero una frase nuova.

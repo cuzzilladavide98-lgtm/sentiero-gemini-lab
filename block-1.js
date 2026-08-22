@@ -1037,8 +1037,12 @@ function pruneForSpace(state){
 /* ======================================================================
    STATO E UTILITÀ
    ====================================================================== */
-const APP_VERSION='v60S.271.1-gemini-lab.13 · 2026-08-22';
+const APP_VERSION='v60S.271.1-gemini-lab.14 · 2026-08-22';
 
+/* Lab 14: il banco Generativa prova anche la distillazione JSON senza salvare;
+   gli output strutturati usano il response_format singolo canonico e cercano un
+   payload valido fra i model_output prima di fare fallback. Pietra e Sfida sono
+   esercitate soltanto quando lo stato reale le renderebbe davvero chiamabili. */
 
 /* ══ COSA E CAMBIATO ══════════════════════════════════════════════════════
    Si scrive QUI, a ogni versione, e si scrive per chi usa l'app - non per chi
@@ -4640,7 +4644,10 @@ async function askDistill(transcript){
   const text=res.text||'';
   const _ext=(res.json&&typeof res.json==='object')?res.json:extractJson(text);
   const plan=aiOutputToState(_ext);
-  if(plan) plan.motore=sanitizeMotore(_ext);
+  if(plan){
+    plan.motore=sanitizeMotore(_ext);
+    try{ Object.defineProperty(plan,'_geminiMeta',{value:{model:res.model||'',ms:res.durationMs||0,tin:res.tin||0,tout:res.tout||0,thought:res.thought||0,salti:res.salti||''},enumerable:false}); }catch(_){}
+  }
   return plan;
 }
 
@@ -4736,6 +4743,26 @@ async function eseguiBancoVoci(){
   _bancoVociInCorso=true; if(btn){ btn.disabled=true; btn.textContent='In corso…'; } if(box) box.innerHTML='';
   const righe=[];
   try{
+    if(note) note.textContent='Provo la distillazione strutturata su una voce reale e non pesante…';
+    try{
+      const de=(S.diary||[]).find(e=>e&&e.testo&&e.peso!==true&&String(e.testo).trim().length>=8);
+      if(!de){
+        righe.push(_bancoCard('Distillazione strutturata','(non testata: nessuna voce reale adatta)','nessuna chiamata Gemini'));
+      }else{
+        const tD=Date.now();
+        try{
+          const dp=await askDistill(String(de.testo));
+          if(!dp) righe.push(_bancoCard('Distillazione strutturata','(nessun piano valido)','controlla Diagnostica'));
+          else{
+            const dm=dp._geminiMeta||{};
+            const nq=Array.isArray(dp.quests)?dp.quests.length:0,nr=Array.isArray(dp.rituali)?dp.rituali.length:0;
+            const sint='JSON valido · '+nq+(nq===1?' quest':' quest')+' · '+nr+(nr===1?' rituale':' rituali')+' · peso '+(dp.peso===true?'sì':'no');
+            righe.push(_bancoCard('Distillazione strutturata',sint,prof+' · '+(dm.model||'?')+' · '+(Date.now()-tD)+' ms · nessun salvataggio'));
+          }
+        }catch(e){ righe.push(_bancoCard('Distillazione strutturata','errore: '+String((e&&e.message)||e),prof+' · '+(Date.now()-tD)+' ms')); }
+      }
+    }catch(_){ righe.push(_bancoCard('Distillazione strutturata','(non testata: materiale non disponibile)','nessuna chiamata Gemini')); }
+
     if(note) note.textContent='Provo la Mente Osservatrice sullo stesso fatto che userebbe davvero…';
     const ob=_observerBenchInput();
     if(!ob.ok){
@@ -4825,6 +4852,38 @@ async function eseguiBancoVoci(){
         }catch(e){ righe.push(_bancoCard('Sussurro','errore: '+String((e&&e.message)||e),prof+' · '+(Date.now()-t4)+' ms')); }
       }
     }catch(_){ righe.push(_bancoCard('Sussurro','(non testato: pacchetto non disponibile)','nessuna chiamata Gemini')); }
+
+    if(note) note.textContent='Controllo se la Montagna chiederebbe davvero una nuova Pietra…';
+    try{
+      if(!S.desiderio){
+        righe.push(_bancoCard('Pietra','(non testata: nessun desiderio attivo)','nessuna chiamata Gemini'));
+      }else if(_pietraViva()){
+        righe.push(_bancoCard('Pietra','(non testata: esiste già una pietra viva; il prodotto non ne chiederebbe un’altra)','nessuna chiamata Gemini'));
+      }else{
+        const tP=Date.now();
+        try{
+          const pr=await askPietraResult();
+          let tx='(nessun esito)'; if(pr&&pr.out){ if(pr.out.compiuto===true) tx='(montagna compiuta)'; else if(pr.out.pietra) tx=String(pr.out.pietra); }
+          righe.push(_bancoCard('Pietra',tx,prof+' · '+((pr&&pr.model)||'?')+' · '+(Date.now()-tP)+' ms · nessun salvataggio'));
+        }catch(e){ righe.push(_bancoCard('Pietra','errore: '+String((e&&e.message)||e),prof+' · '+(Date.now()-tP)+' ms')); }
+      }
+    }catch(_){ righe.push(_bancoCard('Pietra','(non testata: stato non disponibile)','nessuna chiamata Gemini')); }
+
+    if(note) note.textContent='Controllo se esiste una Sfida che il motore proporrebbe davvero…';
+    try{
+      const sf=sfidaCandidate(S,todayKey());
+      if(!sf){
+        righe.push(_bancoCard('Sfida','(non testata: nessun rituale è maturo per essere alzato)','nessuna chiamata Gemini'));
+      }else if(sf.tipo!=='assaggio'){
+        righe.push(_bancoCard('Sfida','(non testata: lo stato corrente richiede una decisione locale, non una nuova frase)','nessuna chiamata Gemini'));
+      }else if(sf.forma){
+        righe.push(_bancoCard('Sfida','(non testata: la forma alzata esiste già)','nessuna chiamata Gemini'));
+      }else{
+        const tF=Date.now();
+        try{ const fx=await askSfida(sf.id); righe.push(_bancoCard('Sfida',fx,prof+' · modello in Diagnostica · '+(Date.now()-tF)+' ms · nessun salvataggio')); }
+        catch(e){ righe.push(_bancoCard('Sfida','errore: '+String((e&&e.message)||e),prof+' · '+(Date.now()-tF)+' ms')); }
+      }
+    }catch(_){ righe.push(_bancoCard('Sfida','(non testata: candidatura non disponibile)','nessuna chiamata Gemini')); }
 
     if(box) box.innerHTML=righe.join('');
     if(note) note.textContent='Prova finita. Nessun risultato è stato salvato; la Diagnostica conserva soltanto metadati tecnici.';
@@ -7193,6 +7252,29 @@ function _geminiText(data){
   }
   return '';
 }
+/* Lab 14 — per gli output JSON non basta assumere che l'ultimo model_output
+   sia sempre il payload strutturato. Sul telefono 3.7 ha gia mostrato che una
+   timeline puo contenere piu model_output. Per i task con schema scandiamo i
+   model_output dal piu recente al piu vecchio e accettiamo SOLTANTO il primo
+   oggetto che sia JSON valido E passi lo schema locale. Nessun testo libero
+   viene promosso a dato. */
+function _geminiModelTexts(data){
+  const steps=Array.isArray(data&&data.steps)?data.steps:[],out=[];
+  for(let i=steps.length-1;i>=0;i--){
+    const st=steps[i]; if(!st||st.type!=='model_output') continue;
+    const tx=[]; for(const c of st.content||[]) if(c&&c.type==='text'&&typeof c.text==='string') tx.push(c.text);
+    const t=tx.join('').trim(); if(t) out.push({text:t,step:i});
+  }
+  return out;
+}
+function _geminiPickStructured(data,schema){
+  const cand=_geminiModelTexts(data);
+  for(let i=0;i<cand.length;i++){
+    const j=_geminiStructuredJson(cand[i].text);
+    if(j!==null&&_schemaValueOk(j,schema)) return {json:j,text:cand[i].text,back:i};
+  }
+  return null;
+}
 function _geminiDetail(data){
   try{ return String((data&&data.error&&data.error.message)||data.message||'').slice(0,400); }catch(_){ return ''; }
 }
@@ -7345,7 +7427,7 @@ function _geminiBody(opt,model,task,store){
   if(Number.isFinite(opt.maxOutputTokens)) gc.max_output_tokens=Math.max(1,Math.round(opt.maxOutputTokens));
   { const tl=_aiThinkingFor(model,_aiProfileReasoning(task,opt.reasoning)); if(tl) gc.thinking_level=tl; }
   if(Object.keys(gc).length) body.generation_config=gc;
-  if(opt.schema) body.response_format=[{type:'text',mime_type:'application/json',schema:opt.schema}];
+  if(opt.schema) body.response_format={type:'text',mime_type:'application/json',schema:opt.schema};
   return body;
 }
 async function _geminiFetchTimed(url,init,signal,ms){
@@ -7397,12 +7479,16 @@ async function _geminiBackground(opt,model,task,started){
       if(data&&(data.status==='completed'||data.status==='incomplete')) break;
       if(Date.now()-started>=wall){ deleted=await _geminiBgClean(id,true); return {err:'timeout',model:model,background:true,polls:polls,deleted:deleted,durationMs:Date.now()-started,attempts:1}; }
     }
-    const text=_geminiText(data),u=(data&&data.usage)||{};
-    let json=null;
-    if(opt.schema){ try{ json=JSON.parse(text); if(!_schemaValueOk(json,opt.schema)) throw new Error('schema'); }catch(_){ deleted=await _geminiBgClean(id,false); return {err:'schema',model:model,background:true,polls:polls,deleted:deleted,durationMs:Date.now()-started,tin:u.total_input_tokens||0,tout:u.total_output_tokens||0,attempts:1}; } }
+    let text=_geminiText(data); const u=(data&&data.usage)||{};
+    let json=null,schemaRecovery='';
+    if(opt.schema){
+      const pick=_geminiPickStructured(data,opt.schema);
+      if(!pick){ deleted=await _geminiBgClean(id,false); return {err:'schema',model:model,background:true,polls:polls,deleted:deleted,durationMs:Date.now()-started,tin:u.total_input_tokens||0,tout:u.total_output_tokens||0,attempts:1}; }
+      json=pick.json; text=pick.text; if(pick.back) schemaRecovery='json-step:'+pick.back;
+    }
     deleted=await _geminiBgClean(id,false);
     return {text:text,json:json,model:(data&&data.model)||model,tin:u.total_input_tokens||0,tout:u.total_output_tokens||0,thought:u.total_thought_tokens||0,
-      background:true,polls:polls,deleted:deleted,durationMs:Date.now()-started,attempts:1};
+      background:true,polls:polls,deleted:deleted,durationMs:Date.now()-started,attempts:1,salti:schemaRecovery||undefined};
   }catch(e){
     if(id) deleted=await _geminiBgClean(id,!!(opt.signal&&opt.signal.aborted));
     if(e&&e.name==='AbortError') return {err:(opt.signal&&opt.signal.aborted)?'annullata':(e._sentieroTimed?'timeout':'rete'),model:model,background:true,polls:polls,deleted:deleted,durationMs:Date.now()-started,attempts:1};
@@ -7449,27 +7535,26 @@ async function _geminiRun(opt){
       if(timer) clearTimeout(timer); try{ if(unlink) unlink(); }catch(_){}
       try{ data=await r.json(); }catch(_){ data=null; }
       if(r.ok){
-        const text=_geminiText(data), u=(data&&data.usage)||{};
-        let json=null;
+        let text=_geminiText(data); const u=(data&&data.usage)||{};
+        let json=null,schemaRecovery='';
         if(opt.schema){
-          let schemaTag='schema:parse:'+_geminiSafeShape(data,text);
-          try{
-            json=_geminiStructuredJson(text);
-            if(json===null) throw new Error('parse');
-            schemaTag='schema:'+_schemaShape(json);
-            if(!_schemaValueOk(json,opt.schema)) throw new Error('schema');
-          }catch(_){
-            /* Lab 12 — una risposta HTTP 200 che viola il contratto e un
-               fallimento di QUEL modello su QUEL tentativo, non dell'intera
-               funzione. Se esiste un fallback, lo si prova prima di arrendersi. */
+          const pick=_geminiPickStructured(data,opt.schema);
+          if(pick){
+            json=pick.json; text=pick.text; if(pick.back) schemaRecovery='json-step:'+pick.back;
+          }else{
+            const schemaTag='schema:parse:'+_geminiSafeShape(data,text);
+            /* Una risposta HTTP 200 che non contiene NESSUN model_output valido
+               per lo schema e un fallimento di quel modello. Il fallback resta
+               possibile, ma nessun frammento viene accettato "quasi JSON". */
             if(mi<chain.length-1){ salti.push(model+':'+schemaTag); break; }
             const z={err:'schema',model:model,retries:retries,durationMs:Date.now()-started,tin:u.total_input_tokens||0,tout:u.total_output_tokens||0,
               status:String((data&&data.status)||''),format:'json',salti:[salti.join(' '),schemaTag].filter(Boolean).join(' ').slice(0,120)};
             z.attempts=apiAttempts; _geminiLog(task,z); return z;
           }
         }
+        const allSalti=[salti.length?salti.join(' '):'',schemaRecovery].filter(Boolean).join(' ');
         const z={text:text,json:json,model:(data&&data.model)||model,tin:u.total_input_tokens||0,tout:u.total_output_tokens||0,
-          thought:u.total_thought_tokens||0,retries:retries,durationMs:Date.now()-started,status:String((data&&data.status)||''),format:opt.schema?'json':'text',salti:salti.length?salti.join(' '):undefined};
+          thought:u.total_thought_tokens||0,retries:retries,durationMs:Date.now()-started,status:String((data&&data.status)||''),format:opt.schema?'json':'text',salti:allSalti||undefined};
         z.attempts=apiAttempts; _geminiLog(task,z); return z;
       }
       const detail=_geminiDetail(data);
@@ -8617,14 +8702,22 @@ async function esprimiDesiderio(testo,ostacolo){
   try{ render(); }catch(_){} try{ updateRing(); }catch(_){}
   return q.titolo;
 }
-async function prossimaPietra(){
-  if(!S.desiderio) return null;
-  const viva=_pietraViva(); if(viva) return viva.titolo;
+async function askPietraResult(){
+  if(!S.desiderio) throw new Error('nessun desiderio');
   const res=await aiCall({system:PIETRA_SYS,
     user:'DATI (JSON):\n'+JSON.stringify({desiderio:S.desiderio.testo,ostacolo:S.desiderio.ostacolo,
       cresta:S.desiderio.cresta,pietre_spostate:(S.desiderio.pietre||[]).slice(-12)}),
     task:'pietra',schema:AI_SCHEMAS.pietra,maxOutputTokens:200,reasoning:'low',timeout:45000,priority:15});
+  if(res.err) throw new Error(res.err);
   const out=(res&&res.json)||_desJson(res&&res.text);
+  if(!out) throw new Error('schema');
+  return {out:out,model:res.model||'',tin:res.tin||0,tout:res.tout||0,thought:res.thought||0,salti:res.salti||''};
+}
+async function prossimaPietra(){
+  if(!S.desiderio) return null;
+  const viva=_pietraViva(); if(viva) return viva.titolo;
+  let pack=null; try{ pack=await askPietraResult(); }catch(_){ return null; }
+  const out=pack&&pack.out;
   if(!out) return null;
   if(out.compiuto===true){
     regCantiere('desiderio',{msg:'la montagna e mossa: '+clampStr(S.desiderio.testo,100)});

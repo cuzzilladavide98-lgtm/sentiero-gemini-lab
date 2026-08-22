@@ -18,6 +18,8 @@ node tests/lcd_smooth_contract.js
 node tests/lcd_ring_contract.js
 node tests/read_only_voice_bench_contract.js
 node tests/observer_schema_contract.js
+node tests/single_field_text_contract.js
+node tests/structured_multifield_contract.js
 node tests/diagnostics_contract.js
 python tests/lcd_scope_contract.py
 python tests/lcd_visual_delta_contract.py
@@ -64,3 +66,10 @@ Lab 9 aggiunge `background_ocr_contract.js`, `lcd_smooth_contract.js` e `read_on
 
 ### Lab 13
 `single_field_text_contract.js` blocca la regressione che trasformerebbe nuovamente una singola riga in JSON monofield. `read_only_voice_bench_contract.js` include anche il Sussurro su pacchetto reale.
+
+
+### Lab 14
+
+- `structured_multifield_contract.js`: i task realmente multi-campo usano il `response_format` JSON canonico e recuperano solo un `model_output` che superi anche la validazione locale dello schema.
+- `read_only_voice_bench_contract.js`: il banco read-only esercita Distillazione strutturata, Pietra e Sfida soltanto quando i rispettivi gate reali di prodotto lo consentono.
+- La regressione chiave da impedire è doppia: niente envelope JSON per i task monofield; niente promozione di JSON multi-field non validato nello stato di Sentiero.

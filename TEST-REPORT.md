@@ -1,8 +1,8 @@
-# Test Report — Sentiero Gemini Lab 7
+# Test Report — Sentiero Gemini Lab 14
 
-Date: 2026-08-21  
+Date: 2026-08-22  
 Baseline: `v60S.271.1 · 2026-08-20`  
-LAB: `v60S.271.1-gemini-lab.6 · 2026-08-21`
+LAB: `v60S.271.1-gemini-lab.14 · 2026-08-22`
 
 ## Automated tests executed
 
@@ -256,3 +256,22 @@ Tutti i test statici e contrattuali devono passare prima del packaging; i tre pu
 - all previous LCD ring/smooth/subtractive, microphone, peso, OCR/background, persistence, secret isolation, ensō and asset contracts remain PASS.
 
 **Esiti fisici ereditati:** Lab 12 LCD closed-ring semantics PASS; Observer visible quality PASS; Seed visible quality PASS. Diagnostics revealed both visible outputs were served by Flash-Lite fallback after 3.7 schema parse; Lab 13 is the retest that must prove actual 3.7 serving for monofield voice tasks.
+
+
+## Lab 14 — structured multi-field delta
+
+### Evidenza fisica Lab 13
+- Observer: PASS, actual serving model `gemini-3.7-flash`, 22.390 ms, 1 API call.
+- Seme: PASS, actual serving model `gemini-3.7-flash`, 6.070 ms, 1 API call.
+- Total: 2 operations / 2 API requests / 2 successes / 0 failures / 0 retry.
+- Sussurro: NOT TESTED; gate locale non soddisfatto, nessuna chiamata.
+
+### Nuovi contratti automatici Lab 14
+- `adapter.test.js`: response_format structured singolo come object + recovery di un model_output precedente solo se schema-validato.
+- `structured_multifield_contract.js`: canonical response format, parser validato, Distill/Pietra restano multi-field JSON.
+- `read_only_voice_bench_contract.js`: Distill reale non-peso + Observer/Seed/Sussurro + Pietra/Sfida con gate reali e senza persistenza prodotto.
+- `single_field_text_contract.js`: i task a singolo valore restano testo; Desiderio/Pietra/Distill restano strutturati.
+- tutti i contratti precedenti (baseline, secret, peso, mic, OCR/background, LCD/OLED, ensō, persistence) restano richiesti.
+
+### Acceptance fisica Lab 14
+PENDING: Distillazione strutturata deve mostrare JSON valido e, idealmente, `gemini-3.7-flash` senza fallback. Pietra/Sfida/Sussurro possono legittimamente restare NOT TESTED quando i gate reali non sono soddisfatti.

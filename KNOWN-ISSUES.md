@@ -109,3 +109,13 @@ Google applies rate limits per project/tier and exposes current limits in AI Stu
 - **Structured output 3.7 multi-field:** il guasto `schema:parse` è stato eliminato dai task monofield, ma deve ancora essere caratterizzato sui task che hanno davvero bisogno di JSON (`distill`, `desiderio`, `pietra`). La diagnostica Lab 13 registra una forma tecnica sicura se ricapita.
 - **OCR Max background:** ancora PENDING fino a una Stanza realmente disponibile; nessuna modifica al percorso background in Lab 13.
 - **Frutto:** il 22 agosto il test era impossibile perché il giorno precedente era vuoto. Dopo le attività reali del 22, il primo test significativo sarà il mattino seguente.
+
+
+## Lab 14 — aperti / chiusi
+
+- **CHIUSO — monofield Max/3.7:** Lab 13 ha servito Observer e Seme direttamente da `gemini-3.7-flash`, una sola chiamata ciascuno, nessun fallback.
+- **PENDING — structured output 3.7 multi-field:** Lab 14 usa il response format canonico e un estrattore schema-validato. Il banco Distillazione strutturata deve confermare sul telefono `api:1` e nessun `schema:parse`.
+- **PENDING — Sussurro:** nessun pacchetto reale ha ancora superato il gate; non va forzato.
+- **PENDING — Pietra/Sfida:** il banco le chiama solo quando lo stato reale rende la chiamata legittima.
+- **PENDING — OCR Max background:** resta da provare nella Stanza serale.
+- **PENDING — incremento cerchio LCD:** cerchio chiuso PASS; avanzamento parziale da verificare nel primo giorno aperto utile.
