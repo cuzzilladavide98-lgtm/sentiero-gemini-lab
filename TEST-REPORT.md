@@ -225,3 +225,12 @@ Physical iPhone acceptance remains pending for: Max background OCR completion/cl
 - Persistenza metadati background/poll/delete in registro tecnico.
 
 Tutti i test statici e contrattuali devono passare prima del packaging; i tre punti sopra (Observer, LCD continuity, OCR background) restano soggetti a retest fisico.
+
+
+## Lab 11 additions
+- Observer plain-text ownership contract: PASS (static/unit).
+- Generic tolerant-then-strict structured parser contract: PASS.
+- LCD live river cannot use OLED glow sprites / twinkle / nucleus bloom: PASS (static).
+- OLED glow/sprite branch preserved: PASS (static).
+- Physical iPhone verification for Observer and LCD continuity: PENDING.
+- OCR Max background physical verification: PENDING.

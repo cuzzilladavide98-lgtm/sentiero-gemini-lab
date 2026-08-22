@@ -470,3 +470,10 @@ Correzioni Lab 10:
 5. LCD sky attivo sincronizzato via `requestAnimationFrame`; OLED timer invariato. Ensō ink a cadenza display.
 6. Schema failures registrano solo la forma tecnica, non i contenuti.
 7. Persistiti nel registro `background/poll/deleted`, finora calcolati ma persi.
+
+
+## Lab 11 — 2026-08-22 — Observer plain text + LCD moving pigment
+
+Physical Lab 10 evidence: Observer reached `gemini-3.7-flash` and returned in ~16.7 s, but the client rejected the six-token output as `schema:parse`. The one-field JSON envelope added fragility without adding information: the deterministic engine had already selected the fact; Gemini owned only the wording. Lab 11 removes structured output from Observer and accepts the returned text directly, while keeping a backward-compatible JSON note parser. Structured tasks that genuinely need multiple fields now use `parseLooseJson()` before strict schema validation.
+
+The physical LCD video also confirmed the user's diagnosis: the base LCD sky was pigment-only, but the live star river still reused OLED radial sprites (`spr`/`spk`) and twinkle. Lab 11 keeps the moving river but renders its LCD layer as flat pigment dots, disables pulse/twinkle/nucleus bloom on LCD, lowers the extra particle budget, and keeps all OLED sprite/glow code unchanged.

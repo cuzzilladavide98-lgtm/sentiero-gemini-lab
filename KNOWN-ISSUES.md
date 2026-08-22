@@ -87,3 +87,9 @@ Google applies rate limits per project/tier and exposes current limits in AI Stu
 - **LCD continuity**: Lab 9 non ha eliminato il micro-scattare percepito. Lab 10 sposta il cielo LCD su `requestAnimationFrame` e porta l'ensō ink alla cadenza del display. Richiede nuova verifica fisica.
 - **Observer**: Lab 9 FAIL per schema, non per rete/modello. Lab 10 corregge il contratto a `{note}` e richiede retest.
 - **Fruit**: il risultato Lab 9 “ieri vuoto” non è un test Gemini. Dal Lab 10 l'interfaccia lo dichiara esplicitamente.
+
+
+### Lab 11 pending physical checks
+- Observer plain-text path: pending physical iPhone retest. Lab 10 failure was `schema:parse`, not network/model failure.
+- LCD star-river continuity: pending physical iPhone retest. Lab 10 still showed a subtle hitch; code audit found OLED `spr/spk` glow sprites in the LCD live overlay.
+- OCR Max background: still pending an evening Stanza window; no additional OCR behavior was changed in Lab 11.

@@ -221,3 +221,7 @@ Il banco `Prova altre voci` ora:
 Il video fisico mostra ancora una lieve discontinuità nel mondo LCD. Il ramo LCD passa quindi a scheduler rAF per il cielo e cadenza display per l'ensō; OLED non viene toccato.
 
 Nota diagnostica: Lab 9 aveva i campi background/poll/delete nell'adapter ma `regCantiere` non li serializzava. Lab 10 li persiste; usare la prossima diagnostica OCR Max per verificare realmente background execution e cleanup server.
+
+
+### Lab 11 evidence and changes
+Physical Lab 10 diagnostics: Observer hit `gemini-3.7-flash`, 1518 input tokens / 6 output tokens / ~16.7 s, then failed locally as `schema:parse`. Lab 11 removes the unnecessary one-field JSON contract from Observer and makes the remaining structured parser tolerant before schema validation. The LCD video showed that the static `theme-lcd` sky was correct but the live particle river still called OLED `spr()` / `spk()` radial sprites; Lab 11 renders the LCD live river as flat pigment points and keeps OLED unchanged. OCR Max background remains pending a Stanza-available test.

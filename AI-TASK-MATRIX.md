@@ -1,6 +1,6 @@
 # Sentiero Gemini Lab — AI task matrix
 
-Build: `v60S.271.1-gemini-lab.10`
+Build: `v60S.271.1-gemini-lab.11`
 
 Questa mappa descrive le chiamate vive del runtime. Il dominio continua a funzionare senza Gemini; le righe sotto sono arricchimenti generativi o trasformazioni che hanno un fallback/uscita sicura.
 
@@ -52,3 +52,9 @@ Il Lab 10 elimina quindi il falso test visto nel Lab 9, dove il Frutto sembrava 
 ## Esito reale che ha portato al Lab 10
 
 Il banco Lab 9 su iPhone ha raggiunto `gemini-3.7-flash` due volte (circa 13–14 s) ma il client ha registrato `errore:schema`: il modello aveva risposto, mentre il contratto chiedeva tre campi (`note`, `detectedPatterns`, `summary`) che non appartengono più tutti al modello. Dal Lab 10 `observer` richiede solo `{note}`: pattern, famiglia e sintesi restano proprietà del motore locale che ha già scelto il fatto da dire.
+
+
+### Lab 11 routing note
+- `observer`: plain text response; deterministic engine selects the fact, Gemini writes only the wording. No JSON envelope.
+- Structured JSON remains for tasks with multiple semantic fields (`distill`, `desiderio`, `pietra`, etc.).
+- OCR routing/background behavior is unchanged from Lab 9/10 pending the evening physical test.

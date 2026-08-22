@@ -224,3 +224,10 @@ Il cambiamento è deliberatamente di **tempo**, non di stile.
 ## Lab 10 — diagnostica background
 
 Lab 9 calcolava `background`, `polls` e `deleted` nell'adapter ma `regCantiere()` non li persisteva. Lab 10 chiude questo buco: il prossimo test OCR Max potrà dire davvero se l'interazione è partita in background, quante volte è stata interrogata e se il DELETE finale è riuscito.
+
+
+## Lab 11: use JSON only when structure has semantic value
+
+A one-field object is not automatically a useful structured-output contract. For Observer, Sentiero's deterministic engine already owns *what* is being said, and Gemini owns only the wording. The adapter therefore requests plain text for Observer. Multi-field tasks such as distillation and desire/stone continue to use JSON schema. Remaining structured outputs are parsed tolerantly (fences / recoverable outer braces) and then strictly validated against the local schema.
+
+LCD rendering now has two explicit layers: a static pigment sky and a live pigment river. OLED radial star sprites, diffraction spikes, twinkle pulses and the voice-nucleus bloom are forbidden in the LCD live layer.

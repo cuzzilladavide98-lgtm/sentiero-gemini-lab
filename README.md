@@ -44,3 +44,10 @@ Lab 9 aggiunge `background_ocr_contract.js`, `lcd_smooth_contract.js` e `read_on
 - `read_only_voice_bench_contract.js`: the laboratory mirrors the real Observer selection, adds the read-only Scritto distillato call, and labels empty Fruit as `non testato`.
 - `lcd_smooth_contract.js`: LCD sky is display-synchronized with `requestAnimationFrame`; OLED keeps its prior scheduler, and the ensō ink path is no longer visibly throttled.
 - `diagnostics_contract.js`: background OCR lifecycle counters are actually persisted into the technical register; schema failures record only structural field names, never content.
+
+
+### Lab 11 additions
+
+- `observer_schema_contract.js`: Observer no longer uses a one-field JSON envelope; Gemini returns the wording directly while the deterministic engine keeps ownership of the selected fact.
+- adapter structured parsing now recovers harmless fence/outer-brace damage and still validates the result against the local schema.
+- `lcd_smooth_contract.js`: the LCD live star river uses flat pigment points, no OLED `spr/spk` radial sprites, no twinkle pulse, and no voice-nucleus bloom; OLED retains the original sprite branch.
