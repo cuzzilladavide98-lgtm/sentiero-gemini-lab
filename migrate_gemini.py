@@ -268,7 +268,7 @@ async function _geminiRun(opt){
       if(Number.isFinite(opt.maxOutputTokens)) gc.max_output_tokens=Math.max(1,Math.round(opt.maxOutputTokens));
       if(opt.reasoning&&['minimal','low','medium','high'].includes(opt.reasoning)) gc.thinking_level=opt.reasoning;
       if(Object.keys(gc).length) body.generation_config=gc;
-      if(opt.schema) body.response_format={type:'text',mime_type:'application/json',schema:opt.schema};
+      if(opt.schema) body.response_format=[{type:'text',mime_type:'application/json',schema:opt.schema}];
       let r=null,data=null;
       try{
         r=await fetch(GEMINI_ENDPOINT,{method:'POST',signal:ctrl?ctrl.signal:undefined,

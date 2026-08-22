@@ -234,3 +234,12 @@ Tutti i test statici e contrattuali devono passare prima del packaging; i tre pu
 - OLED glow/sprite branch preserved: PASS (static).
 - Physical iPhone verification for Observer and LCD continuity: PENDING.
 - OCR Max background physical verification: PENDING.
+
+
+## Lab 12 additions
+
+- `lcd_ring_contract.js`: legacy Carta spiral renderer is absent; LCD reads the same progress target and arc geometry as OLED; seal wave/sparks/breathe are LCD-only removals.
+- `observer_schema_contract.js`: current array-shaped Interactions `response_format`, final `model_output` extraction, prompt/meta leakage gate, schema fallback.
+- `api_profiles_contract.js`: Max reasoning is task-specific instead of globally high for every heavy task.
+- `read_only_voice_bench_contract.js`: adds the real Seed candidate/digest/API/filter path without product-state writes.
+- existing baseline, secret isolation, peso, microphone, offline architecture, OCR/background, persistence and LCD/OLED isolation contracts remain green.

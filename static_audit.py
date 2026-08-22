@@ -21,13 +21,13 @@ REQUIRED_INDEX=[
     "'gemini-3.7-flash'", "'gemini-3.5-flash-lite'",
     "GEMINI_KEY_LS='sentiero-gemini-lab-gemini-key'",
     "LS='sentiero-gemini-lab-v1'",
-    "response_format={type:'text',mime_type:'application/json',schema:opt.schema}",
+    "response_format=[{type:'text',mime_type:'application/json',schema:opt.schema}]",
     "_geminiBody(opt,model,task,false)",
     "body.background=true",
     "_geminiBody(opt,model,task,true)",
 ]
 REQUIRED_SW=[
-    "sentiero-gemini-lab-271-11",
+    "sentiero-gemini-lab-271-12",
     "LAB_CACHE_PREFIX",
     "generativelanguage.googleapis.com",
 ]

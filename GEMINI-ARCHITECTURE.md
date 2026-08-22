@@ -231,3 +231,10 @@ Lab 9 calcolava `background`, `polls` e `deleted` nell'adapter ma `regCantiere()
 A one-field object is not automatically a useful structured-output contract. For Observer, Sentiero's deterministic engine already owns *what* is being said, and Gemini owns only the wording. The adapter therefore requests plain text for Observer. Multi-field tasks such as distillation and desire/stone continue to use JSON schema. Remaining structured outputs are parsed tolerantly (fences / recoverable outer braces) and then strictly validated against the local schema.
 
 LCD rendering now has two explicit layers: a static pigment sky and a live pigment river. OLED radial star sprites, diffraction spikes, twinkle pulses and the voice-nucleus bloom are forbidden in the LCD live layer.
+
+
+## Lab 12: semantic parity before visual style
+
+LCD is not allowed to replace the meaning of an interaction. The daily ensō therefore shares the OLED progress semantics (`_ensoTarget` on the same `A0 + ARCO*p` geometry) and changes only rendering material: pigment instead of emission. The legacy Carta spiral was an architectural leak and is no longer on the LCD path.
+
+Interactions response extraction now mirrors the documented final-output behavior: only the last useful `model_output` contributes user-visible text. Structured requests use `response_format` as an array. Max reasoning is routed by task instead of by a single heavy/cheap switch.

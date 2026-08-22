@@ -1,6 +1,6 @@
 # Sentiero Gemini Lab — AI task matrix
 
-Build: `v60S.271.1-gemini-lab.11`
+Build: `v60S.271.1-gemini-lab.12`
 
 Questa mappa descrive le chiamate vive del runtime. Il dominio continua a funzionare senza Gemini; le righe sotto sono arricchimenti generativi o trasformazioni che hanno un fallback/uscita sicura.
 
@@ -58,3 +58,11 @@ Il banco Lab 9 su iPhone ha raggiunto `gemini-3.7-flash` due volte (circa 13–1
 - `observer`: plain text response; deterministic engine selects the fact, Gemini writes only the wording. No JSON envelope.
 - Structured JSON remains for tasks with multiple semantic fields (`distill`, `desiderio`, `pietra`, etc.).
 - OCR routing/background behavior is unchanged from Lab 9/10 pending the evening physical test.
+
+
+### Lab 12 routing / validation note
+
+- `observer` returns to a minimal structured envelope (`{note}`), now using the current Interactions `response_format` array shape; the deterministic engine still owns the selected fact.
+- Max reasoning is task-specific: `observer` and `observer-line` use low thinking; OCR uses medium; distillation can use high. Max no longer means high thinking for every heavy task.
+- successful HTTP output is not automatically product-quality output: Observer rejects prompt/meta leakage locally and live production falls back to the deterministic wording.
+- the read-only voice bench now also exercises the active `seme` family when the real local candidate exists.

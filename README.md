@@ -15,6 +15,7 @@ node tests/mic_ux_contract.js
 node tests/api_profiles_contract.js
 node tests/background_ocr_contract.js
 node tests/lcd_smooth_contract.js
+node tests/lcd_ring_contract.js
 node tests/read_only_voice_bench_contract.js
 node tests/observer_schema_contract.js
 node tests/diagnostics_contract.js
@@ -51,3 +52,11 @@ Lab 9 aggiunge `background_ocr_contract.js`, `lcd_smooth_contract.js` e `read_on
 - `observer_schema_contract.js`: Observer no longer uses a one-field JSON envelope; Gemini returns the wording directly while the deterministic engine keeps ownership of the selected fact.
 - adapter structured parsing now recovers harmless fence/outer-brace damage and still validates the result against the local schema.
 - `lcd_smooth_contract.js`: the LCD live star river uses flat pigment points, no OLED `spr/spk` radial sprites, no twinkle pulse, and no voice-nucleus bloom; OLED retains the original sprite branch.
+
+
+### Lab 12 additions
+
+- `lcd_ring_contract.js`: LCD keeps OLED ensō progress/closure semantics but removes the legacy Carta spiral and emissive seal ornaments.
+- `observer_schema_contract.js`: final Interactions output extraction, current response-format shape, quality gate and structured fallback.
+- `api_profiles_contract.js`: Max uses per-task thinking levels.
+- `read_only_voice_bench_contract.js`: adds the active Seed family read-only.

@@ -93,3 +93,11 @@ Google applies rate limits per project/tier and exposes current limits in AI Stu
 - Observer plain-text path: pending physical iPhone retest. Lab 10 failure was `schema:parse`, not network/model failure.
 - LCD star-river continuity: pending physical iPhone retest. Lab 10 still showed a subtle hitch; code audit found OLED `spr/spk` glow sprites in the LCD live overlay.
 - OCR Max background: still pending an evening Stanza window; no additional OCR behavior was changed in Lab 11.
+
+
+### Lab 12 pending physical checks
+
+- LCD daily ensō: verify on iPhone that partial progress is visibly incremental and the sealed state has no inner spiral while OLED remains unchanged.
+- Observer: retest Max; a meta/prompt fragment must never be shown. If 3.7 violates the minimal `{note}` contract, the chain may fall through or production must use the deterministic local wording.
+- Seed bench: morning/evening candidacy is data/time dependent; `non testato` is correct when `seminaCandidate()` returns null.
+- OCR Max background remains pending a Stanza-available test.

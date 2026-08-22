@@ -2483,6 +2483,16 @@ body.theme-lcd #terra-fiore{
   background:hsl(var(--terra-h) 52% 42%) !important;filter:none !important;box-shadow:none !important
 }
 body.theme-lcd .riv-fx .rs{display:none !important}
+/* Lab 12 — il sigillo LCD conserva lo STATO, non l'onda luminosa OLED.
+   L'incremento e la chiusura vengono disegnati dal canvas con la stessa
+   geometria ad arco dell'OLED; niente secondo cerchio, niente scintille,
+   niente inchino/pulsazione. */
+body.theme-lcd #mic.sealed:not(.rec)::after,
+body.theme-lcd #mic.pieno:not(.rec)::after{display:none !important;animation:none !important}
+body.theme-lcd #mic.sealed .fs1,
+body.theme-lcd #mic.sealed .fs2,
+body.theme-lcd #mic.sealed .fs3{display:none !important;animation:none !important}
+body.theme-lcd #mic.pieno svg{animation:none !important;filter:none !important}
 /* LCD-LAB-OVERRIDES-END */
 </style>
 </head>
@@ -2868,7 +2878,7 @@ body.theme-lcd .riv-fx .rs{display:none !important}
         </div>
         <p class="note" id="banco-note"></p>
         <div class="group" id="banco-esiti"></div>
-        <div class="switchrow" style="margin-top:6px"><span>Prova altre voci<small style="display:block;opacity:.6;font-size:11px">laboratorio: Osservatrice + Scritto distillato + Frutto, solo su dati reali e senza salvare</small></span>
+        <div class="switchrow" style="margin-top:6px"><span>Prova altre voci<small style="display:block;opacity:.6;font-size:11px">laboratorio: Osservatrice + Scritto distillato + Frutto + Seme, solo su dati reali e senza salvare</small></span>
           <button class="act" id="btn-banco-voci">Prova</button>
         </div>
         <p class="note" id="banco-voci-note"></p>
@@ -4057,7 +4067,7 @@ function pruneForSpace(state){
 /* ======================================================================
    STATO E UTILITÀ
    ====================================================================== */
-const APP_VERSION='v60S.271.1-gemini-lab.11 · 2026-08-22';
+const APP_VERSION='v60S.271.1-gemini-lab.12 · 2026-08-22';
 
 
 /* ══ COSA E CAMBIATO ══════════════════════════════════════════════════════
@@ -7807,6 +7817,27 @@ async function eseguiBancoVoci(){
       }
     }
 
+    if(note) note.textContent='Provo il Seme con la stessa candidatura che userebbe oggi…';
+    try{
+      const d=new Date(),tk=todayKey();
+      const cand=seminaCandidate(S,{tk:tk,ora:d.getHours(),dow:dowOf(d),sealed:S.lastSealed===tk,vuoti:giorniVuoti(S,tk)});
+      if(!cand){
+        righe.push(_bancoCard('Seme','(non testato: in questo momento il motore locale non pianterebbe un seme)','nessuna chiamata Gemini'));
+      }else{
+        const t3=Date.now();
+        try{
+          const st=await askSeme(cand);
+          const mem=(S.semi||[]).slice(-12).map(x=>x&&x.testo).filter(Boolean);
+          const ok=semeFiltro(st,mem,cand.tipo);
+          righe.push(_bancoCard('Seme',ok?st:'(veto locale: la domanda non passa il contratto)',prof+' · '+(Date.now()-t3)+' ms'));
+        }catch(e){
+          righe.push(_bancoCard('Seme','errore: '+String((e&&e.message)||e),prof+' · '+(Date.now()-t3)+' ms'));
+        }
+      }
+    }catch(e){
+      righe.push(_bancoCard('Seme','(non testato: candidatura non disponibile)','nessuna chiamata Gemini'));
+    }
+
     if(box) box.innerHTML=righe.join('');
     if(note) note.textContent='Prova finita. Nessun risultato è stato salvato; la Diagnostica conserva soltanto metadati tecnici.';
   } finally { _bancoVociInCorso=false; if(btn){ btn.disabled=false; btn.textContent='Prova'; } }
@@ -8616,7 +8647,7 @@ const OBSERVER_SYS='Sei la voce di Sentiero: l\'amico con la memoria lunga, nel 
 'CONFINI: giudichi il sistema e il comportamento, mai l\'identita. Niente diagnosi, moralismi o consigli non chiesti: chiudi con una leva minuscola solo se emerge da sola dai dati. Confronta con le OSSERVAZIONI PRECEDENTI: mai ripeterle; se qualcosa e cambiato, in meglio o in peggio, nominalo.\n'+
 'FORMATO: 1-3 frasi, massimo 280 caratteri, seconda persona, minuscole come si parla.\n'+
 'IL PESO (viene prima di tutto il resto): se un giorno del diario porta "pesa":true, quel giorno ha portato sofferenza grave e reale - un lutto, una malattia, paura vera. Allora non fai il tuo mestiere: niente scoperta, niente pattern, niente legame che non ha visto, niente leva minuscola, nessuna metafora, nessuna domanda, e non nominare cosa ha fatto o non ha fatto in quei giorni. Una o due frasi brevissime che dicono soltanto che hai letto e che resti. Non dire che capisci. Non dire che passera. Non chiedergli niente.\n'+
-'Rispondi SOLO con la riflessione da mostrare: niente JSON, niente markdown, niente etichette. Il modello scrive SOLO il COME: il fatto da dire e gia stato scelto da Sentiero.';
+'FORMATO TECNICO: rispondi SOLO con JSON compatto {\"note\":\"...\"}. Dentro note metti soltanto la riflessione da mostrare: niente markdown, niente etichette. Il modello scrive SOLO il COME: il fatto da dire e gia stato scelto da Sentiero.';
 
 /* v202 — LA RIGA DEL PESO, quando l'osservatrice non ha il modello.
    Senza chiave o con la rete rotta, l'osservatrice non puo scrivere: puo solo
@@ -8726,9 +8757,16 @@ function buildObserverDigest(){
     diario:diario, questAperte:questAperte, taskRicorrenti:(S.scheduled||[]).map(t=>t.titolo), giorniRecenti:giorni, passiGiornalieri:passiGiornalieri, dalMotore:dalMotore, sussurri_recenti:(S.obsLines||[]).slice(-5).map(n=>clampStr(n.riga,140)), osservazioniPrecedenti:osservazioniPrecedenti, detti_recenti:detti_recenti};
 }
 
+function observerOutputSospetto(t){
+  const s=String(t||'').trim(); if(!s) return true;
+  if(s.length>360) return true;
+  if(/```|\b(?:the prompt|does the prompt|wait,|i should|let me|analysis|system instruction|assistant:)\b/i.test(s)) return true;
+  if(/^[\s\]\[{}*_`#>"]{2,}/.test(s)) return true;
+  return false;
+}
 async function askObserver(digest){
   const t0Dig=Date.now();
-  const res=await aiCall({system:OBSERVER_SYS,user:'DATI OSSERVATI (JSON):\n'+JSON.stringify(digest),task:'observer',maxOutputTokens:320,reasoning:'medium',timeout:45000,priority:30});
+  const res=await aiCall({system:OBSERVER_SYS,user:'DATI OSSERVATI (JSON):\n'+JSON.stringify(digest),task:'observer',schema:AI_SCHEMAS.observer,maxOutputTokens:220,reasoning:'low',timeout:45000,priority:30});
   if(res.err){ const e=res.err;
     if(e==='chiave') throw new Error('AUTH');
     if(e==='limite'||e==='quota') throw new Error('RATE');
@@ -8740,15 +8778,14 @@ async function askObserver(digest){
     throw new Error('HTTP '+e);
   }
   const raw=String(res.text||'').trim();
-  /* Lab 11 — una voce di una sola riga non ha bisogno di un involucro JSON.
-     Il fatto e gia deciso localmente: Gemini deve soltanto scrivere il COME.
-     Per compatibilita con risposte vecchie, se arriva ancora {note:...} lo
-     leggiamo; altrimenti il testo stesso e la nota. */
-  const payload=observerPayloadFromText(raw);
-  if(payload&&payload.note) return {summary:'',detectedPatterns:[],note:clampStr(payload.note,600)};
-  const note=raw.replace(/^```(?:text|json)?\s*/i,'').replace(/```$/,'').trim();
+  const payload=(res.json&&typeof res.json==='object')?res.json:observerPayloadFromText(raw);
+  const note=clampStr(payload&&payload.note||'',600).trim();
   if(!note||/^silenzio[.!…]?$/i.test(note)) throw new Error('EMPTY');
-  return {summary:'',detectedPatterns:[],note:clampStr(note,600)};
+  /* Non mostriamo mai un frammento meta sul prompt come quello visto nel banco
+     Lab 11. Se 3.7 produce una riga tecnicamente valida ma palesemente interna,
+     la catena live torna alla formulazione locale invece di esporla. */
+  if(observerOutputSospetto(note)) throw new Error('bad');
+  return {summary:'',detectedPatterns:[],note:note};
 }
 
 /* logica locale base: gira offline, senza chiave. Rileva i pattern essenziali. */
@@ -10156,11 +10193,18 @@ function _aiRetryDelay(resp,attempt){
   return Math.min(6000,700*Math.pow(2,attempt)+Math.floor(Math.random()*350));
 }
 function _geminiText(data){
-  const out=[]; for(const st of (data&&data.steps)||[]){
-    if(!st||st.type!=='model_output') continue;
+  /* Lab 12 — replica la semantica di `interaction.output_text`: il testo finale
+     viene dall'ULTIMO model_output utile, non dalla concatenazione di tutti i
+     model_output della timeline. Con i modelli che pensano, un output intermedio
+     separato da altri step non deve mai finire davanti alla persona. */
+  const steps=Array.isArray(data&&data.steps)?data.steps:[];
+  for(let i=steps.length-1;i>=0;i--){
+    const st=steps[i]; if(!st||st.type!=='model_output') continue;
+    const out=[];
     for(const c of st.content||[]) if(c&&c.type==='text'&&typeof c.text==='string') out.push(c.text);
+    if(out.length) return out.join('').trim();
   }
-  return out.join('').trim();
+  return '';
 }
 function _geminiDetail(data){
   try{ return String((data&&data.error&&data.error.message)||data.message||'').slice(0,400); }catch(_){ return ''; }
@@ -10173,7 +10217,18 @@ function _aiProfileReasoning(task,requested){
   const mode=(S.settings&&S.settings.aiModel)||'balanced';
   const r=['minimal','low','medium','high'].includes(requested)?requested:null;
   if(mode==='fast') return AI_HEAVY_TASKS.has(task)?'low':'minimal';
-  if(mode==='max'&&AI_HEAVY_TASKS.has(task)) return task==='ocr'?'medium':'high';
+  if(mode==='max'){
+    /* Lab 12 — "Massimo" non significa "pensiero massimo ovunque". Una riga
+       dell'Osservatrice e un lavoro di voce, non un problema di matematica: in
+       Lab 11 3.7 ha speso pensiero extra e ha lasciato affiorare una frase-meta.
+       La profondita ora segue il mestiere. */
+    const perTask={
+      'ocr':'medium','distill':'high','observer':'low','observer-line':'low',
+      'observer-distill':'medium','fruit':'medium','desiderio':'medium','pietra':'low',
+      'sfida':'low','seme':'low','terra':'low','capitolo':'low'
+    };
+    return perTask[task]||r||'low';
+  }
   return r;
 }
 function _aiThinkingFor(model,requested){
@@ -10291,7 +10346,7 @@ function _geminiBody(opt,model,task,store){
   if(Number.isFinite(opt.maxOutputTokens)) gc.max_output_tokens=Math.max(1,Math.round(opt.maxOutputTokens));
   { const tl=_aiThinkingFor(model,_aiProfileReasoning(task,opt.reasoning)); if(tl) gc.thinking_level=tl; }
   if(Object.keys(gc).length) body.generation_config=gc;
-  if(opt.schema) body.response_format={type:'text',mime_type:'application/json',schema:opt.schema};
+  if(opt.schema) body.response_format=[{type:'text',mime_type:'application/json',schema:opt.schema}];
   return body;
 }
 async function _geminiFetchTimed(url,init,signal,ms){
@@ -10405,6 +10460,10 @@ async function _geminiRun(opt){
             schemaTag='schema:'+_schemaShape(json);
             if(!_schemaValueOk(json,opt.schema)) throw new Error('schema');
           }catch(_){
+            /* Lab 12 — una risposta HTTP 200 che viola il contratto e un
+               fallimento di QUEL modello su QUEL tentativo, non dell'intera
+               funzione. Se esiste un fallback, lo si prova prima di arrendersi. */
+            if(mi<chain.length-1){ salti.push(model+':'+schemaTag); break; }
             const z={err:'schema',model:model,retries:retries,durationMs:Date.now()-started,tin:u.total_input_tokens||0,tout:u.total_output_tokens||0,
               status:String((data&&data.status)||''),format:'json',salti:[salti.join(' '),schemaTag].filter(Boolean).join(' ').slice(0,120)};
             z.attempts=apiAttempts; _geminiLog(task,z); return z;
@@ -12399,7 +12458,7 @@ function applyTheme(){ try{
     _ultimoModo=ora;
     try{ rctx.setTransform(DPR,0,0,DPR,0,0); rctx.clearRect(0,0,VW,VH); }catch(_){}
     try{ pctx.setTransform(1,0,0,1,0,0); pctx.clearRect(0,0,POL.width,POL.height); }catch(_){}
-    _ultimoFilo=0;
+    _ultimoAnelloLCD=0;
     return true;
   }
   const DPR=Math.min(2,window.devicePixelRatio||1);
@@ -12479,129 +12538,77 @@ function applyTheme(){ try{
      Il fuoco non sparisce: e diventato il vento che increspa la testa. La
      stessa simulazione, letta in un punto solo invece che su tutto lo schermo -
      motivo per cui costa anche molto meno. */
-  const FILO_GIRI=2.4;
-  let _filoFase=0,_filoVento=0,_ultimoFilo=0;   /* l'ultima volta che il filo e stato disegnato */
+  /* Lab 12 — L'ENSO LCD NON E PIU UNA SPIRALE.
+     La prova "filo" era nata nel vecchio body.theme-carta e nel Lab 7 era stata
+     trascinata dentro theme-lcd insieme alle buone sottrazioni. Era l'errore:
+     cambiava la SEMANTICA del cerchio, non soltanto la sua materia.
 
-  function _filoCampo(x,y){
-    /* la forza del fuoco in UN punto: si legge la lastra piccola, una cella */
-    try{
-      const gx=Math.max(0,Math.min(POL.width-1,Math.round(x/KP)));
-      const gy=Math.max(0,Math.min(POL.height-1,Math.round(y/KP)));
-      const d=pctx.getImageData(gx,gy,1,1).data;
-      return Math.min(1,(d[3]/255)*((d[0]+d[1]+d[2])/765)*2.6);
-    }catch(_){ return 0; }
-  }
+     Da qui LCD usa la stessa geometria dell'OLED: A0 + ARCO * progresso.
+     Cambia solo il mezzo: tratto piatto di pigmento, nessun bloom/sprite/twinkle. */
+  let _ultimoAnelloLCD=0;
+  function disegnaAnelloLCD(ts){
+    const dt=Math.min(3,(ts-last)/16.7||1); last=ts;
+    const mic=document.getElementById('mic');
+    if(mic){ const rb=mic.getBoundingClientRect();
+      if(rb.width>0){ FCX=rb.left+rb.width/2; FCY=rb.top+rb.height/2; FK=rb.width/200; } }
+    window._ensoView={cx:FCX,cy:FCY,k:FK,dpr:DPR};
+    const rec=mic&&mic.classList.contains('rec');
+    const sealed=mic&&mic.classList.contains('sealed');
+    const pieno=mic&&mic.classList.contains('pieno');
+    CAL=Math.max(0,Math.min(1,window._ensoCalore||0)); RIE=!!window._ensoRientro;
+    const T=(sealed?1:(window._ensoTarget||0));
+    p+=(T-p)*(1-Math.exp(-0.075*dt));
+    if(Math.abs(T-p)<0.0012) p=T;
+    wasSealed=sealed; burst=0;
 
-  function disegnaFilo(ts){
-    const q=Math.max(0,Math.min(1,p));
     rctx.setTransform(DPR,0,0,DPR,0,0);
     rctx.clearRect(0,0,VW,VH);
     rctx.save();
     rctx.translate(FCX,FCY); rctx.scale(FK,FK); rctx.translate(-C,-C);
+    rctx.globalCompositeOperation='source-over';
     rctx.lineCap='round'; rctx.lineJoin='round';
 
-    const R0=R*0.16, R1=R;
-    const N=460;
-    const nQ=Math.max(2,Math.round(N*q));
-    /* la fase avanza pianissimo: un giro completo in quaranta secondi. Non e
-       un'animazione, e un respiro. */
-    _filoFase=(ts||0)*0.00016;
+    /* il giro ancora da compiere: supporto, non luce */
+    rctx.strokeStyle='rgba(216,212,201,.13)';
+    rctx.lineWidth=1.05;
+    rctx.beginPath(); rctx.arc(C,C,R,A0,A0+ARCO,false); rctx.stroke();
 
-    const punto=(i)=>{
-      const u=i/N;
-      const a=A0+u*FILO_GIRI*Math.PI*2;
-      const r=R0+(R1-R0)*u;
-      /* quanto e VIVA questa parte: uno alla testa, zero dieci passi indietro.
-         Fuori dalla testa il valore e zero, e zero vuol dire immobile. */
-      const dist=(nQ-i)/N;
-      const viva=dist<0.13?(1-dist/0.13):0;
-      let off=0;
-      if(viva>0.001){
-        const forza=_filoVento;
-        off=Math.sin(u*26+_filoFase*6.2832)*(0.7+forza*5.2)*viva;
+    /* il giro compiuto: stessa crescita dell'OLED, resa a pigmento */
+    if(p>0.002){
+      const a1=A0+ARCO*Math.max(0,Math.min(1,p));
+      rctx.strokeStyle=rec?'rgba(168,107,80,.88)':'rgba(181,138,67,.92)';
+      rctx.lineWidth=sealed?2.45:(1.65+Math.min(.45,CAL*.45));
+      rctx.beginPath(); rctx.arc(C,C,R,A0,a1,false); rctx.stroke();
+      if(!sealed){
+        const hx=C+R*Math.cos(a1),hy=C+R*Math.sin(a1);
+        rctx.fillStyle=rec?'rgba(168,107,80,.94)':'rgba(181,138,67,.96)';
+        rctx.beginPath(); rctx.arc(hx,hy,2.35,0,6.2832); rctx.fill();
       }
-      const rr=r+off;
-      return [C+Math.cos(a)*rr, C+Math.sin(a)*rr*0.78];
-    };
-
-    /* 1 · la strada che resta da fare: appena accennata. Un giro si capisce se
-       si vede anche il vuoto. */
-    rctx.strokeStyle='rgba(122,86,18,.13)'; rctx.lineWidth=1;
-    rctx.beginPath();
-    for(let i=nQ;i<=N;i++){ const [x,y]=punto(i); i===nQ?rctx.moveTo(x,y):rctx.lineTo(x,y); }
-    rctx.stroke();
-
-    /* 2 · il filo percorso: inchiostro asciutto, immobile */
-    const chiuso=q>0.995;
-    rctx.strokeStyle=chiuso?'rgba(122,86,18,.90)':'rgba(23,21,18,.72)';
-    rctx.lineWidth=chiuso?2.2:1.5;
-    rctx.beginPath();
-    for(let i=0;i<=nQ;i++){ const [x,y]=punto(i); i===0?rctx.moveTo(x,y):rctx.lineTo(x,y); }
-    rctx.stroke();
-
-    /* 3 · la testa: dove il giorno e adesso */
-    const [hx,hy]=punto(nQ);
-    rctx.fillStyle='rgba(122,86,18,.95)';
-    rctx.beginPath(); rctx.arc(hx,hy,chiuso?3.2:2.4,0,6.2832); rctx.fill();
-    if(_filoVento>0.06){
-      rctx.strokeStyle='rgba(122,86,18,'+(0.12+_filoVento*0.30).toFixed(2)+')';
-      rctx.lineWidth=0.8;
-      rctx.beginPath(); rctx.arc(hx,hy,4.5+_filoVento*7,0,6.2832); rctx.stroke();
     }
-    /* 4 · chiuso davvero: il secondo filo dentro. Due linee concentriche sono il
-       modo in cui la carta dice «questo e finito». */
-    if(chiuso){
-      rctx.strokeStyle='rgba(122,86,18,.40)'; rctx.lineWidth=1;
-      rctx.beginPath();
-      for(let i=0;i<=N;i+=2){
-        const u=i/N, a=A0+u*FILO_GIRI*Math.PI*2, r=R0+(R1-R0)*u-4.5;
-        const x=C+Math.cos(a)*r, y=C+Math.sin(a)*r*0.78;
-        i===0?rctx.moveTo(x,y):rctx.lineTo(x,y);
-      }
-      rctx.stroke();
+
+    /* chiusura: UN solo arco pieno. Nessuna spirale interna e nessun secondo
+       anello. Il pieno resta distinguibile dal testo/stato e dal tratto appena
+       piu deciso, non da un altro ornamento. */
+    if(sealed){
+      rctx.strokeStyle=pieno?'rgba(197,151,72,.98)':'rgba(181,138,67,.95)';
+      rctx.lineWidth=pieno?2.8:2.45;
+      rctx.beginPath(); rctx.arc(C,C,R,A0,A0+ARCO,false); rctx.stroke();
     }
     rctx.restore();
   }
   function frame(ts){
     requestAnimationFrame(frame);
     if(document.hidden){ last=ts; return; }
-    /* v259: il dito sta scorrendo o trascinando. «last=ts» e' la riga che conta:
-       al ritorno il tempo riparte da adesso e niente scatta in avanti. */
     if(ditoInMovimento()){ last=ts; return; }
     const modo=inchiostro();
     cambioModo(modo);
     if(modo){
-      /* se il foglio e tirato su a coprire il cielo, non si disegna: e lavoro
-         buttato, e il filo di prima resta dov'e. */
       try{ if(document.body.getAttribute('data-mondo')==='coperto') return; }catch(_){}
-      /* v248 — QUI NASCEVA LO SFARFALLAMENTO, e l'avevo messo io il giorno prima.
-         Sul fotogramma «saltato» chiamavo comunque frameInterno, ma con il
-         contesto puntato alla TELA VERA: il fuoco si ridipingeva col suo
-         bagliore normale, quello dell'OLED. Risultato: quarantotto fotogrammi di
-         bagliore e dodici di polvere, alternati - cioe uno sfarfallio a dodici
-         al secondo, che e la frequenza piu fastidiosa che ci sia.
-         Un fotogramma saltato non deve disegnare NIENTE: la polvere di prima
-         resta dov'e, che e esattamente come si comporta un foglio. La
-         simulazione avanza lo stesso, a passi piu lunghi, perche il tempo lo
-         calcola da ts e non dal numero di giri. */
-      /* Gemini Lab 9 — il foglio resta a pigmento, ma il mondo visibile non
-         deve sembrare riavviarsi. A 8 fps il salto era percepibile sull'iPhone.
-         Portiamo SOLO il tratto LCD visibile a ~24 fps: niente glow in piu,
-         semplicemente piu posizioni intermedie dello stesso segno. */
-      if(ts-_ultimoFilo<15) return;
-      _ultimoFilo=ts;
-      const w=Math.max(1,Math.round(VW/KP)), hh=Math.max(1,Math.round(VH/KP));
-      if(POL.width!==w||POL.height!==hh){ POL.width=w; POL.height=hh; }
-      /* il fuoco si dipinge ancora, ma piccolo e solo per sapere quanto vento
-         c'e sulla testa del filo: una cella letta invece di una lastra intera. */
-      ctx=pctx; frameInterno(ts); ctx=rctx;
-      try{
-        const _q=Math.max(0,Math.min(1,p));
-        const _u=_q, _a=A0+_u*FILO_GIRI*Math.PI*2, _r=R*0.16+(R-R*0.16)*_u;
-        const _x=FCX+(C+Math.cos(_a)*_r-C)*FK, _y=FCY+((C+Math.sin(_a)*_r*0.78)-C)*FK;
-        _filoVento=_filoVento*0.72+_filoCampo(_x,_y)*0.28;   /* si muove piano */
-      }catch(_){ _filoVento=0; }
-      disegnaFilo(ts); return;
+      /* agganciato al refresh del display, ma non piu veloce del necessario */
+      if(ts-_ultimoAnelloLCD<15) return;
+      _ultimoAnelloLCD=ts;
+      disegnaAnelloLCD(ts);
+      return;
     }
     ctx=rctx; frameInterno(ts);
   }

@@ -1,8 +1,9 @@
 const fs=require('fs'),assert=require('assert'),path=require('path');
 const h=fs.readFileSync(path.join(__dirname,'..','index.html'),'utf8');
-assert(h.includes('if(ts-_ultimoFilo<15) return;'),'LCD enso ink path must run at display cadence');
-assert(!h.includes('if(ts-_ultimoFilo<42) return;'),'legacy ~24 fps LCD enso throttle must be gone');
-assert(!h.includes('if(ts-_ultimoFilo<125) return;'),'legacy ~8 fps LCD throttle must be gone');
+assert(h.includes('if(ts-_ultimoAnelloLCD<15) return;'),'LCD enso arc path must run at display cadence');
+assert(!h.includes('disegnaFilo(ts);'),'legacy spiral renderer must not be used by LCD');
+assert(h.includes('disegnaAnelloLCD(ts);'),'LCD must render the OLED progress geometry as pigment');
+assert(h.includes('rctx.arc(C,C,R,A0,A0+ARCO,false)'),'LCD closed state must use the same A0/ARCO/R geometry as OLED');
 assert(h.includes("if(ok&&document.body.classList.contains('theme-lcd')) requestAnimationFrame(vita);"),
   'active LCD sky must synchronize to requestAnimationFrame');
 assert(h.includes("const poolN=lcdInk?Math.min(260,POOL.length):POOL.length;"),

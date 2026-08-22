@@ -39,10 +39,26 @@ const fruitSchema={type:'object',additionalProperties:false,properties:{frutto:{
   assert.strictEqual(m.calls[0].opt.headers['x-goog-api-key'],'test-key-not-real');
   const body=JSON.parse(m.calls[0].opt.body);
   assert.strictEqual(body.generation_config.thinking_level,'low');
-  assert.strictEqual(body.store,false); assert.strictEqual(body.response_format.mime_type,'application/json');
+  assert.strictEqual(body.store,false); assert(Array.isArray(body.response_format)); assert.strictEqual(body.response_format[0].mime_type,'application/json');
   assert(!m.calls[0].opt.body.includes('test-key-not-real'),'key leaked into request body');
   assert.strictEqual(m.logs.at(-1).api,1);
   console.log('[PASS] adapter success + v1 endpoint + key/header + structured output + 3.7 thinking');
+
+  // Interactions may contain earlier model_output steps; user-visible text follows the final output only.
+  m=make(async()=>response(200,{model:'gemini-3.7-flash',steps:[
+    {type:'model_output',content:[{type:'text',text:'Wait, internal draft'}]},
+    {type:'thought',summary:[{type:'text',text:'summary'}]},
+    {type:'model_output',content:[{type:'text',text:'frase finale'}]}
+  ],usage:{total_input_tokens:9,total_output_tokens:4,total_thought_tokens:3}}));
+  r=await m.aiCall({task:'observer-line',models:['gemini-3.7-flash'],user:'x',reasoning:'low'});
+  assert.strictEqual(r.err,undefined); assert.strictEqual(r.text,'frase finale');
+  console.log('[PASS] final model_output extraction ignores earlier/meta model output');
+
+  // A schema miss on the preferred model is a model-level failure: try the next model.
+  m=make(async(_u,_o,n)=>n===1?success('{"wrong":true}','gemini-3.7-flash'):success('{"frutto":"bene"}','gemini-3.5-flash-lite'));
+  r=await m.aiCall({task:'fruit',models:['gemini-3.7-flash','gemini-3.5-flash-lite'],schema:fruitSchema,user:'x'});
+  assert.strictEqual(r.err,undefined); assert.strictEqual(r.json.frutto,'bene'); assert.strictEqual(r.attempts,2); assert(/schema/.test(r.salti));
+  console.log('[PASS] schema failure on preferred model falls through to fallback model');
 
   // Media requests use Google's documented v1beta Interactions endpoint.
   m=make(async()=>success('pagina','gemini-3.5-flash-lite'));

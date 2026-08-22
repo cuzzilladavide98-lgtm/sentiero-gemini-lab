@@ -225,3 +225,9 @@ Nota diagnostica: Lab 9 aveva i campi background/poll/delete nell'adapter ma `re
 
 ### Lab 11 evidence and changes
 Physical Lab 10 diagnostics: Observer hit `gemini-3.7-flash`, 1518 input tokens / 6 output tokens / ~16.7 s, then failed locally as `schema:parse`. Lab 11 removes the unnecessary one-field JSON contract from Observer and makes the remaining structured parser tolerant before schema validation. The LCD video showed that the static `theme-lcd` sky was correct but the live particle river still called OLED `spr()` / `spk()` radial sprites; Lab 11 renders the LCD live river as flat pigment points and keeps OLED unchanged. OCR Max background remains pending a Stanza-available test.
+
+
+### Lab 12 evidence and changes
+Physical Lab 11 confirmed the LCD world no longer hitches, but exposed a semantic regression in the daily ensō: LCD still used the old Carta spiral, so progress/closure no longer matched OLED. Lab 12 removes the spiral path and renders `_ensoTarget` on the same OLED arc geometry using flat pigment only; OLED rendering remains unchanged.
+
+Diagnostics from the same physical session recorded 3/3 successful Gemini API requests, including two live `observer-line` calls and one `observer`. The bench Observer nevertheless exposed a meta fragment, proving HTTP/API success is not equivalent to acceptable product output. Lab 12 corrects Interactions extraction to the final `model_output`, uses the documented array `response_format`, returns Observer to a minimal `{note}` schema, routes Max Observer thinking to low, rejects prompt/meta leakage, and allows schema failure on a preferred model to fall through to the next model. The read-only bench additionally covers the active Seed family. OCR Max background remains time-gated pending.

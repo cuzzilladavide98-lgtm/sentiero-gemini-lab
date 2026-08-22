@@ -477,3 +477,12 @@ Correzioni Lab 10:
 Physical Lab 10 evidence: Observer reached `gemini-3.7-flash` and returned in ~16.7 s, but the client rejected the six-token output as `schema:parse`. The one-field JSON envelope added fragility without adding information: the deterministic engine had already selected the fact; Gemini owned only the wording. Lab 11 removes structured output from Observer and accepts the returned text directly, while keeping a backward-compatible JSON note parser. Structured tasks that genuinely need multiple fields now use `parseLooseJson()` before strict schema validation.
 
 The physical LCD video also confirmed the user's diagnosis: the base LCD sky was pigment-only, but the live star river still reused OLED radial sprites (`spr`/`spk`) and twinkle. Lab 11 keeps the moving river but renders its LCD layer as flat pigment dots, disables pulse/twinkle/nucleus bloom on LCD, lowers the extra particle budget, and keeps all OLED sprite/glow code unchanged.
+
+
+## Lab 12 — 2026-08-22 — LCD ring semantics + Interactions final output + Seed bench
+
+Physical Lab 11 evidence split transport success from product quality. Diagnostics showed three successful Gemini requests (two `observer-line`, one `observer`), but the read-only Observer surfaced a meta fragment (`Wait, does the prompt say…`). This was not a network failure. Two adapter mismatches were corrected: Sentiero had been concatenating every `model_output` step instead of reading the final model output semantics, and structured output still used the older object-shaped `response_format` instead of the current Interactions array shape. Observer is therefore back to a minimal `{note}` schema, with low thinking in Max, final-output extraction, local prompt/meta leakage rejection, and schema fallthrough to the next model when available.
+
+The LCD ring bug was separate and visual: Lab 7 had correctly made the world subtractive but also promoted the old Carta `disegnaFilo()` spiral into the LCD ensō. Lab 12 removes that renderer from the active code. LCD now reads the same `_ensoTarget`, `A0`, `ARCO` and `R` as OLED and draws one flat pigment progress arc. Closed means the same completed arc, not a second inner spiral. OLED seal-wave/spark/breathe ornaments are disabled only in LCD.
+
+The next live Gemini family added to the read-only bench is `seme`: the bench uses the real `seminaCandidate()` and `semeDigest()`, calls `askSeme()` only when production would have a candidate, applies the same `semeFiltro()`, and never persists the result.
