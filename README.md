@@ -29,6 +29,7 @@ node tests/lcd_subtractive_contract.js
 node tests/persistence_contract.js
 node tests/pietra_protocol_contract.js
 node tests/period_peso_contract.js
+node tests/lab20_resilience_contract.js
 python tests/asset_contract.py
 ```
 
@@ -104,3 +105,7 @@ Lab 9 aggiunge `background_ocr_contract.js`, `lcd_smooth_contract.js` e `read_on
 
 - `desiderio_bench_contract.js`: both Gemini models use the same compact `T1..T4/P` wire; the local 3–4/word-count judge remains authoritative.
 - `period_peso_contract.js`: period distillation excludes `peso` days from both diary text and behavioural denominators, fixes newest-first diary selection, and applies a final protocol/quality gate.
+
+### Lab 20
+
+- `lab20_resilience_contract.js`: model-aware thinking, Desire visible-output margin, tolerant-but-validated Desire protocol parsing, bounded structured-Distill recovery, and explicit bench PASS/SKIP/FAIL markers.

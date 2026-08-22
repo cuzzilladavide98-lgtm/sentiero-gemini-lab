@@ -1037,7 +1037,7 @@ function pruneForSpace(state){
 /* ======================================================================
    STATO E UTILITÀ
    ====================================================================== */
-const APP_VERSION='v60S.271.1-gemini-lab.19 · 2026-08-22';
+const APP_VERSION='v60S.271.1-gemini-lab.20 · 2026-08-22';
 
 /* Lab 15: la distillazione multi-campo e stata validata su iPhone con 3.7 diretto.
    Il Seme distingue ora un output vuoto da un errore e lascia che la produzione
@@ -4634,7 +4634,15 @@ async function askDistill(transcript){
 '15. PESO — il campo piu delicato del contratto, e quello dove sbagliare in eccesso costa quanto sbagliare in difetto. Metti "peso":true SOLO se il racconto porta sofferenza grave e reale: un lutto, una malattia seria propria o di una persona vicina, un pensiero di farsi del male o di non esserci piu, violenza o paura in casa, un crollo che non e la stanchezza di una giornata. In tutti gli altri casi "peso":false. NON sono peso e devono restare false: la giornata storta, la rabbia per il lavoro, la stanchezza, lo sfogo, il litigio, il non avere voglia, il sentirsi indietro, la tristezza che passa - sono la materia normale di un diario, e un diario che si allarma a ogni lunedi storto diventa inutilizzabile. Nel dubbio: false. Quando "peso" e true lascia VUOTI "quests", "rituali" e "attriti": da un dolore non nasce un compito. "diario" si compila sempre, come al punto 8, con le parole dell\'utente intatte.\n'+
 'Rispondi ESCLUSIVAMENTE con un oggetto JSON, nessun testo prima o dopo:\n'+
 '{"diario":"...","quests":[{"id":"...","titolo":"...","note":"","quando":"","ora":"","prio":3,"fatto":false}],"rituali":[{"titolo":"...","days":[0],"time":""}],"letture":[{"id":"...","stato":"completata","prova":"...","variante":null,"nuovo_titolo":null}],"menzioni":["id"],"attriti":[{"id":"...","frase":"..."}],"sguardo":{"livello":1,"segnale":""},"peso":false,"non_eseguibile":""}';
-  const res=await aiCall({system:sys,user:(window._semeAttivo?'DOMANDA SEMINATA (il racconto risponde a questa):\n'+window._semeAttivo.testo+'\n\n':'')+'QUEST ESISTENTI:\n'+JSON.stringify(S.quests)+'\n\nTASK GIÀ PIANIFICATE OGGI: '+JSON.stringify(sched)+'\n\nRITUALI ESISTENTI:\n'+JSON.stringify((S.scheduled||[]).map(t=>({id:t.id,titolo:t.titolo,days:t.days,time:t.time})))+'\n\nTRASCRITTO GREZZO ('+todayKey()+'):\n'+transcript,task:'distill',schema:AI_SCHEMAS.distill,maxOutputTokens:1500,reasoning:'medium',timeout:45000,priority:40});
+  const distUser=(window._semeAttivo?'DOMANDA SEMINATA (il racconto risponde a questa):\n'+window._semeAttivo.testo+'\n\n':'')+'QUEST ESISTENTI:\n'+JSON.stringify(S.quests)+'\n\nTASK GIÀ PIANIFICATE OGGI: '+JSON.stringify(sched)+'\n\nRITUALI ESISTENTI:\n'+JSON.stringify((S.scheduled||[]).map(t=>({id:t.id,titolo:t.titolo,days:t.days,time:t.time})))+'\n\nTRASCRITTO GREZZO ('+todayKey()+'):\n'+transcript;
+  let res=await aiCall({system:sys,user:distUser,task:'distill',schema:AI_SCHEMAS.distill,maxOutputTokens:1800,reasoning:'medium',timeout:45000,priority:40});
+  /* Un solo recupero mirato dopo HTTP 200 + schema/incomplete su Flash-Lite. */
+  if(res&&res.err==='schema'&&res.model==='gemini-3.5-flash-lite'){
+    const first=res;
+    const rec=await aiCall({system:sys,user:distUser,task:'distill-recovery',models:['gemini-3.5-flash-lite'],schema:AI_SCHEMAS.distill,maxOutputTokens:3200,reasoning:'minimal',timeout:50000,priority:39});
+    if(rec&&!rec.err){ rec.salti=['schema-recovery',first.salti||'',rec.salti||''].filter(Boolean).join(' ').slice(0,120); res=rec; }
+    else if(rec){ rec.salti=['schema-recovery-fail',first.salti||'',rec.salti||''].filter(Boolean).join(' ').slice(0,120); res=rec; }
+  }
   if(res.err){ const e=res.err;
     if(e==='chiave') throw new Error('AUTH');
     if(e==='limite'||e==='quota') throw new Error('RATE');
@@ -4735,7 +4743,11 @@ function _observerBenchInput(){
   return {ok:true,digest:d};
 }
 function _bancoCard(nome,testo,piede){
-  return '<div class="switchrow" style="display:block"><b>'+escapeHtml(nome)+'</b>'+
+  const t=String(testo||'');
+  const fail=/^(?:errore:|formato non valido|\(errore:|quota temporaneamente)/i.test(t);
+  const skip=/^\(non testat|^\(non applicabile/i.test(t);
+  const mark=fail?'✕ ':skip?'— ':'✓ ';
+  return '<div class="switchrow" style="display:block"><b>'+escapeHtml(mark+nome)+'</b>'+
     '<div style="margin-top:6px">'+escapeHtml(testo)+'</div>'+
     (piede?'<small>'+escapeHtml(piede)+'</small>':'')+'</div>';
 }
@@ -4766,7 +4778,7 @@ async function eseguiBancoVoci(){
     try{
       const de=(S.diary||[]).find(e=>e&&e.testo&&e.peso!==true&&String(e.testo).trim().length>=8);
       if(!de){
-        righe.push(_bancoCard('Distillazione strutturata','(non testata: nessuna voce reale adatta)','nessuna chiamata Gemini'));
+        righe.push(_bancoCard('Distillazione strutturata','(non testato: nessuna voce reale adatta)','nessuna chiamata Gemini'));
       }else{
         const tD=Date.now();
         try{
@@ -4780,13 +4792,13 @@ async function eseguiBancoVoci(){
           }
         }catch(e){ righe.push(_bancoCard('Distillazione strutturata','errore: '+_bancoErrore(e),prof+' · '+(Date.now()-tD)+' ms')); }
       }
-    }catch(_){ righe.push(_bancoCard('Distillazione strutturata','(non testata: materiale non disponibile)','nessuna chiamata Gemini')); }
+    }catch(_){ righe.push(_bancoCard('Distillazione strutturata','(non testato: materiale non disponibile)','nessuna chiamata Gemini')); }
     if(_bancoStopQuota(righe,box,note)) return;
 
     if(note) note.textContent='Provo la Mente Osservatrice sullo stesso fatto che userebbe davvero…';
     const ob=_observerBenchInput();
     if(!ob.ok){
-      righe.push(_bancoCard('Osservatrice','(non testata: '+ob.perche+')','nessuna chiamata Gemini'));
+      righe.push(_bancoCard('Osservatrice','(non testato: '+ob.perche+')','nessuna chiamata Gemini'));
     }else{
       const t0=Date.now();
       try{
@@ -4882,9 +4894,9 @@ async function eseguiBancoVoci(){
     if(note) note.textContent='Controllo se la Montagna chiederebbe davvero una nuova Pietra…';
     try{
       if(!S.desiderio){
-        righe.push(_bancoCard('Pietra','(non testata: nessun desiderio attivo)','nessuna chiamata Gemini'));
+        righe.push(_bancoCard('Pietra','(non testato: nessun desiderio attivo)','nessuna chiamata Gemini'));
       }else if(_pietraViva()){
-        righe.push(_bancoCard('Pietra','(non testata: esiste già una pietra viva; il prodotto non ne chiederebbe un’altra)','nessuna chiamata Gemini'));
+        righe.push(_bancoCard('Pietra','(non testato: esiste già una pietra viva; il prodotto non ne chiederebbe un’altra)','nessuna chiamata Gemini'));
       }else{
         const tP=Date.now();
         try{
@@ -4893,24 +4905,24 @@ async function eseguiBancoVoci(){
           righe.push(_bancoCard('Pietra',tx,prof+' · '+((pr&&pr.model)||'?')+' · '+(Date.now()-tP)+' ms · nessun salvataggio'));
         }catch(e){ righe.push(_bancoCard('Pietra','errore: '+_bancoErrore(e),prof+' · '+(Date.now()-tP)+' ms')); }
       }
-    }catch(_){ righe.push(_bancoCard('Pietra','(non testata: stato non disponibile)','nessuna chiamata Gemini')); }
+    }catch(_){ righe.push(_bancoCard('Pietra','(non testato: stato non disponibile)','nessuna chiamata Gemini')); }
     if(_bancoStopQuota(righe,box,note)) return;
 
     if(note) note.textContent='Controllo se esiste una Sfida che il motore proporrebbe davvero…';
     try{
       const sf=sfidaCandidate(S,todayKey());
       if(!sf){
-        righe.push(_bancoCard('Sfida','(non testata: nessun rituale è maturo per essere alzato)','nessuna chiamata Gemini'));
+        righe.push(_bancoCard('Sfida','(non testato: nessun rituale è maturo per essere alzato)','nessuna chiamata Gemini'));
       }else if(sf.tipo!=='assaggio'){
-        righe.push(_bancoCard('Sfida','(non testata: lo stato corrente richiede una decisione locale, non una nuova frase)','nessuna chiamata Gemini'));
+        righe.push(_bancoCard('Sfida','(non testato: lo stato corrente richiede una decisione locale, non una nuova frase)','nessuna chiamata Gemini'));
       }else if(sf.forma){
-        righe.push(_bancoCard('Sfida','(non testata: la forma alzata esiste già)','nessuna chiamata Gemini'));
+        righe.push(_bancoCard('Sfida','(non testato: la forma alzata esiste già)','nessuna chiamata Gemini'));
       }else{
         const tF=Date.now();
         try{ const fx=await askSfida(sf.id); righe.push(_bancoCard('Sfida',fx,prof+' · modello in Diagnostica · '+(Date.now()-tF)+' ms · nessun salvataggio')); }
         catch(e){ righe.push(_bancoCard('Sfida','errore: '+_bancoErrore(e),prof+' · '+(Date.now()-tF)+' ms')); }
       }
-    }catch(_){ righe.push(_bancoCard('Sfida','(non testata: candidatura non disponibile)','nessuna chiamata Gemini')); }
+    }catch(_){ righe.push(_bancoCard('Sfida','(non testato: candidatura non disponibile)','nessuna chiamata Gemini')); }
     if(_bancoStopQuota(righe,box,note)) return;
 
     /* Lab 17 — Capitolo: altra famiglia reale, senza inventare un mese.
@@ -7434,6 +7446,17 @@ function _aiThinkingFor(model,requested){
   if(model==='gemini-3.7-flash'&&r==='minimal') r='low';
   return r;
 }
+/* Lab 20 — il livello di pensiero dipende anche DAL MODELLO che sta facendo il
+   mestiere. In Max, il vecchio override applicava al fallback Flash-Lite la
+   profondità pensata per 3.7. Sul Desiderio fisico questo ha consumato quasi
+   tutto il piccolo budget prima del testo visibile. */
+function _aiThinkingForTask(model,task,requested){
+  let r=_aiProfileReasoning(task,requested);
+  if(task==='desiderio') r=(model==='gemini-3.5-flash-lite')?'minimal':'low';
+  else if(task==='distill'&&model==='gemini-3.5-flash-lite') r='medium';
+  else if(task==='distill-recovery'&&model==='gemini-3.5-flash-lite') r='minimal';
+  return _aiThinkingFor(model,r);
+}
 function _geminiStructuredJson(text){
   let raw=String(text||'').trim().replace(/^```(?:json)?\s*/i,'').replace(/```$/,'').trim();
   if(!raw) return null;
@@ -7556,7 +7579,7 @@ function _geminiBody(opt,model,task,store){
   if(opt.system) body.system_instruction=String(opt.system);
   const gc={};
   if(Number.isFinite(opt.maxOutputTokens)) gc.max_output_tokens=Math.max(1,Math.round(opt.maxOutputTokens));
-  { const tl=_aiThinkingFor(model,_aiProfileReasoning(task,opt.reasoning)); if(tl) gc.thinking_level=tl; }
+  { const tl=_aiThinkingForTask(model,task,opt.reasoning); if(tl) gc.thinking_level=tl; }
   if(Object.keys(gc).length) body.generation_config=gc;
   if(opt.schema) body.response_format={type:'text',mime_type:'application/json',schema:opt.schema};
   return body;
@@ -8841,12 +8864,19 @@ function _desiderioPayloadOk(out){
   return c.length>=3&&c.length<=4&&c.every(x=>_nParole(x)<=8)&&!!p&&_nParole(p)<=9;
 }
 function _desiderioLiteParse(txt){
-  const righe=String(txt||'').split(/\r?\n/).map(x=>x.trim()).filter(Boolean);
+  let raw=String(txt||'').trim(); if(!raw) return null;
+  try{ const j=_geminiStructuredJson(raw); if(j&&_desiderioPayloadOk(j)) return {cresta:j.cresta.map(x=>String(x).trim()),pietra:String(j.pietra).trim()}; }catch(_){}
+  raw=raw.replace(/^```(?:text|txt)?\s*/i,'').replace(/```$/,'').trim();
+  raw=raw.replace(/^[•*\-]\s*/gm,'')
+         .replace(/\s*;\s*(?=(?:T[1-4]|P(?:IETRA)?)\s*[:.\-)])/gi,'\n')
+         .replace(/\s+(?=(?:T[1-4]|P(?:IETRA)?)\s*[:.\-)])/gi,'\n');
+  const righe=raw.split(/\r?\n/).map(x=>x.trim()).filter(Boolean);
   const cresta=[], seen=new Set(); let pietra='';
   for(const r of righe){
-    let m=r.match(/^T([1-4])\s*:\s*(.+)$/i);
+    let m=r.match(/^T([1-4])\s*(?::|\-|\.|\))\s*(.+)$/i);
     if(m){ const n=Number(m[1]); if(seen.has(n)) return null; seen.add(n); cresta.push({n:n,t:m[2].trim()}); continue; }
-    m=r.match(/^P(?:IETRA)?\s*:\s*(.+)$/i); if(m){ if(pietra) return null; pietra=m[1].trim(); continue; }
+    m=r.match(/^P(?:IETRA)?\s*(?::|\-|\.|\))\s*(.+)$/i);
+    if(m){ if(pietra) return null; pietra=m[1].trim(); continue; }
     return null;
   }
   cresta.sort((a,b)=>a.n-b.n);
@@ -8863,7 +8893,7 @@ async function askDesiderioResult(testo,ostacolo){
     const is37=model==='gemini-3.7-flash';
     const res=await aiCall({system:DESIDERIO_WIRE_SYS,
       user:'DATI (JSON):\n'+JSON.stringify({desiderio:des,ostacolo:ost}),
-      task:'desiderio',models:[model],maxOutputTokens:260,reasoning:is37?'low':'minimal',timeout:is37?40000:30000,priority:20});
+      task:'desiderio',models:[model],maxOutputTokens:900,reasoning:is37?'low':'minimal',timeout:is37?40000:30000,priority:20});
     if(!res.err){
       const out=_desiderioLiteParse(res.text);
       if(out) return {out:out,model:res.model||model,tin:res.tin||0,tout:res.tout||0,thought:res.thought||0,

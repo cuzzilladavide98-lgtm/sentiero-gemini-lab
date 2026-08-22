@@ -2,7 +2,7 @@
 
 ## 1. Executive summary
 
-Current review milestone: `v60S.271.1-gemini-lab.19 · 2026-08-22`. This is an experimental migration branch of Sentiero from Anthropic + two local ML/LLM experiments to Google Gemini, while preserving Sentiero's deterministic offline engine. The branch introduces a provider-neutral AI layer, structured-output contracts, Gemini multimodal OCR, explicit quota/error handling, secret separation, LAB storage/cache isolation, and a hardened `peso` boundary.
+Current review milestone: `v60S.271.1-gemini-lab.20 · 2026-08-22`. This is an experimental migration branch of Sentiero from Anthropic + two local ML/LLM experiments to Google Gemini, while preserving Sentiero's deterministic offline engine. The branch introduces a provider-neutral AI layer, structured-output contracts, Gemini multimodal OCR, explicit quota/error handling, secret separation, LAB storage/cache isolation, and a hardened `peso` boundary.
 
 ## 2. Baseline
 
@@ -274,3 +274,8 @@ Physical Lab 17 evidence validated the quota-governor's critical behavior: 3.7 r
 Physical Lab 18 result closes Desire at the product level: Flash-Lite `T1..T4/P` produced a valid crest/stone. 3.7 structured ended `incomplete/schema:parse` again in the same run. Lab 19 removes that known-fragile structured Desire attempt: both models use the compact tagged-line protocol, then `_desiderioPayloadOk()` remains the authority over 3–4 crest items and word ceilings. Distill remains canonical JSON Schema and already has a physical 3.7 PASS.
 
 A separate safety fix hardens `observer-distill`: `buildPeriodPackage()` removes all `peso` dates before calculating scheduled denominators or selecting diary excerpts; it selects the newest six safe diary entries and does not expose global streak/last-seal metrics. `observerDistillVeto()` blocks protocol/meta leakage before any generated period text can be shown or saved.
+
+
+## Lab 20 delta for reviewer
+
+Physical Lab 19 diagnostics show the UI's many cards were mostly closed gates, not API failures. Two real issues were isolated. First, Desire's 260-token cap was nearly saturated by thinking on Flash-Lite (roughly 247/250 thought tokens plus only 9/6 visible tokens), so the T1..T4/P response was truncated before the local parser could validate it. Lab 20 sets Desire reasoning per actual model and raises visible-output margin to 900. Second, structured Distill fell to Flash-Lite while 3.7 was cooling after a 429 and returned HTTP-200 `incomplete`; Lab 20 gives Flash-Lite medium thinking on the normal call and permits one minimal-thinking/3200-token schema recovery, then falls back to the existing deterministic local proposal engine. The lab UI now marks successful, failed, and gate-not-applicable cards explicitly.

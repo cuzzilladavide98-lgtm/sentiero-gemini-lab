@@ -2,7 +2,7 @@
 
 Date: 2026-08-22  
 Baseline: `v60S.271.1 · 2026-08-20`  
-LAB: `v60S.271.1-gemini-lab.19 · 2026-08-22`
+LAB: `v60S.271.1-gemini-lab.20 · 2026-08-22`
 
 ## Automated tests executed
 
@@ -36,7 +36,7 @@ Result: same-device export/import leaves the Gemini key in place while the expor
 
 ### 6. PWA cache isolation — PASS
 
-LAB uses cache generation `sentiero-gemini-lab-271-19`; activation deletes only LAB-prefixed caches; static lookup is scoped to the LAB cache; Gemini API traffic bypasses the service worker.
+LAB uses cache generation `sentiero-gemini-lab-271-20`; activation deletes only LAB-prefixed caches; static lookup is scoped to the LAB cache; Gemini API traffic bypasses the service worker.
 
 ### 7. Gemini adapter/contracts — PASS
 
@@ -332,3 +332,10 @@ Physical checks still pending: Desire Lab 18, OCR Max background, LCD partial ri
 - observer-distill strips protocol artifacts and passes a local quality gate before display/save.
 
 Physical PENDING: observer-distill quality on the now-safe package, OCR Max background in the evening Stanza, LCD partial-ring progression on the next open day, Fruit on the next eligible safe prior day, and gate-dependent Sussurro/Pietra/Sfida/Capitolo.
+
+
+## Lab 20 additions
+
+- Physical Lab 19 diagnostics classified: one 3.7 429/cooldown, Desire protocol starvation, and one Flash-Lite structured Distill `incomplete`; gate-dependent `non testato` cards are not failures.
+- New contracts verify model-aware thinking, Desire output budget/parser, and the single bounded Distill recovery.
+- Laboratory result cards now distinguish success, real failure and temporarily non-applicable gates.

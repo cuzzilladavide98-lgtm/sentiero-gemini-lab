@@ -575,3 +575,8 @@ The Desiderio schema experiment remains **PENDING**: Lab 16 did not test it beca
 - Hardened period distillation: peso dates are removed from diary text and behavioral denominators; global streak/seal metrics are omitted; newest safe diary entries are selected correctly.
 - Added a final local quality/protocol gate to observer-distill.
 - Added `period_peso_contract.js` and updated Desire/structured/single-value contracts.
+
+
+## 2026-08-22 — Lab 20
+
+Physical Lab 19 diagnostics separated two real failures from several correctly gated/non-applicable benches. Desire fallback calls returned 247/250 thinking tokens but only 9/6 visible tokens under a 260-token output cap: the protocol was being starved by reasoning. Lab 20 makes thinking model-aware (3.7 Desire=low, Flash-Lite Desire=minimal), raises Desire output margin to 900, and makes the line parser tolerant only to typographic variants while preserving the local 3–4-stage/word-count judge. Distill Flash-Lite in Max no longer inherits 3.7's high thinking; a single schema-recovery pass (minimal thinking, larger output margin) is allowed only after an HTTP-200 schema/incomplete failure, then the existing deterministic local fallback remains authoritative. Bench cards now visibly distinguish PASS, real FAIL and gate-not-applicable states.

@@ -1,4 +1,4 @@
-# Known Issues — Gemini Lab 19
+# Known Issues — Gemini Lab 20
 
 ## RESOLVED — Baseline static assets
 
@@ -106,7 +106,7 @@ Google applies rate limits per project/tier and exposes current limits in AI Stu
 ## Lab 13 — aperti
 
 - **Progressione intermedia cerchio LCD:** la geometria chiusa è passata sul telefono reale; l'incremento durante un nuovo giorno non è ancora stato osservato fisicamente perché il 22 agosto il cerchio era già sigillato. Retest previsto al primo completamento del giorno successivo.
-- **Structured output 3.7 multi-field:** il guasto `schema:parse` è stato eliminato dai task monofield, ma deve ancora essere caratterizzato sui task che hanno davvero bisogno di JSON (`distill`, `desiderio`, `pietra`). La diagnostica Lab 13 registra una forma tecnica sicura se ricapita.
+- **Structured output multi-field:** Distill has a physical 3.7 PASS; Desire and Pietra no longer require JSON envelopes because their semantic payloads are smaller. Flash-Lite Distill can still occasionally end `incomplete`; Lab 20 adds one bounded recovery before deterministic local fallback. La diagnostica Lab 13 registra una forma tecnica sicura se ricapita.
 - **OCR Max background:** ancora PENDING fino a una Stanza realmente disponibile; nessuna modifica al percorso background in Lab 13.
 - **Frutto:** il 22 agosto il test era impossibile perché il giorno precedente era vuoto. Dopo le attività reali del 22, il primo test significativo sarà il mattino seguente.
 
@@ -149,3 +149,10 @@ Pending physical check: rerun the same `Mangiare` / `La voglia di essere asciutt
 Physical Lab 18 evidence: the Desire feature produced a valid 3-step crest + first stone through `gemini-3.5-flash-lite` using the compact line protocol. The preceding 3.7 structured attempt again ended `incomplete/schema:parse`. Lab 19 therefore removes structured output from Desire entirely: both models use the same compact wire and converge through the strict local domain validator. This avoids one known-fragile call in Max while preserving 3.7-first routing.
 
 Period distillation now excludes every `peso` day from diary text and behavioral denominators and no longer sends global streak/last-seal fields that could indirectly encode a suspended grief day. Physical quality of `observer-distill` remains pending.
+
+
+## Lab 20 observations
+
+- Lab 19 physical diagnostics: the many `non testato` cards were not failures; only Desire wire parsing and a Flash-Lite structured Distill fallback failed.
+- Desire truncation had a measurable budget signature (roughly 250 thought tokens plus only 6–9 visible tokens under a 260-token cap). Lab 20 raises the cap and lowers Flash-Lite thinking for this task. Physical retest pending.
+- Structured Distill on Flash-Lite can occasionally return an `incomplete` Interaction. Lab 20 adds one bounded schema-recovery call; if it still fails, Sentiero saves the diary and uses its deterministic local proposal engine rather than accepting partial JSON.

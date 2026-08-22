@@ -1,6 +1,6 @@
 # Sentiero Gemini Lab — Architecture
 
-Current LAB build: `v60S.271.1-gemini-lab.19 · 2026-08-22`.
+Current LAB build: `v60S.271.1-gemini-lab.20 · 2026-08-22`.
 
 ## Baseline
 
@@ -307,3 +307,8 @@ The provider-neutral boundary remains intact: domain code still receives validat
 Repeated physical evidence separated two jobs that looked similar on paper. `distill` genuinely benefits from JSON Schema because it returns many independent fields and has passed on 3.7. `desiderio` needs only an ordered crest and one stone; its structured transport repeatedly ended incomplete while the compact line wire completed and passed local validation. Lab 19 therefore makes `T1..T4/P` the canonical Desire transport on every model. The provider still chooses wording/reasoning; the client reconstructs and validates the domain object.
 
 The same principle is applied to reflection safety: `buildPeriodPackage()` is now a data-boundary function. Dates containing `peso:true` are removed before behavioral ratios or diary excerpts are built, and global streak/seal metrics are omitted from that package. The model never receives a performance-shaped shadow of a suspended grief day.
+
+
+### Lab 20 — model-aware reasoning and bounded recovery
+
+Thinking is no longer selected only from the UI profile. The adapter also accounts for the actual serving model: a Flash-Lite fallback must not inherit a reasoning depth chosen for 3.7 when that would consume the visible output budget. Desire uses low on 3.7 and minimal on Flash-Lite. Structured Distill uses high on 3.7 and medium on Flash-Lite; after an HTTP-200 structured `incomplete` from Flash-Lite, one and only one recovery pass uses minimal thinking plus a larger output margin. Failure after that returns to the deterministic local path.

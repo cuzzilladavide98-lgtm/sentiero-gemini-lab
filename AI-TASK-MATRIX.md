@@ -1,6 +1,6 @@
 # Sentiero Gemini Lab — AI task matrix
 
-Build: `v60S.271.1-gemini-lab.19`
+Build: `v60S.271.1-gemini-lab.20`
 
 Questa mappa descrive le chiamate vive del runtime. Il dominio continua a funzionare senza Gemini; le righe sotto sono arricchimenti generativi o trasformazioni che hanno un fallback/uscita sicura.
 
@@ -112,3 +112,9 @@ Every task in the table shares the same adapter-level governor. A `429` cools th
 - `buildPeriodPackage()` sospende completamente i giorni `peso`: non entrano nel testo, nei giorni attivi, nei denominatori di costanza o nelle metriche globali di streak/sigillo.
 - Il diario del periodo e newest-first e prende le sei voci sicure piu recenti (`slice(0,6)`), correggendo il vecchio `slice(-6)` che prendeva le piu antiche.
 - `observer-distill` passa da un giudice finale locale contro protocollo/meta-output prima di essere mostrato o salvato. Il banco usa lo stesso pacchetto sicuro della produzione, senza una regola parallela.
+
+
+## Lab 20 routing note
+
+- `desiderio`: compact T1..T4/P on both models; 3.7 low thinking, Flash-Lite minimal; 900 max output tokens so thinking cannot starve the visible protocol.
+- `distill`: structured JSON remains canonical; 3.7 high thinking, Flash-Lite medium. A single Flash-Lite `distill-recovery` call is allowed only after schema/incomplete, with minimal thinking and 3200 max output tokens. The deterministic local engine remains the final fallback.

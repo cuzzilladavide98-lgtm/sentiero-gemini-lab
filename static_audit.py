@@ -27,7 +27,7 @@ REQUIRED_INDEX=[
     "_geminiBody(opt,model,task,true)",
 ]
 REQUIRED_SW=[
-    "sentiero-gemini-lab-271-19",
+    "sentiero-gemini-lab-271-20",
     "LAB_CACHE_PREFIX",
     "generativelanguage.googleapis.com",
 ]
