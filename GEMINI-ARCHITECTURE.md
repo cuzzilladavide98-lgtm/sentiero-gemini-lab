@@ -1,6 +1,6 @@
 # Sentiero Gemini Lab — Architecture
 
-Current LAB build: `v60S.271.1-gemini-lab.15 · 2026-08-22`.
+Current LAB build: `v60S.271.1-gemini-lab.16 · 2026-08-22`.
 
 ## Baseline
 
@@ -270,3 +270,4 @@ La distillazione multi-field è ora fisicamente validata con `gemini-3.7-flash`,
 Il laboratorio usa esclusivamente la fase 1. Questo rende possibile provare un **desiderio reale** senza costruire dati sintetici e senza contaminare lo stato del prodotto.
 
 Per `Seme`, un'interazione HTTP 200 con testo vuoto non è più elevata a errore. La semantica di prodotto era già resiliente: assenza di domanda generativa → vivaio deterministico locale. Lab 15 rende il banco coerente con questa realtà.
+\n\n## Lab 16 — schema wire semplice, semantica locale severa\n\nIl fallimento fisico Lab 15 del Desiderio non era rete: 3.7 e Flash-Lite hanno entrambi restituito HTTP/API success ma testo structured tronco. La Distillazione multi-campo, più grande, aveva già passato direttamente su 3.7; quindi Lab 16 non smonta lo structured output. Riduce soltanto il contratto **trasmesso**: `cresta` resta array di stringhe ma senza `minItems/maxItems` sul wire schema.\n\nLa legge di prodotto non si indebolisce: `_desiderioPayloadOk()` accetta solo 3–4 tappe non vuote e una `pietra` non vuota. In altre parole: **schema remoto più semplice, validazione locale più severa**. Questo mantiene Google come generatore e Sentiero come autorità sullo stato.\n\nIl banco delle altre voci include anche `Capitolo`, ma solo attraverso il gate reale dei mesi candidati. Nessuna simulazione di rollover mensile viene inserita nello stato.\n

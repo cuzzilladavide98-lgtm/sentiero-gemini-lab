@@ -1,8 +1,17 @@
 const fs=require('fs'),assert=require('assert'),path=require('path');
 const h=fs.readFileSync(path.join(__dirname,'..','index.html'),'utf8');
 function section(a,b){const i=h.indexOf(a),j=h.indexOf(b,i);assert(i>0&&j>i,`missing section ${a}`);return h.slice(i,j);}
+const schema=section('const AI_SCHEMAS={','async function askDistill(transcript)');
+const dm=schema.match(/desiderio:\{type:'object'[\s\S]*?required:\['cresta','pietra'\]\}/);
+assert(dm,'Desiderio schema missing');
+assert(!/minItems|maxItems/.test(dm[0]),'wire Desiderio schema must not use minItems/maxItems after Lab15 physical truncation');
+assert(dm[0].includes("description:'Esattamente 3 o 4 tappe grandi, in ordine.'"),'wire schema should preserve 3..4 guidance descriptively');
+const val=section('function _desiderioPayloadOk(out)','async function askDesiderioResult(testo,ostacolo)');
+assert(val.includes('c.length>=3&&c.length<=4&&!!p'),'local validator must enforce 3..4 crest items and non-empty first stone');
 const ask=section('async function askDesiderioResult(testo,ostacolo)','async function esprimiDesiderio(testo,ostacolo)');
 assert(ask.includes("task:'desiderio'")&&ask.includes('schema:AI_SCHEMAS.desiderio'),'Desiderio bench must call the production structured task');
+assert(ask.includes('maxOutputTokens:600'),'Desiderio output budget must leave margin for structured completion');
+assert(ask.includes('_desiderioPayloadOk(out)'),'production request helper must apply stricter local semantic validation');
 assert(!/S\.desiderio\s*=|S\.quests\s*\.|save\(\)|addDiary\(/.test(ask),'pure Desiderio request helper must not mutate product state');
 const prod=section('async function esprimiDesiderio(testo,ostacolo)','async function askPietraResult()');
 assert(prod.includes('askDesiderioResult(testo,ostacolo)'),'production Desiderio must reuse the exact tested request helper');
@@ -14,4 +23,4 @@ assert(h.includes('id="banco-desiderio-txt"')&&h.includes('id="banco-desiderio-o
 const seed=section('async function askSemeResult(cand)','function semeScrivi');
 assert(seed.includes('silenzio:!t'),'empty successful Seed response must be represented as silence, not transport failure');
 assert(!seed.includes("throw new Error('vuoto')"),'empty Seed output must not be mislabeled as an error');
-console.log('PASS: Desiderio uses a read-only production-identical structured helper; empty Seed output degrades to local vivaio');
+console.log('PASS: Desire wire schema is simplified, local 3..4 invariant remains strict, and read-only bench reuses production');

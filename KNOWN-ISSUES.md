@@ -128,3 +128,4 @@ Google applies rate limits per project/tier and exposes current limits in AI Stu
 - **PENDING / GATE-DEPENDENT — Pietra, Sfida, Sussurro:** nessun test sintetico; aspettano condizioni reali.
 - **PENDING — OCR Max background:** richiede Stanza disponibile e test fisico.
 - **PENDING — LCD ring increment:** chiusura PASS; andamento intermedio da osservare in una giornata non già sigillata.
+\n\n## Lab 16 — aperti / chiusi\n\n- **Desiderio structured Lab 15:** FAIL fisico. 3.7 e Flash-Lite hanno entrambi prodotto JSON tronco con lo schema 3..4 sul wire.\n- **Desiderio Lab 16:** PENDING fisico. Wire schema semplificato; vincolo 3–4 mantenuto localmente.\n- **Capitolo read-only:** PENDING / gate-dependent. Parte solo se esiste davvero un mese arretrato non rilegato.\n- **OCR Max background:** ancora PENDING, da testare nella Stanza serale.\n- **LCD incrementale 0→parziale→chiuso:** PENDING fino a giornata nuova.\n

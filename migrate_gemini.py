@@ -154,7 +154,7 @@ const AI_SCHEMAS={
   },required:['diario','quests','rituali','letture','menzioni','attriti','sguardo','peso','non_eseguibile']},
   fruit:{type:'object',additionalProperties:false,properties:{frutto:{type:'string'}},required:['frutto']},
   observer:{type:'object',additionalProperties:false,properties:{note:{type:'string'},detectedPatterns:{type:'array',items:{type:'string'}},summary:{type:'string'}},required:['note','detectedPatterns','summary']},
-  desiderio:{type:'object',additionalProperties:false,properties:{cresta:{type:'array',items:{type:'string'},minItems:3,maxItems:4},pietra:{type:'string'}},required:['cresta','pietra']},
+  desiderio:{type:'object',additionalProperties:false,properties:{cresta:{type:'array',description:'Esattamente 3 o 4 tappe grandi, in ordine.',items:{type:'string'}},pietra:{type:'string',description:'Una sola prima azione fisica e concreta.'}},required:['cresta','pietra']},
   pietra:{type:'object',additionalProperties:false,properties:{pietra:{type:'string'},compiuto:{type:'boolean'}}},
   sfida:{type:'object',additionalProperties:false,properties:{sfida:{type:'string'}},required:['sfida']},
   seme:{type:'object',additionalProperties:false,properties:{seme:{type:'string'}},required:['seme']},
@@ -177,7 +177,7 @@ s=s.replace("assistantPrefix:'{',max_tokens:700,temperature:0.55,timeout:45000",
 s=s.replace("user:[{type:'image',source:{type:'base64',media_type:m[1],data:m[2]}},\n          {type:'text',text:'Trascrivi questa pagina.'}],\n    max_tokens:4000, temperature:0, timeout:60000, signal:segnale||undefined",
             "user:[{type:'image',mime_type:m[1],data:m[2]},\n          {type:'text',text:'Trascrivi questa pagina.'}],\n    task:'ocr',maxOutputTokens:4000,reasoning:'low',timeout:60000,priority:40,signal:segnale||undefined")
 s=s.replace("max_tokens:2800,thinking:2000,effort:SUSSURRO_EFFORT,timeout:45000,signal:segnale||undefined", "task:'observer-line',maxOutputTokens:600,reasoning:'low',timeout:45000,priority:5,signal:segnale||undefined")
-s=s.replace("assistantPrefix:'{',max_tokens:400,temperature:0.4,timeout:45000", "task:'desiderio',schema:AI_SCHEMAS.desiderio,maxOutputTokens:400,reasoning:'medium',timeout:45000,priority:20")
+s=s.replace("assistantPrefix:'{',max_tokens:400,temperature:0.4,timeout:45000", "task:'desiderio',schema:AI_SCHEMAS.desiderio,maxOutputTokens:600,reasoning:'medium',timeout:45000,priority:20")
 s=s.replace("assistantPrefix:'{',max_tokens:200,temperature:0.4,timeout:45000", "task:'pietra',schema:AI_SCHEMAS.pietra,maxOutputTokens:200,reasoning:'low',timeout:45000,priority:15")
 s=s.replace("max_tokens:600,temperature:0.7,timeout:45000", "task:'observer-distill',maxOutputTokens:600,reasoning:'medium',timeout:45000,priority:30")
 s=s.replace("assistantPrefix:'{',max_tokens:100,temperature:0.5,timeout:20000", "task:'sfida',schema:AI_SCHEMAS.sfida,maxOutputTokens:100,reasoning:'minimal',timeout:20000,priority:10")

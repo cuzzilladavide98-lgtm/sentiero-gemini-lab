@@ -1037,7 +1037,7 @@ function pruneForSpace(state){
 /* ======================================================================
    STATO E UTILITÀ
    ====================================================================== */
-const APP_VERSION='v60S.271.1-gemini-lab.15 · 2026-08-22';
+const APP_VERSION='v60S.271.1-gemini-lab.16 · 2026-08-22';
 
 /* Lab 15: la distillazione multi-campo e stata validata su iPhone con 3.7 diretto.
    Il Seme distingue ora un output vuoto da un errore e lascia che la produzione
@@ -4598,7 +4598,7 @@ const AI_SCHEMAS={
   },required:['diario','quests','rituali','letture','menzioni','attriti','sguardo','peso','non_eseguibile']},
   fruit:{type:'object',additionalProperties:false,properties:{frutto:{type:'string'}},required:['frutto']},
   observer:{type:'object',additionalProperties:false,properties:{note:{type:'string'}},required:['note']},
-  desiderio:{type:'object',additionalProperties:false,properties:{cresta:{type:'array',items:{type:'string'},minItems:3,maxItems:4},pietra:{type:'string'}},required:['cresta','pietra']},
+  desiderio:{type:'object',additionalProperties:false,properties:{cresta:{type:'array',description:'Esattamente 3 o 4 tappe grandi, in ordine.',items:{type:'string'}},pietra:{type:'string',description:'Una sola prima azione fisica e concreta.'}},required:['cresta','pietra']},
   pietra:{type:'object',additionalProperties:false,properties:{pietra:{type:'string'},compiuto:{type:'boolean'}}},
   sfida:{type:'object',additionalProperties:false,properties:{sfida:{type:'string'}},required:['sfida']},
   seme:{type:'object',additionalProperties:false,properties:{seme:{type:'string'}},required:['seme']},
@@ -4889,6 +4889,20 @@ async function eseguiBancoVoci(){
         catch(e){ righe.push(_bancoCard('Sfida','errore: '+String((e&&e.message)||e),prof+' · '+(Date.now()-tF)+' ms')); }
       }
     }catch(_){ righe.push(_bancoCard('Sfida','(non testata: candidatura non disponibile)','nessuna chiamata Gemini')); }
+
+    /* Lab 16 — Capitolo: altra famiglia reale, senza inventare un mese.
+       Usa solo un mese che il prodotto stesso considererebbe da rilegare e non
+       salva ne capitolo ne ensō. Se non esiste, il gate resta chiuso. */
+    try{
+      const cand=capitoloCandidati(S,todayKey().slice(0,7));
+      if(!cand.length){
+        righe.push(_bancoCard('Capitolo','(non testato: nessun mese reale da rilegare)','nessuna chiamata Gemini'));
+      }else{
+        const mese=cand[cand.length-1], f=capitoloFotografia(S,mese), tC=Date.now();
+        try{ const cx=await askCapitolo(f,mese); righe.push(_bancoCard('Capitolo',cx,prof+' · modello in Diagnostica · '+(Date.now()-tC)+' ms · nessun salvataggio')); }
+        catch(e){ righe.push(_bancoCard('Capitolo','errore: '+String((e&&e.message)||e),prof+' · '+(Date.now()-tC)+' ms')); }
+      }
+    }catch(_){ righe.push(_bancoCard('Capitolo','(non testato: candidatura non disponibile)','nessuna chiamata Gemini')); }
 
     if(box) box.innerHTML=righe.join('');
     if(note) note.textContent='Prova finita. Nessun risultato è stato salvato; la Diagnostica conserva soltanto metadati tecnici.';
@@ -7408,7 +7422,8 @@ function _geminiSafeShape(data,text){
       for(const c of st.content||[]){ if(!c) continue; const t=String(c.type||'?').slice(0,8); if(types.indexOf(t)<0) types.push(t); if(c.type==='text'&&typeof c.text==='string') txt++; }
     }
     const raw=String(text||'').trim();
-    return 'm'+mo+'t'+txt+'c'+types.join('.')+'n'+raw.length+'j'+(/^[\[{]/.test(raw)?1:0)+(/[\]}]$/.test(raw)?1:0);
+    const st=String((data&&data.status)||'').slice(0,12).replace(/[^a-z_]/gi,'');
+    return 'm'+mo+'t'+txt+'c'+types.join('.')+'n'+raw.length+'j'+(/^[\[{]/.test(raw)?1:0)+(/[\]}]$/.test(raw)?1:0)+(st?('s'+st):'');
   }catch(_){ return 'shape?'; }
 }
 function _geminiLog(task,res){
@@ -8701,7 +8716,7 @@ function regCantiere(tipo,dati){
    giorno. Spostata una pietra, il Motore posa la successiva. Niente percentuali: una
    montagna non sa quante pietre contiene - conta solo quante ne hai spostate. ══ */
 const DESIDERIO_SYS=
-"Sei la voce di Sentiero. La persona ha espresso un desiderio grande - una montagna - e ha nominato cio che finora l'ha fermata. Due compiti. CRESTA: da 3 a 4 tappe grandi, in ordine, massimo 8 parole ciascuna, concrete, niente gergo da coach. PRIMA PIETRA: una sola azione fisica e concreta, compibile in meno di un giorno, massimo 9 parole, che tenga conto dell'ostacolo nominato - il primo movimento reale, cosi piccolo che rifiutarlo costi piu che farlo. Italiano. Rispondi SOLO con JSON: {\"cresta\":[\"...\"],\"pietra\":\"...\"}";
+"Sei la voce di Sentiero. La persona ha espresso un desiderio grande - una montagna - e ha nominato cio che finora l'ha fermata. Due compiti. CRESTA: da 3 a 4 tappe grandi, in ordine, massimo 8 parole ciascuna, concrete, niente gergo da coach. PRIMA PIETRA: una sola azione fisica e concreta, compibile in meno di un giorno, massimo 9 parole, che tenga conto dell'ostacolo nominato - il primo movimento reale, cosi piccolo che rifiutarlo costi piu che farlo. Italiano. Compila soltanto i campi dello schema strutturato richiesto: nessuna premessa, nessuna spiegazione.";
 const PIETRA_SYS=
 "Sei la voce di Sentiero. La persona muove una montagna spostando una pietra alla volta. Ricevi desiderio, ostacolo storico, cresta e pietre gia spostate. Un compito: la PROSSIMA pietra - una sola azione fisica e concreta, meno di un giorno, massimo 9 parole, il passo successivo naturale lungo la cresta, mai una pietra gia spostata. Italiano. Se e onesto dire che la montagna e mossa, rispondi {\"compiuto\":true}. Altrimenti SOLO {\"pietra\":\"...\"}";
 function _desJson(txt){
@@ -8713,15 +8728,26 @@ function _pietraViva(){
   if(!S.desiderio) return null;
   return (S.quests||[]).find(q=>q&&!q.fatto&&q.monte===S.desiderio.id)||null;
 }
+function _desiderioPayloadOk(out){
+  if(!out||typeof out!=='object'||Array.isArray(out)) return false;
+  const c=Array.isArray(out.cresta)?out.cresta.map(x=>String(x||'').trim()).filter(Boolean):[];
+  const p=String(out.pietra||'').trim();
+  /* Lab 16 — il vincolo 3..4 resta una legge di Sentiero, ma non viene piu
+     affidato a minItems/maxItems del wire schema. La documentazione li supporta,
+     ma il test fisico Lab 15 ha prodotto JSON troncato su ENTRAMBI i modelli
+     proprio nello schema che li usava, mentre Distill strutturato passava.
+     Il backend riceve uno schema semplice; la giuria locale resta piu severa. */
+  return c.length>=3&&c.length<=4&&!!p;
+}
 async function askDesiderioResult(testo,ostacolo){
   const des=clampStr(String(testo||'').trim(),240), ost=clampStr(String(ostacolo||'').trim(),240);
   if(!des||!ost) throw new Error('mancano dati');
   const res=await aiCall({system:DESIDERIO_SYS,
     user:'DATI (JSON):\n'+JSON.stringify({desiderio:des,ostacolo:ost}),
-    task:'desiderio',schema:AI_SCHEMAS.desiderio,maxOutputTokens:400,reasoning:'medium',timeout:45000,priority:20});
+    task:'desiderio',schema:AI_SCHEMAS.desiderio,maxOutputTokens:600,reasoning:'medium',timeout:45000,priority:20});
   if(res.err) throw new Error(res.err);
   const out=(res&&res.json)||_desJson(res&&res.text);
-  if(!out||!out.pietra||!Array.isArray(out.cresta)||out.cresta.length<3) throw new Error('schema');
+  if(!_desiderioPayloadOk(out)) throw new Error('schema');
   return {out:out,model:res.model||'',tin:res.tin||0,tout:res.tout||0,thought:res.thought||0,salti:res.salti||''};
 }
 async function esprimiDesiderio(testo,ostacolo){

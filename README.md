@@ -21,6 +21,7 @@ node tests/observer_schema_contract.js
 node tests/single_field_text_contract.js
 node tests/structured_multifield_contract.js
 node tests/desiderio_bench_contract.js
+node tests/capitolo_bench_contract.js
 node tests/diagnostics_contract.js
 python tests/lcd_scope_contract.py
 python tests/lcd_visual_delta_contract.py
@@ -79,3 +80,9 @@ Lab 9 aggiunge `background_ocr_contract.js`, `lcd_smooth_contract.js` e `read_on
 
 - `desiderio_bench_contract.js`: `askDesiderioResult()` è puro e structured, `esprimiDesiderio()` riusa esattamente quella call, il banco manuale non scrive nello stato.
 - Seed HTTP/API riuscito con testo vuoto non è più classificato come errore; la produzione conserva il fallback deterministico al vivaio locale.
+
+### Lab 16
+
+- `desiderio_bench_contract.js`: il wire schema del Desiderio non affida più a `minItems/maxItems` il vincolo 3..4; il backend riceve una forma più semplice e la giuria locale continua a imporre 3–4 tappe + prima pietra.
+- `capitolo_bench_contract.js`: aggiunge il Capitolo read-only, ma solo quando esiste davvero un mese che il prodotto considererebbe da rilegare.
+- La diagnostica degli errori structured include anche lo `status` dell'Interaction, se presente, senza salvare contenuti.

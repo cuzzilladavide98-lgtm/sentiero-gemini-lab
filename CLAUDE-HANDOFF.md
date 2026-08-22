@@ -2,7 +2,7 @@
 
 ## 1. Executive summary
 
-Current review milestone: `v60S.271.1-gemini-lab.15 · 2026-08-22`. This is an experimental migration branch of Sentiero from Anthropic + two local ML/LLM experiments to Google Gemini, while preserving Sentiero's deterministic offline engine. The branch introduces a provider-neutral AI layer, structured-output contracts, Gemini multimodal OCR, explicit quota/error handling, secret separation, LAB storage/cache isolation, and a hardened `peso` boundary.
+Current review milestone: `v60S.271.1-gemini-lab.16 · 2026-08-22`. This is an experimental migration branch of Sentiero from Anthropic + two local ML/LLM experiments to Google Gemini, while preserving Sentiero's deterministic offline engine. The branch introduces a provider-neutral AI layer, structured-output contracts, Gemini multimodal OCR, explicit quota/error handling, secret separation, LAB storage/cache isolation, and a hardened `peso` boundary.
 
 ## 2. Baseline
 
@@ -255,3 +255,4 @@ PENDING fisico: structured Distill con 3.7; Pietra solo se lo stato reale la ren
 Evidenza fisica Lab 14: la distillazione structured multi-field è PASS direttamente con `gemini-3.7-flash` (1 call, nessun fallback, JSON valido). Observer resta PASS su 3.7. Seed ha avuto una call HTTP/API riuscita ma zero output token: non è più classificato come errore; la produzione usa il vivaio locale deterministico.
 
 Lab 15 estrae `askDesiderioResult()` come generatore puro structured e fa riusare lo stesso helper a `esprimiDesiderio()`. Il nuovo banco manuale permette di inserire **desiderio e ostacolo reali** e provare `AI_SCHEMAS.desiderio` senza salvare input/output, creare `S.desiderio` o aggiungere quest. La Pietra successiva non viene sintetizzata: il relativo banco continua a rispettare il gate di stato reale.
+\n\n## Stato aggiuntivo — Lab 16 (2026-08-22)\n\nIl test fisico Lab 15 di `Desiderio` ha fallito in modo ripetibile: ciascuna operazione ha provato 3.7 e poi Flash-Lite; entrambe le risposte erano tronche prima di formare un JSON valido (`schema:parse`). Nessuna mutazione di stato è avvenuta.\n\nLab 16 mantiene `Desiderio` structured ma rimuove `minItems/maxItems` dal **wire schema**. Il prompt continua a richiedere 3–4 tappe e `_desiderioPayloadOk()` impone localmente 3–4 tappe + prima pietra. `maxOutputTokens` sale da 400 a 600 per lasciare margine, senza alterare il routing. La diagnostica safe-shape aggiunge lo `status` Interaction quando disponibile.\n\nÈ stato aggiunto un banco `Capitolo` read-only: usa esclusivamente un mese che `capitoloCandidati()` considera realmente da rilegare e non persiste capitoli o ensō.\n
