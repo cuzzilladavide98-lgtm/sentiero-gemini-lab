@@ -79,3 +79,11 @@ Google applies rate limits per project/tier and exposes current limits in AI Stu
 - **Pulizia background:** Sentiero invia DELETE appena recupera/annulla l'interazione. Se la delete fallisce, la diagnostica mostra `deleted:-1`; in quel caso si applica la retention Google del progetto.
 - **Fluidità LCD:** il tratto visibile è salito da ~8 a ~24 fps; serve conferma percettiva che gli scatti siano spariti senza impatto evidente su batteria/reattività.
 - **Banco altre voci:** è laboratorio read-only per valutare qualità e latenza di Osservatrice/Frutto. Registra soltanto la telemetria tecnica già prevista dalle chiamate Gemini.
+
+
+## Lab 10 — stato aperto
+
+- **OCR Max background**: implementato nel Lab 9 ma non ancora validato fisicamente perché la Stanza è time-gated; il test resta PENDING fino alla prossima finestra serale.
+- **LCD continuity**: Lab 9 non ha eliminato il micro-scattare percepito. Lab 10 sposta il cielo LCD su `requestAnimationFrame` e porta l'ensō ink alla cadenza del display. Richiede nuova verifica fisica.
+- **Observer**: Lab 9 FAIL per schema, non per rete/modello. Lab 10 corregge il contratto a `{note}` e richiede retest.
+- **Fruit**: il risultato Lab 9 “ieri vuoto” non è un test Gemini. Dal Lab 10 l'interfaccia lo dichiara esplicitamente.

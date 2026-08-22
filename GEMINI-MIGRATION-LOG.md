@@ -451,3 +451,22 @@ Automated suites pass after the correction: baseline hashes, syntax, Anthropic/l
 - Diagnostica estesa con `background`, `poll`, `deleted` senza contenuti personali.
 - Il tratto LCD del mondo passa da 8 fps a ~24 fps per colmare gli scatti percepiti senza ripristinare effetti OLED.
 - Aggiunto banco read-only “Prova altre voci”: Mente Osservatrice + Frutto vengono chiamati realmente ma l'output non viene persistito nelle rispettive aree di prodotto.
+
+
+## 2026-08-22 — Lab 10: Observer contract + LCD cadence + second live voice
+
+Evidenza reale Lab 9:
+- PWA fisica iPhone, build 9000;
+- `observer` su `gemini-3.7-flash` ha restituito output due volte in ~13.1 s e ~14.1 s, ma entrambe sono state respinte dal client con `errore:schema`;
+- `fruit` non era stato testato: `ieri vuoto` aveva chiuso deterministicamente prima della rete;
+- il micro-scattare del mondo LCD è ancora percepibile nel video reale;
+- OCR Max background resta da provare quando la Stanza è disponibile.
+
+Correzioni Lab 10:
+1. Observer schema ristretto a `{note}`. Il modello non decide più metadata che il client possiede già.
+2. Il banco Observer ricostruisce il vero `fatto_scelto` con `_ossFatti/_scegliCosa`, poi chiede solo il COME.
+3. Aggiunto al banco read-only `observer-distill` su dati reali.
+4. Fruit senza ieri viene mostrato come `non testato`, non come silenzio del modello.
+5. LCD sky attivo sincronizzato via `requestAnimationFrame`; OLED timer invariato. Ensō ink a cadenza display.
+6. Schema failures registrano solo la forma tecnica, non i contenuti.
+7. Persistiti nel registro `background/poll/deleted`, finora calcolati ma persi.

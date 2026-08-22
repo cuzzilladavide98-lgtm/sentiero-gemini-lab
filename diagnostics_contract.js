@@ -1,0 +1,11 @@
+const fs=require('fs'),assert=require('assert'),path=require('path');
+const h=fs.readFileSync(path.join(__dirname,'..','index.html'),'utf8');
+assert(h.includes('v.background=dati.background?1:0'),'background flag must persist into technical register');
+assert(h.includes('v.poll=Math.round(dati.poll)'),'background poll count must persist into technical register');
+assert(h.includes('v.deleted=Math.round(dati.deleted)'),'background delete result must persist into technical register');
+assert(h.includes('deleteBackgroundFallite'),'safe diagnostic must expose background cleanup failures');
+const a=h.indexOf('d.geminiUltimi='),b=h.indexOf('  }catch(_){}',a);
+const d=h.slice(a,b);
+assert(a>0&&b>a,'Gemini diagnostic projection must exist');
+assert(!/testo|riga|prompt|response|apiKey|geminiKey|providerKey/.test(d),'Gemini diagnostic projection must expose metadata only');
+console.log('PASS: background lifecycle metadata reaches diagnostics without prompt/key content');

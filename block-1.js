@@ -1037,7 +1037,7 @@ function pruneForSpace(state){
 /* ======================================================================
    STATO E UTILITÀ
    ====================================================================== */
-const APP_VERSION='v60S.271.1-gemini-lab.9 · 2026-08-21';
+const APP_VERSION='v60S.271.1-gemini-lab.10 · 2026-08-22';
 
 
 /* ══ COSA E CAMBIATO ══════════════════════════════════════════════════════
@@ -4592,7 +4592,7 @@ const AI_SCHEMAS={
     peso:{type:'boolean'},non_eseguibile:{type:'string'}
   },required:['diario','quests','rituali','letture','menzioni','attriti','sguardo','peso','non_eseguibile']},
   fruit:{type:'object',additionalProperties:false,properties:{frutto:{type:'string'}},required:['frutto']},
-  observer:{type:'object',additionalProperties:false,properties:{note:{type:'string'},detectedPatterns:{type:'array',items:{type:'string'}},summary:{type:'string'}},required:['note','detectedPatterns','summary']},
+  observer:{type:'object',additionalProperties:false,properties:{note:{type:'string'}},required:['note']},
   desiderio:{type:'object',additionalProperties:false,properties:{cresta:{type:'array',items:{type:'string'},minItems:3,maxItems:4},pietra:{type:'string'}},required:['cresta','pietra']},
   pietra:{type:'object',additionalProperties:false,properties:{pietra:{type:'string'},compiuto:{type:'boolean'}}},
   sfida:{type:'object',additionalProperties:false,properties:{sfida:{type:'string'}},required:['sfida']},
@@ -4703,37 +4703,92 @@ async function eseguiBanco(){
   _bancoInCorso=false;
 }
 
-/* ══ LAB 9 — BANCO DELLE ALTRE VOCI ════════════════════════════════════════
-   Esegue due chiamate reali ma READ-ONLY: il digest dell'Osservatrice e, se
-   esiste materiale di ieri, il Frutto. Il risultato resta soltanto nello
-   schermo del laboratorio: non entra in Diario, observerNotes o frutti. */
+/* ══ LAB 10 — BANCO DELLE ALTRE VOCI, COME IN PRODUZIONE ═══════════════════
+   Niente input sintetico e niente salvataggi. L'Osservatrice riceve lo stesso
+   FATTO gia scelto dal motore locale che riceverebbe nella catena reale; lo
+   Scritto distillato legge il vero pacchetto degli ultimi giorni; il Frutto
+   parte solo se ieri contiene davvero materiale. Se una voce non ha materia,
+   il banco dice "non testato": non finge che Gemini abbia taciuto. */
 let _bancoVociInCorso=false;
+function _observerBenchInput(){
+  const d=buildObserverDigest();
+  try{ d.famiglie_recenti=(S.obsFamiglie||[]).slice(-4); }catch(_){}
+  try{ d.forme_recenti=(S.obsForme||[]).slice(-24); }catch(_){}
+  let fatti=[],scelta=null;
+  try{ fatti=_ossFatti(d); scelta=_scegliCosa(fatti,d); }catch(_){}
+  if(!scelta||scelta.silenzio||!scelta.fatto) return {ok:false,perche:'nessun fatto meritevole nei giorni conclusi'};
+  d.cosa_gia_scelta=scelta;
+  d.fatto_scelto={tipo:scelta.fatto.t,di:(scelta.fatto.cosa||scelta.fatto.ferma||''),
+    conserva:(scelta.fatto.conserva||[]).slice(),
+    istruzione:'Scrivi la riga SOLO su questo fatto. Non sceglierne un altro.'};
+  return {ok:true,digest:d};
+}
+function _bancoCard(nome,testo,piede){
+  return '<div class="switchrow" style="display:block"><b>'+escapeHtml(nome)+'</b>'+
+    '<div style="margin-top:6px">'+escapeHtml(testo)+'</div>'+
+    (piede?'<small>'+escapeHtml(piede)+'</small>':'')+'</div>';
+}
 async function eseguiBancoVoci(){
   if(_bancoVociInCorso) return;
   const btn=document.querySelector('#btn-banco-voci'),note=document.querySelector('#banco-voci-note'),box=document.querySelector('#banco-voci-esiti');
   if(!GEMINI_KEY){ if(note) note.textContent='Serve la chiave Gemini.'; return; }
+  const prof=(S.settings&&S.settings.aiModel)||'balanced';
   _bancoVociInCorso=true; if(btn){ btn.disabled=true; btn.textContent='In corso…'; } if(box) box.innerHTML='';
   const righe=[];
   try{
-    if(note) note.textContent='Provo la Mente Osservatrice senza salvarla…';
-    const t0=Date.now();
-    try{
-      const o=await askObserver(buildObserverDigest());
-      righe.push('<div class="switchrow" style="display:block"><b>Osservatrice</b><div style="margin-top:6px">'+escapeHtml((o&&o.note)||'(silenzio)')+'</div><small>'+((S.settings&&S.settings.aiModel)||'balanced')+' · '+(Date.now()-t0)+' ms</small></div>');
-    }catch(e){ righe.push('<div class="switchrow" style="display:block"><b>Osservatrice</b><div style="margin-top:6px">errore: '+escapeHtml(String((e&&e.message)||e))+'</div></div>'); }
-    if(note) note.textContent='Provo il Frutto senza salvarlo…';
-    const t1=Date.now();
-    try{
-      const f=await scriviFrutto(S,todayKey());
-      let txt='(nessun esito)';
-      if(f&&f.riga) txt=f.riga;
-      else if(f&&f.silenzio) txt='(silenzio: '+(f.perche||'scelto')+')';
-      else if(f&&f.veto) txt='(veto: '+f.veto+')';
-      else if(f&&f.errore) txt='(errore: '+f.errore+')';
-      righe.push('<div class="switchrow" style="display:block"><b>Frutto</b><div style="margin-top:6px">'+escapeHtml(txt)+'</div><small>'+((S.settings&&S.settings.aiModel)||'balanced')+' · '+(Date.now()-t1)+' ms</small></div>');
-    }catch(e){ righe.push('<div class="switchrow" style="display:block"><b>Frutto</b><div style="margin-top:6px">errore: '+escapeHtml(String((e&&e.message)||e))+'</div></div>'); }
+    if(note) note.textContent='Provo la Mente Osservatrice sullo stesso fatto che userebbe davvero…';
+    const ob=_observerBenchInput();
+    if(!ob.ok){
+      righe.push(_bancoCard('Osservatrice','(non testata: '+ob.perche+')','nessuna chiamata Gemini'));
+    }else{
+      const t0=Date.now();
+      try{
+        const o=await askObserver(ob.digest);
+        righe.push(_bancoCard('Osservatrice',(o&&o.note)||'(silenzio)',prof+' · '+(Date.now()-t0)+' ms'));
+      }catch(e){
+        righe.push(_bancoCard('Osservatrice','errore: '+String((e&&e.message)||e),prof+' · '+(Date.now()-t0)+' ms'));
+      }
+    }
+
+    if(note) note.textContent='Provo lo Scritto distillato senza salvarlo…';
+    const pp=buildPeriodPackage(), haPeriodo=(pp&&((pp.diario&&pp.diario.length)||(pp.giorni_attivi|0)>0));
+    const periodoPesa=(S.diary||[]).slice(-6).some(e=>e&&e.peso===true);
+    if(periodoPesa){
+      righe.push(_bancoCard('Scritto distillato','(non testato: nel periodo c’è un giorno che pesa)','nessuna chiamata Gemini'));
+    }else if(!haPeriodo){
+      righe.push(_bancoCard('Scritto distillato','(non testato: non c’è ancora un periodo da rileggere)','nessuna chiamata Gemini'));
+    }else{
+      const t2=Date.now();
+      try{
+        const od=await askObserverDistill(pp);
+        const tx=od&&od.text?od.text:('(errore: '+((od&&od.err)||'nessun esito')+')');
+        righe.push(_bancoCard('Scritto distillato',tx,prof+' · '+(Date.now()-t2)+' ms'));
+      }catch(e){
+        righe.push(_bancoCard('Scritto distillato','errore: '+String((e&&e.message)||e),prof+' · '+(Date.now()-t2)+' ms'));
+      }
+    }
+
+    if(note) note.textContent='Controllo se il Frutto ha davvero un ieri da leggere…';
+    const fp=fruttoPacchetto(S,todayKey());
+    if(!fp.fatte_ieri.length&&!fp.mancate_ieri.length){
+      righe.push(_bancoCard('Frutto','(non testato: ieri vuoto)','nessuna chiamata Gemini'));
+    }else{
+      const t1=Date.now();
+      try{
+        const f=await scriviFrutto(S,todayKey());
+        let txt='(nessun esito)';
+        if(f&&f.riga) txt=f.riga;
+        else if(f&&f.silenzio) txt='(silenzio scelto dal modello)';
+        else if(f&&f.veto) txt='(veto locale: '+f.veto+')';
+        else if(f&&f.errore) txt='(errore: '+f.errore+')';
+        righe.push(_bancoCard('Frutto',txt,prof+' · '+(Date.now()-t1)+' ms'));
+      }catch(e){
+        righe.push(_bancoCard('Frutto','errore: '+String((e&&e.message)||e),prof+' · '+(Date.now()-t1)+' ms'));
+      }
+    }
+
     if(box) box.innerHTML=righe.join('');
-    if(note) note.textContent='Prova finita. Questi testi non sono stati salvati; la Diagnostica conserva solo tempi, modelli e token.';
+    if(note) note.textContent='Prova finita. Nessun risultato è stato salvato; la Diagnostica conserva soltanto metadati tecnici.';
   } finally { _bancoVociInCorso=false; if(btn){ btn.disabled=false; btn.textContent='Prova'; } }
 }
 
@@ -5541,7 +5596,7 @@ const OBSERVER_SYS='Sei la voce di Sentiero: l\'amico con la memoria lunga, nel 
 'CONFINI: giudichi il sistema e il comportamento, mai l\'identita. Niente diagnosi, moralismi o consigli non chiesti: chiudi con una leva minuscola solo se emerge da sola dai dati. Confronta con le OSSERVAZIONI PRECEDENTI: mai ripeterle; se qualcosa e cambiato, in meglio o in peggio, nominalo.\n'+
 'FORMATO: note = 1-3 frasi, massimo 280 caratteri, seconda persona, minuscole come si parla.\n'+
 'IL PESO (viene prima di tutto il resto): se un giorno del diario porta "pesa":true, quel giorno ha portato sofferenza grave e reale - un lutto, una malattia, paura vera. Allora non fai il tuo mestiere: niente scoperta, niente pattern, niente legame che non ha visto, niente leva minuscola, nessuna metafora, nessuna domanda, e non nominare cosa ha fatto o non ha fatto in quei giorni. Una o due frasi brevissime che dicono soltanto che hai letto e che resti. Non dire che capisci. Non dire che passera. Non chiedergli niente.\n'+
-'Rispondi ESCLUSIVAMENTE con JSON compatto, niente markdown. Metti note come primo campo: {"note":"la riflessione da mostrare","detectedPatterns":["pattern brevi"],"summary":"sintesi"}';
+'Rispondi ESCLUSIVAMENTE con JSON compatto, niente markdown. Il modello scrive SOLO il COME: il fatto da dire e gia stato scelto da Sentiero. Formato unico: {"note":"la riflessione da mostrare"}';
 
 /* v202 — LA RIGA DEL PESO, quando l'osservatrice non ha il modello.
    Senza chiave o con la rete rotta, l'osservatrice non puo scrivere: puo solo
@@ -5653,7 +5708,7 @@ function buildObserverDigest(){
 
 async function askObserver(digest){
   const t0Dig=Date.now();
-  const res=await aiCall({system:OBSERVER_SYS,user:'DATI OSSERVATI (JSON):\n'+JSON.stringify(digest),task:'observer',schema:AI_SCHEMAS.observer,maxOutputTokens:700,reasoning:'medium',timeout:45000,priority:30});
+  const res=await aiCall({system:OBSERVER_SYS,user:'DATI OSSERVATI (JSON):\n'+JSON.stringify(digest),task:'observer',schema:AI_SCHEMAS.observer,maxOutputTokens:420,reasoning:'medium',timeout:45000,priority:30});
   if(res.err){ const e=res.err;
     if(e==='chiave') throw new Error('AUTH');
     if(e==='limite'||e==='quota') throw new Error('RATE');
@@ -7134,6 +7189,17 @@ function _schemaValueOk(v,sc){
   }
   return true;
 }
+/* Lab 10 — quando un JSON non passa il contratto, la diagnostica conserva
+   soltanto la FORMA tecnica della risposta (tipo e nomi dei campi), mai i valori.
+   Serve a distinguere "JSON rotto" da "campo mancante" senza registrare una
+   sola parola della persona o del modello. */
+function _schemaShape(v){
+  try{
+    if(Array.isArray(v)) return 'array';
+    if(v&&typeof v==='object') return 'object:'+Object.keys(v).sort().slice(0,10).join(',');
+    return typeof v;
+  }catch(_){ return 'ignota'; }
+}
 function _geminiLog(task,res){
   try{ regCantiere('gemini',{task:task||'',model:res.model||'',ms:res.durationMs||0,tin:res.tin||0,tout:res.tout||0,
     think:res.thought||0,profile:(S.settings&&S.settings.aiModel)||'balanced',resolution:task==='ocr'?_ocrMediaResolution():'',
@@ -7283,7 +7349,17 @@ async function _geminiRun(opt){
       if(r.ok){
         const text=_geminiText(data), u=(data&&data.usage)||{};
         let json=null;
-        if(opt.schema){ try{ json=JSON.parse(text); if(!_schemaValueOk(json,opt.schema)) throw new Error('schema'); }catch(_){ const z={err:'schema',model:model,retries:retries,durationMs:Date.now()-started,tin:u.total_input_tokens||0,tout:u.total_output_tokens||0}; z.attempts=apiAttempts; _geminiLog(task,z); return z; } }
+        if(opt.schema){
+          let schemaTag='schema:parse';
+          try{
+            json=JSON.parse(text); schemaTag='schema:'+_schemaShape(json);
+            if(!_schemaValueOk(json,opt.schema)) throw new Error('schema');
+          }catch(_){
+            const z={err:'schema',model:model,retries:retries,durationMs:Date.now()-started,tin:u.total_input_tokens||0,tout:u.total_output_tokens||0,
+              salti:[salti.join(' '),schemaTag].filter(Boolean).join(' ').slice(0,120)};
+            z.attempts=apiAttempts; _geminiLog(task,z); return z;
+          }
+        }
         const z={text:text,json:json,model:(data&&data.model)||model,tin:u.total_input_tokens||0,tout:u.total_output_tokens||0,
           thought:u.total_thought_tokens||0,retries:retries,durationMs:Date.now()-started,salti:salti.length?salti.join(' '):undefined};
         z.attempts=apiAttempts; _geminiLog(task,z); return z;
@@ -8367,6 +8443,11 @@ function regCantiere(tipo,dati){
       if(dati.effort) v.effort=clampStr(dati.effort,10);           /* v155: la leva com'era posizionata a quel battito */
       if(dati.stop) v.stop=clampStr(dati.stop,20);                 /* campo legacy preservato soltanto per leggere vecchi registri */
       if(dati.salti) v.salti=clampStr(dati.salti,80);              /* v146: chi ha saltato nella catena, e perche */
+      /* Lab 10: Lab 9 li calcolava ma il registro non li persisteva; senza questi
+         tre numeri il test dell'OCR background risultava invisibile in Diagnostica. */
+      if(Number.isFinite(dati.background)) v.background=dati.background?1:0;
+      if(Number.isFinite(dati.poll)&&dati.poll>=0&&dati.poll<500) v.poll=Math.round(dati.poll);
+      if(Number.isFinite(dati.deleted)&&dati.deleted>=-1&&dati.deleted<=1) v.deleted=Math.round(dati.deleted);
       /* v151: IL REGISTRO DEI PACCHETTI. Accanto alla riga resta il JSON esatto che l'ha generata.
          Da qui in poi ogni backup e un corpus prompt-in / riga-out: il giudice puo verificare
          OGNI affermazione della riga contro i fatti che il modello aveva davvero davanti,
@@ -9457,7 +9538,7 @@ function applyTheme(){ try{
          deve sembrare riavviarsi. A 8 fps il salto era percepibile sull'iPhone.
          Portiamo SOLO il tratto LCD visibile a ~24 fps: niente glow in piu,
          semplicemente piu posizioni intermedie dello stesso segno. */
-      if(ts-_ultimoFilo<42) return;
+      if(ts-_ultimoFilo<15) return;
       _ultimoFilo=ts;
       const w=Math.max(1,Math.round(VW/KP)), hh=Math.max(1,Math.round(VH/KP));
       if(POL.width!==w||POL.height!==hh){ POL.width=w; POL.height=hh; }
@@ -9904,8 +9985,16 @@ function applyTheme(){ try{
           }
         }
       }
-      setTimeout(vita, ok?33:1500);
-    }catch(e){ setTimeout(vita,3000); }
+      /* Lab 10 — il satellite era gia su requestAnimationFrame, il cielo no:
+         setTimeout(33) deriva rispetto al refresh di iOS e rendeva percepibile
+         quel piccolo "riavvio". Solo in LCD il cielo si aggancia ora al frame
+         reale del display. OLED conserva esattamente la cadenza precedente. */
+      if(ok&&document.body.classList.contains('theme-lcd')) requestAnimationFrame(vita);
+      else setTimeout(vita,ok?33:1500);
+    }catch(e){
+      if(document.body.classList.contains('theme-lcd')) requestAnimationFrame(vita);
+      else setTimeout(vita,3000);
+    }
   }
   vita();
 })();

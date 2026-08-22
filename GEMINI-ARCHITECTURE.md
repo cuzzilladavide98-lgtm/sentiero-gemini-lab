@@ -198,3 +198,29 @@ Solo `task=ocr` + profilo `max` + modello `gemini-3.7-flash` usa quindi questo f
 ## Lab 9 — continuità LCD
 
 Il tratto dell'ensō/mondo in `theme-lcd` era deliberatamente limitato a 8 fps. Sul dispositivo reale il risultato veniva percepito come piccoli riavvii/scatti. Il percorso LCD visibile passa a ~24 fps (42 ms), senza reintrodurre glow, bloom o altri segnali emissivi. L'OLED resta sul percorso originario.
+
+
+## Lab 10 — ownership del contratto Observer
+
+Il runtime aveva già adottato la regola architetturale corretta: **il COSA appartiene a Sentiero; Gemini scrive il COME**. Il contratto strutturato era però rimasto indietro e richiedeva anche `detectedPatterns` e `summary`. Il test fisico Lab 9 ha esposto il disallineamento: 3.7 ha risposto, ma la validazione client ha bocciato il JSON.
+
+Dal Lab 10:
+- `observer` schema = `{ "note": string }`, `additionalProperties:false`;
+- il prompt riceve il fatto già selezionato localmente;
+- `detectedPatterns`, memoria del contenuto e summary applicativo restano costruiti dal client;
+- su schema failure la diagnostica può registrare solo la **forma** (`schema:object:...` / `schema:parse`), mai valori.
+
+Questo restringe la superficie generativa e rende il contratto coerente con l'ownership del dominio.
+
+## Lab 10 — cadenza del mondo LCD
+
+L'aspetto LCD approvato resta invariato. La continuità cambia solo nel ramo `theme-lcd`:
+- il cielo attivo passa dal timer `setTimeout(33)` a `requestAnimationFrame`, sincronizzato col refresh del display;
+- la linea ensō/ink non è più limitata a ~24 fps;
+- il ramo OLED conserva il scheduler storico.
+
+Il cambiamento è deliberatamente di **tempo**, non di stile.
+
+## Lab 10 — diagnostica background
+
+Lab 9 calcolava `background`, `polls` e `deleted` nell'adapter ma `regCantiere()` non li persisteva. Lab 10 chiude questo buco: il prossimo test OCR Max potrà dire davvero se l'interazione è partita in background, quante volte è stata interrogata e se il DELETE finale è riuscito.

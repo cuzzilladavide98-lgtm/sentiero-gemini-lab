@@ -204,3 +204,24 @@ Tutti i test automatici della migration continuano a passare. Le modifiche OCR L
 **PASS** — static migration checks, full static audit, asset integrity, LCD/OLED scope + visual delta + subtractive contract + 24 fps smoothing contract, Gemini adapter/error/fallback tests, structured output contracts, export secret isolation, automatic ensō, microphone UX, OCR preprocessing, Max background create/delete contract, transactional persistence, `peso`, profile routing and read-only voice bench.
 
 Physical iPhone acceptance remains pending for: Max background OCR completion/cleanup, LCD world smoothness, and the real Observer/Fruit bench outputs.
+
+
+## Lab 10 — 2026-08-22
+
+### Evidenza dispositivo ricevuta
+- Lab 9 su iPhone Home Screen PWA confermato.
+- Observer Max / `gemini-3.7-flash`: due risposte ricevute (~13.1 s, ~14.1 s), entrambe respinte localmente come `schema`.
+- Fruit: **NOT TESTED**, perché il pacchetto di ieri era vuoto e nessuna richiesta Gemini è partita.
+- LCD: look approvato, continuità ancora FAIL per micro-scattare percepito/video.
+- OCR Max background: PENDING (Stanza non disponibile al mattino).
+
+### Correzioni e contratti automatici
+- Observer structured schema ridotto a `{note}`.
+- Safe schema-shape diagnostics.
+- Read-only bench allineato alla catena reale + `observer-distill`.
+- Fruit vuoto marcato non-test.
+- LCD sky rAF solo sotto `theme-lcd`; OLED scheduler storico preservato.
+- Ensō LCD non più limitato a 24 fps.
+- Persistenza metadati background/poll/delete in registro tecnico.
+
+Tutti i test statici e contrattuali devono passare prima del packaging; i tre punti sopra (Observer, LCD continuity, OCR background) restano soggetti a retest fisico.

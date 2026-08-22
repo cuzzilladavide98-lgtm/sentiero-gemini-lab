@@ -12,6 +12,12 @@ node tests/peso_contract.js
 node tests/ocr_contract.js
 node tests/enso_auto_contract.js
 node tests/mic_ux_contract.js
+node tests/api_profiles_contract.js
+node tests/background_ocr_contract.js
+node tests/lcd_smooth_contract.js
+node tests/read_only_voice_bench_contract.js
+node tests/observer_schema_contract.js
+node tests/diagnostics_contract.js
 python tests/lcd_scope_contract.py
 python tests/lcd_visual_delta_contract.py
 node tests/lcd_subtractive_contract.js
@@ -30,3 +36,11 @@ Physical iPhone tests are still required for Web Speech/Safari behavior, Home Sc
 - `lcd_subtractive_contract.js`: microphone halo, satellite trails and decorative reveal sparks are removed only inside LCD lane.
 
 Lab 9 aggiunge `background_ocr_contract.js`, `lcd_smooth_contract.js` e `read_only_voice_bench_contract.js`: verificano rispettivamente l'OCR Max asincrono con delete, la cadenza LCD ~24 fps e il banco Osservatrice/Frutto senza mutazioni di prodotto.
+
+
+### Lab 10 additions
+
+- `observer_schema_contract.js`: the Observatrice structured output now asks Gemini only for `note`; pattern/summary ownership stays local.
+- `read_only_voice_bench_contract.js`: the laboratory mirrors the real Observer selection, adds the read-only Scritto distillato call, and labels empty Fruit as `non testato`.
+- `lcd_smooth_contract.js`: LCD sky is display-synchronized with `requestAnimationFrame`; OLED keeps its prior scheduler, and the ensō ink path is no longer visibly throttled.
+- `diagnostics_contract.js`: background OCR lifecycle counters are actually persisted into the technical register; schema failures record only structural field names, never content.

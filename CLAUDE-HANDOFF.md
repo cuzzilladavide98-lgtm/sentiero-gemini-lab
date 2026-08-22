@@ -206,3 +206,18 @@ Do not treat Lab 6's automated LCD/OCR PASS labels as evidence. Physical testing
 **LCD:** il ramo `theme-lcd` resta invariato esteticamente rispetto a Lab 8; cambia solo la cadenza del tratto visibile da 125 ms (~8 fps) a 42 ms (~24 fps). OLED non è stato toccato.
 
 **Altre chiamate:** in Impostazioni → versione Generativa esiste ora “Prova altre voci”. Chiama realmente `observer` e `fruit` sul materiale corrente, ma non persiste i risultati di prodotto. La telemetria Gemini tecnica resta nel registro. Serve per iniziare il collaudo delle chiamate successive senza sporcare Diario/Osservatrice/Frutti.
+
+
+## Lab 10 — evidenze 22/08 e correzioni
+
+Il test fisico Lab 9 ha prodotto due `observer` 3.7 con token/output reali ma `errore:schema`; il dominio aveva già spostato la scelta del fatto al motore locale, mentre lo schema chiedeva ancora a Gemini `detectedPatterns` e `summary`. Lab 10 riallinea il contratto: Gemini restituisce soltanto `{note}`.
+
+Il banco `Prova altre voci` ora:
+- usa lo stesso `fatto_scelto` della produzione per Observer;
+- esegue anche `observer-distill` read-only su periodo reale;
+- non chiama Fruit se ieri è vuoto e lo marca `non testato`;
+- non salva output in Diario/quest/observerNotes/frutti.
+
+Il video fisico mostra ancora una lieve discontinuità nel mondo LCD. Il ramo LCD passa quindi a scheduler rAF per il cielo e cadenza display per l'ensō; OLED non viene toccato.
+
+Nota diagnostica: Lab 9 aveva i campi background/poll/delete nell'adapter ma `regCantiere` non li serializzava. Lab 10 li persiste; usare la prossima diagnostica OCR Max per verificare realmente background execution e cleanup server.
