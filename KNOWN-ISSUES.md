@@ -119,3 +119,12 @@ Google applies rate limits per project/tier and exposes current limits in AI Stu
 - **PENDING — Pietra/Sfida:** il banco le chiama solo quando lo stato reale rende la chiamata legittima.
 - **PENDING — OCR Max background:** resta da provare nella Stanza serale.
 - **PENDING — incremento cerchio LCD:** cerchio chiuso PASS; avanzamento parziale da verificare nel primo giorno aperto utile.
+
+## Lab 15 — aperti / chiusi
+
+- **CHIUSO — Distill structured 3.7:** PASS fisico, una API call, nessun fallback.
+- **CHIUSO — Seme `errore: vuoto` fuorviante:** un output vuoto riuscito viene ora mostrato come assenza di domanda; la produzione ricade sul vivaio locale.
+- **PENDING — Desiderio structured 3.7:** pronto banco read-only con input reale inserito manualmente; deve confermare schema `cresta+pietra` e modello servente senza creare stato.
+- **PENDING / GATE-DEPENDENT — Pietra, Sfida, Sussurro:** nessun test sintetico; aspettano condizioni reali.
+- **PENDING — OCR Max background:** richiede Stanza disponibile e test fisico.
+- **PENDING — LCD ring increment:** chiusura PASS; andamento intermedio da osservare in una giornata non già sigillata.

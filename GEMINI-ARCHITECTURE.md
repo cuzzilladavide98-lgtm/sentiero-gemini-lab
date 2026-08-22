@@ -1,6 +1,6 @@
 # Sentiero Gemini Lab — Architecture
 
-Current LAB build: `v60S.271.1-gemini-lab.14 · 2026-08-22`.
+Current LAB build: `v60S.271.1-gemini-lab.15 · 2026-08-22`.
 
 ## Baseline
 
@@ -259,3 +259,14 @@ I test fisici Lab 13 hanno chiuso il problema monofield: Observer e Seme arrivan
 Per questi task Lab 14 usa un singolo `response_format` text/application-json come object, mantenendo schema JSON e validazione locale. La risposta non viene più presa alla cieca dal solo ultimo step: i `model_output` vengono esaminati dal più recente al più vecchio e soltanto un candidato che sia parseabile e conforme allo schema viene accettato. Qualunque altro frammento resta un fallimento del modello e può attivare il fallback.
 
 Il banco read-only usa la stessa funzione `askDistill()` su una voce reale non `peso`; Pietra riusa una funzione pura `askPietraResult()` e non muta lo stato; Sfida riusa `sfidaCandidate()` e `askSfida()` solo quando la produzione chiederebbe davvero una frase nuova.
+
+## Lab 15 — structured Desiderio senza mutazione + silenzio Seme
+
+La distillazione multi-field è ora fisicamente validata con `gemini-3.7-flash`, quindi il prossimo structured job da isolare è **Desiderio**. Il percorso di produzione è stato separato in due fasi:
+
+1. `askDesiderioResult(testo, ostacolo)` — puro: chiama `aiCall()` con `AI_SCHEMAS.desiderio`, valida `cresta` (3–4 elementi) e `pietra`, restituisce output + metadati del modello;
+2. `esprimiDesiderio()` — mutante: soltanto dopo un risultato valido crea `S.desiderio` e la prima quest-monte.
+
+Il laboratorio usa esclusivamente la fase 1. Questo rende possibile provare un **desiderio reale** senza costruire dati sintetici e senza contaminare lo stato del prodotto.
+
+Per `Seme`, un'interazione HTTP 200 con testo vuoto non è più elevata a errore. La semantica di prodotto era già resiliente: assenza di domanda generativa → vivaio deterministico locale. Lab 15 rende il banco coerente con questa realtà.

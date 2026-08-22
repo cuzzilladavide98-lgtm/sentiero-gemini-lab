@@ -20,6 +20,7 @@ node tests/read_only_voice_bench_contract.js
 node tests/observer_schema_contract.js
 node tests/single_field_text_contract.js
 node tests/structured_multifield_contract.js
+node tests/desiderio_bench_contract.js
 node tests/diagnostics_contract.js
 python tests/lcd_scope_contract.py
 python tests/lcd_visual_delta_contract.py
@@ -73,3 +74,8 @@ Lab 9 aggiunge `background_ocr_contract.js`, `lcd_smooth_contract.js` e `read_on
 - `structured_multifield_contract.js`: i task realmente multi-campo usano il `response_format` JSON canonico e recuperano solo un `model_output` che superi anche la validazione locale dello schema.
 - `read_only_voice_bench_contract.js`: il banco read-only esercita Distillazione strutturata, Pietra e Sfida soltanto quando i rispettivi gate reali di prodotto lo consentono.
 - La regressione chiave da impedire è doppia: niente envelope JSON per i task monofield; niente promozione di JSON multi-field non validato nello stato di Sentiero.
+
+### Lab 15
+
+- `desiderio_bench_contract.js`: `askDesiderioResult()` è puro e structured, `esprimiDesiderio()` riusa esattamente quella call, il banco manuale non scrive nello stato.
+- Seed HTTP/API riuscito con testo vuoto non è più classificato come errore; la produzione conserva il fallback deterministico al vivaio locale.

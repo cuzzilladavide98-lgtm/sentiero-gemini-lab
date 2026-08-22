@@ -1,8 +1,8 @@
-# Test Report — Sentiero Gemini Lab 14
+# Test Report — Sentiero Gemini Lab 15
 
 Date: 2026-08-22  
 Baseline: `v60S.271.1 · 2026-08-20`  
-LAB: `v60S.271.1-gemini-lab.14 · 2026-08-22`
+LAB: `v60S.271.1-gemini-lab.15 · 2026-08-22`
 
 ## Automated tests executed
 
@@ -275,3 +275,18 @@ Tutti i test statici e contrattuali devono passare prima del packaging; i tre pu
 
 ### Acceptance fisica Lab 14
 PENDING: Distillazione strutturata deve mostrare JSON valido e, idealmente, `gemini-3.7-flash` senza fallback. Pietra/Sfida/Sussurro possono legittimamente restare NOT TESTED quando i gate reali non sono soddisfatti.
+
+## Lab 15 — Desiderio structured + semantica Seme vuoto
+
+### Evidenza fisica ereditata da Lab 14
+- Distillazione structured: PASS, `gemini-3.7-flash`, ~5.98 s, 1 API call, JSON valido, zero fallback/retry.
+- Observer: PASS, `gemini-3.7-flash`, ~1.61 s.
+- Seed: API success ma `tout:0`; il vecchio banco lo etichettava impropriamente come `errore: vuoto`.
+
+### Nuovi contratti
+- `desiderio_bench_contract.js`: helper structured puro, produzione che lo riusa, banco manuale senza mutazioni e gestione non-errore del Seed vuoto.
+- `single_field_text_contract.js`: aggiornato per verificare lo schema Desiderio nel nuovo helper puro.
+- tutti i contratti precedenti restano obbligatori.
+
+### Acceptance fisica Lab 15
+PENDING: inserire un desiderio reale e un ostacolo reale in **Prova un Desiderio**, verificare `gemini-3.7-flash` + cresta + prima pietra e allegare diagnostica. Nessun dato deve comparire in Oggi/Diario/Montagna dopo il test.

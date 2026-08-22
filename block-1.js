@@ -1037,12 +1037,13 @@ function pruneForSpace(state){
 /* ======================================================================
    STATO E UTILITÀ
    ====================================================================== */
-const APP_VERSION='v60S.271.1-gemini-lab.14 · 2026-08-22';
+const APP_VERSION='v60S.271.1-gemini-lab.15 · 2026-08-22';
 
-/* Lab 14: il banco Generativa prova anche la distillazione JSON senza salvare;
-   gli output strutturati usano il response_format singolo canonico e cercano un
-   payload valido fra i model_output prima di fare fallback. Pietra e Sfida sono
-   esercitate soltanto quando lo stato reale le renderebbe davvero chiamabili. */
+/* Lab 15: la distillazione multi-campo e stata validata su iPhone con 3.7 diretto.
+   Il Seme distingue ora un output vuoto da un errore e lascia che la produzione
+   usi il vivaio locale. Il laboratorio puo inoltre provare un Desiderio REALE
+   scritto dalla persona senza salvarlo, attraverso la stessa chiamata strutturata
+   della produzione; Pietra resta subordinata a un vero desiderio attivo. */
 
 /* ══ COSA E CAMBIATO ══════════════════════════════════════════════════════
    Si scrive QUI, a ogni versione, e si scrive per chi usa l'app - non per chi
@@ -4823,10 +4824,14 @@ async function eseguiBancoVoci(){
       }else{
         const t3=Date.now();
         try{
-          const sr=await askSemeResult(cand),st=sr.testo;
+          const sr=await askSemeResult(cand),st=sr.testo||'';
           const mem=(S.semi||[]).slice(-12).map(x=>x&&x.testo).filter(Boolean);
-          const ok=semeFiltro(st,mem,cand.tipo);
-          righe.push(_bancoCard('Seme',ok?st:'(veto locale: la domanda non passa il contratto)',prof+' · '+(sr.model||'?')+' · '+(Date.now()-t3)+' ms'));
+          if(!st){
+            righe.push(_bancoCard('Seme','(nessuna domanda emessa; in produzione entra il vivaio locale)',prof+' · '+(sr.model||'?')+' · '+(Date.now()-t3)+' ms'));
+          }else{
+            const ok=semeFiltro(st,mem,cand.tipo);
+            righe.push(_bancoCard('Seme',ok?st:'(veto locale: la domanda non passa il contratto)',prof+' · '+(sr.model||'?')+' · '+(Date.now()-t3)+' ms'));
+          }
         }catch(e){
           righe.push(_bancoCard('Seme','errore: '+String((e&&e.message)||e),prof+' · '+(Date.now()-t3)+' ms'));
         }
@@ -4888,6 +4893,29 @@ async function eseguiBancoVoci(){
     if(box) box.innerHTML=righe.join('');
     if(note) note.textContent='Prova finita. Nessun risultato è stato salvato; la Diagnostica conserva soltanto metadati tecnici.';
   } finally { _bancoVociInCorso=false; if(btn){ btn.disabled=false; btn.textContent='Prova'; } }
+}
+
+let _bancoDesiderioInCorso=false;
+async function eseguiBancoDesiderio(){
+  if(_bancoDesiderioInCorso) return;
+  const btn=document.querySelector('#btn-banco-desiderio'), note=document.querySelector('#banco-desiderio-note'), box=document.querySelector('#banco-desiderio-esito');
+  const des=clampStr(String((document.querySelector('#banco-desiderio-txt')||{}).value||'').trim(),240);
+  const ost=clampStr(String((document.querySelector('#banco-desiderio-ost')||{}).value||'').trim(),240);
+  if(!GEMINI_KEY){ if(note) note.textContent='Serve la chiave Gemini.'; return; }
+  if(!des||!ost){ if(note) note.textContent='Scrivi sia il desiderio sia cosa ti ha fermato finora.'; return; }
+  const prof=(S.settings&&S.settings.aiModel)||'balanced', t0=Date.now();
+  _bancoDesiderioInCorso=true; if(btn){ btn.disabled=true; btn.textContent='In corso…'; } if(box) box.innerHTML='';
+  if(note) note.textContent='Provo la stessa chiamata strutturata della Montagna, senza creare nulla…';
+  try{
+    const r=await askDesiderioResult(des,ost), out=r&&r.out;
+    const cresta=(out&&Array.isArray(out.cresta)?out.cresta:[]).map(x=>clampStr(String(x),120)).filter(Boolean).slice(0,4);
+    const pietra=clampStr(String((out&&out.pietra)||''),160);
+    if(box) box.innerHTML=_bancoCard('Desiderio strutturato','cresta: '+cresta.join(' → ')+' · prima pietra: '+pietra,prof+' · '+((r&&r.model)||'?')+' · '+(Date.now()-t0)+' ms · nessun salvataggio');
+    if(note) note.textContent='Prova finita. Desiderio, ostacolo, cresta e pietra non sono stati salvati da Sentiero.';
+  }catch(e){
+    if(box) box.innerHTML=_bancoCard('Desiderio strutturato','errore: '+String((e&&e.message)||e),prof+' · '+(Date.now()-t0)+' ms · nessun salvataggio');
+    if(note) note.textContent='La prova non ha modificato lo stato.';
+  }finally{ _bancoDesiderioInCorso=false; if(btn){ btn.disabled=false; btn.textContent='Prova senza salvare'; } }
 }
 
 /* ══ IL FRUTTO DI IERI ══════════════════════════════════════════════════════════════════════
@@ -8685,12 +8713,20 @@ function _pietraViva(){
   if(!S.desiderio) return null;
   return (S.quests||[]).find(q=>q&&!q.fatto&&q.monte===S.desiderio.id)||null;
 }
-async function esprimiDesiderio(testo,ostacolo){
+async function askDesiderioResult(testo,ostacolo){
+  const des=clampStr(String(testo||'').trim(),240), ost=clampStr(String(ostacolo||'').trim(),240);
+  if(!des||!ost) throw new Error('mancano dati');
   const res=await aiCall({system:DESIDERIO_SYS,
-    user:'DATI (JSON):\n'+JSON.stringify({desiderio:testo,ostacolo:ostacolo}),
+    user:'DATI (JSON):\n'+JSON.stringify({desiderio:des,ostacolo:ost}),
     task:'desiderio',schema:AI_SCHEMAS.desiderio,maxOutputTokens:400,reasoning:'medium',timeout:45000,priority:20});
+  if(res.err) throw new Error(res.err);
   const out=(res&&res.json)||_desJson(res&&res.text);
-  if(!out||!out.pietra) return null;
+  if(!out||!out.pietra||!Array.isArray(out.cresta)||out.cresta.length<3) throw new Error('schema');
+  return {out:out,model:res.model||'',tin:res.tin||0,tout:res.tout||0,thought:res.thought||0,salti:res.salti||''};
+}
+async function esprimiDesiderio(testo,ostacolo){
+  let pack=null; try{ pack=await askDesiderioResult(testo,ostacolo); }catch(_){ return null; }
+  const out=pack&&pack.out; if(!out) return null;
   const tk=todayKey();
   S.desiderio={id:coreUid(),testo:clampStr(testo,240),ostacolo:clampStr(ostacolo,240),nata:tk,
     cresta:(Array.isArray(out.cresta)?out.cresta:[]).map(x=>clampStr(String(x),120)).filter(Boolean).slice(0,4),
@@ -11262,10 +11298,13 @@ async function askSemeResult(cand){
   if(res.err) throw new Error(res.err);
   let t=clampStr(String(res.text||''),160).trim();
   try{ const j=_geminiStructuredJson(t); if(j&&typeof j.seme==='string') t=clampStr(j.seme,160).trim(); }catch(_){}
-  if(!t) throw new Error('vuoto');
-  return {testo:t,model:res.model||'',tin:res.tin||0,tout:res.tout||0,thought:res.thought||0,salti:res.salti||''};
+  /* Lab 15 — HTTP 200 + zero testo non e un errore di trasporto. In produzione
+     il Seme ha gia una rete di sicurezza deterministica: se Gemini non emette una
+     domanda, maybeSemina usa il vivaio locale. Il laboratorio deve raccontare la
+     stessa cosa, non trasformarla in "errore: vuoto". */
+  return {testo:t,silenzio:!t,model:res.model||'',tin:res.tin||0,tout:res.tout||0,thought:res.thought||0,salti:res.salti||''};
 }
-async function askSeme(cand){ const r=await askSemeResult(cand); return r.testo; }
+async function askSeme(cand){ const r=await askSemeResult(cand); return r.testo||''; }
 function semeScrivi(testo,semeId){   /* il rito della perla, in giada: si scrive un carattere alla volta */
   const dl=document.querySelector('#day-line'); if(!dl) return false;
   dl.innerHTML=''; let pi=0;
@@ -13001,7 +13040,8 @@ document.querySelectorAll('#seg-model button').forEach(b=>{
     _ocrPulisci(); _ocrAvviso(''); _ocrFase('scelta');
   };
   const bb=document.querySelector('#btn-banco'); if(bb) bb.onclick=()=>{ eseguiBanco(); };
-  const bv=document.querySelector('#btn-banco-voci'); if(bv) bv.onclick=()=>{ eseguiBancoVoci(); }; }
+  const bv=document.querySelector('#btn-banco-voci'); if(bv) bv.onclick=()=>{ eseguiBancoVoci(); };
+  const bd=document.querySelector('#btn-banco-desiderio'); if(bd) bd.onclick=()=>{ eseguiBancoDesiderio(); }; }
 document.querySelectorAll('#seg-genere button').forEach(b=>{
   b.onclick=()=>{ S.settings.genere=b.dataset.genere; save(); renderSettings(); haptic();
     toast(b.dataset.genere==='f'?'Ti parlerà al femminile':'Ti parlerà al maschile'); };

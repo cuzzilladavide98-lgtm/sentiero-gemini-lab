@@ -13,7 +13,7 @@ const terra=section('async function askDomandaTerra()','let _terraPreparo');
 assert(!terra.includes('schema:AI_SCHEMAS.terra'));
 const cap=section('async function askCapitolo(f,mese)','let _capitoliBusy');
 assert(!cap.includes('schema:AI_SCHEMAS.capitolo'));
-const des=section('async function esprimiDesiderio(testo,ostacolo)','async function prossimaPietra');
+const des=section('async function askDesiderioResult(testo,ostacolo)','async function esprimiDesiderio(testo,ostacolo)');
 assert(des.includes('schema:AI_SCHEMAS.desiderio'),'multi-field desiderio must stay structured');
 const pietra=section('async function askPietraResult()','async function prossimaPietra()');
 assert(pietra.includes('schema:AI_SCHEMAS.pietra'),'multi-field pietra must stay structured');

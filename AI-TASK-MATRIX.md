@@ -1,6 +1,6 @@
 # Sentiero Gemini Lab — AI task matrix
 
-Build: `v60S.271.1-gemini-lab.14`
+Build: `v60S.271.1-gemini-lab.15`
 
 Questa mappa descrive le chiamate vive del runtime. Il dominio continua a funzionare senza Gemini; le righe sotto sono arricchimenti generativi o trasformazioni che hanno un fallback/uscita sicura.
 
@@ -84,3 +84,10 @@ Il test fisico Lab 13 ha finalmente dimostrato che i task monofield possono esse
 Lab 14 sposta quindi il banco sul problema rimasto: i lavori **davvero strutturati**. La distillazione viene rigiocata read-only su una voce reale non marcata `peso`; Pietra viene chiamata soltanto se esiste un desiderio attivo e non c'è gia una pietra viva; Sfida soltanto se `sfidaCandidate()` produce davvero una nuova forma da generare. Sussurro continua a non essere forzato se nessun pacchetto reale supera il gate.
 
 Per i JSON multi-field il client usa ora il `response_format` singolo canonico `{type:'text', mime_type:'application/json', schema:...}` e, in difesa, accetta soltanto un `model_output` che sia JSON valido **e** superi lo schema locale. Se il JSON valido si trova in un model_output precedente, la diagnostica registra `json-step:N` senza salvare il contenuto.
+
+### Lab 15 — prossimo structured job: Desiderio
+
+- **Distillazione**: PASS fisico diretto su `gemini-3.7-flash`, schema multi-field valido.
+- **Desiderio**: nuovo helper puro `askDesiderioResult()` + banco manuale read-only. Input richiesto alla persona: desiderio reale + ostacolo reale. Output: `cresta[3..4]` + `pietra`. Nessuna mutazione.
+- **Pietra**: resta gate-dependent sullo stato reale; non si simula che una pietra sia stata spostata.
+- **Seme**: testo vuoto = nessuna domanda emessa; in produzione subentra il vivaio locale, non un errore tecnico.

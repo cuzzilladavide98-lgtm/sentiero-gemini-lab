@@ -518,3 +518,17 @@ The next live Gemini family added to the read-only bench is `seme`: the bench us
 
 ### Obiettivo del prossimo test fisico
 Verificare se `gemini-3.7-flash` chiude la distillazione multi-field con `api:1`, `format:json`, senza `schema:parse` e senza fallback. Questo è il test più importante prima di giudicare Desiderio/Pietra.
+
+## 2026-08-22 — Lab 15
+
+### Evidenza fisica Lab 14
+- Distillazione strutturata: PASS reale su iPhone, `gemini-3.7-flash`, una sola API call, JSON valido, nessun fallback/retry (~5,98 s).
+- Osservatrice: PASS reale diretto su `gemini-3.7-flash` (~1,61 s).
+- Seme: HTTP/API riuscita su `gemini-3.7-flash` ma zero testo emesso (`tout:0`); il laboratorio lo mostrava come `errore: vuoto`, pur non essendo un errore di rete/schema.
+- Sussurro/Pietra/Sfida: correttamente NOT TESTED per gate reali non soddisfatti.
+
+### Modifiche Lab 15
+- Il Seme tratta un output testuale vuoto come assenza di domanda, non come errore tecnico. In produzione questo lascia entrare il vivaio locale già esistente; non viene consumata una seconda call soltanto per riempire il silenzio.
+- Estratta `askDesiderioResult(testo, ostacolo)`: stessa chiamata structured multi-field della Montagna, ma pura e senza mutazioni. `esprimiDesiderio()` ora riusa questo helper prima di modificare lo stato.
+- Aggiunto banco manuale **Prova un Desiderio**: la persona inserisce un desiderio reale e un ostacolo reale; Gemini restituisce cresta + prima pietra tramite lo schema di produzione, ma Sentiero non salva input né output e non crea quest/desideri.
+- Pietra resta testabile soltanto con un desiderio davvero attivo e senza pietra viva, per non inventare progressi di montagna.

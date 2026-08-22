@@ -2,7 +2,7 @@
 
 ## 1. Executive summary
 
-Current review milestone: `v60S.271.1-gemini-lab.14 · 2026-08-22`. This is an experimental migration branch of Sentiero from Anthropic + two local ML/LLM experiments to Google Gemini, while preserving Sentiero's deterministic offline engine. The branch introduces a provider-neutral AI layer, structured-output contracts, Gemini multimodal OCR, explicit quota/error handling, secret separation, LAB storage/cache isolation, and a hardened `peso` boundary.
+Current review milestone: `v60S.271.1-gemini-lab.15 · 2026-08-22`. This is an experimental migration branch of Sentiero from Anthropic + two local ML/LLM experiments to Google Gemini, while preserving Sentiero's deterministic offline engine. The branch introduces a provider-neutral AI layer, structured-output contracts, Gemini multimodal OCR, explicit quota/error handling, secret separation, LAB storage/cache isolation, and a hardened `peso` boundary.
 
 ## 2. Baseline
 
@@ -249,3 +249,9 @@ Evidenza fisica Lab 13: `observer` e `seme` hanno entrambi risposto direttamente
 Lab 14 concentra il test sul structured output multi-field. `response_format` usa la forma object canonica per un singolo output JSON; l'estrattore scandisce i `model_output` dal più recente e accetta solo un payload che parse e validazione locale dichiarano conforme. Il banco read-only aggiunge distillazione strutturata su una voce reale non-`peso`, più Pietra e Sfida condizionate ai loro veri gate di produzione. Nessun output del banco modifica Diario, quest, desiderio, sfide o osservazioni.
 
 PENDING fisico: structured Distill con 3.7; Pietra solo se lo stato reale la rende chiamabile; Sfida solo con rituale maturo; Sussurro solo con pacchetto forte; OCR Max background nella finestra serale; incremento cerchio LCD sul primo giorno non già sigillato.
+
+## Stato aggiuntivo — Lab 15 (2026-08-22)
+
+Evidenza fisica Lab 14: la distillazione structured multi-field è PASS direttamente con `gemini-3.7-flash` (1 call, nessun fallback, JSON valido). Observer resta PASS su 3.7. Seed ha avuto una call HTTP/API riuscita ma zero output token: non è più classificato come errore; la produzione usa il vivaio locale deterministico.
+
+Lab 15 estrae `askDesiderioResult()` come generatore puro structured e fa riusare lo stesso helper a `esprimiDesiderio()`. Il nuovo banco manuale permette di inserire **desiderio e ostacolo reali** e provare `AI_SCHEMAS.desiderio` senza salvare input/output, creare `S.desiderio` o aggiungere quest. La Pietra successiva non viene sintetizzata: il relativo banco continua a rispettare il gate di stato reale.
