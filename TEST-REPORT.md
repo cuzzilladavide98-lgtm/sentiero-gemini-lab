@@ -2,7 +2,7 @@
 
 Date: 2026-08-22  
 Baseline: `v60S.271.1 · 2026-08-20`  
-LAB: `v60S.271.1-gemini-lab.23 · 2026-08-23`
+LAB: `v60S.271.1-gemini-lab.24 · 2026-08-23`
 
 ## Automated tests executed
 
@@ -36,7 +36,7 @@ Result: same-device export/import leaves the Gemini key in place while the expor
 
 ### 6. PWA cache isolation — PASS
 
-LAB uses cache generation `sentiero-gemini-lab-271-23`; activation deletes only LAB-prefixed caches; static lookup is scoped to the LAB cache; Gemini API traffic bypasses the service worker.
+LAB uses cache generation `sentiero-gemini-lab-271-24`; activation deletes only LAB-prefixed caches; static lookup is scoped to the LAB cache; Gemini API traffic bypasses the service worker.
 
 ### 7. Gemini adapter/contracts — PASS
 
@@ -354,7 +354,7 @@ Physical PENDING: observer-distill quality on the now-safe package, OCR Max back
 
 ## Lab 22 additions
 
-- `lab23_language_runtime_contract.js`: base pubblicata caricabile da cache offline, policy di voce per famiglia, correzione delle due frasi locali fuori contratto, diagnostica Gemini cross-day.
+- `lab24_language_runtime_contract.js`: base pubblicata caricabile da cache offline, policy di voce per famiglia, correzione delle due frasi locali fuori contratto, diagnostica Gemini cross-day.
 - Physical OCR note is qualitative PASS/improved only; the supplied post-midnight Lab 20 diagnostic does not prove the serving model or background cleanup for that earlier call.
 
 
@@ -368,3 +368,9 @@ Physical PENDING: observer-distill quality on the now-safe package, OCR Max back
 ### Regression runner note
 
 `tests/migrate_gemini.py` e `tests/migrate_support.py` sono tooling one-shot per trasformare il baseline pre-Gemini e non appartengono alla regression suite di un LAB gia migrato. La suite Lab 23 li esclude intenzionalmente; tutti i test di contratto/statici reali passano.
+
+
+## Lab 24 additions
+
+- `lab24_whisper_fruit_contract.js`: renderer Sussurro LCD separato dall'OLED, tempi UI ridotti, semantica accessibile, lingua comune + titolo utente protetto dal veto, pre-Frutto `CARICAMENTO` esplicito/skippabile, variante LCD senza spotlight, reset del clock di base linguistica nei backup senza base.
+- Il backup reale e stato convertito **fuori dal repository**: nessun testo personale entra nei test o nel pacchetto Lab. La conversione preserva tutte le sezioni di storia e rimuove soltanto campo chiave legacy, diagnostiche runtime e stato tecnico della base linguistica da rigenerare.

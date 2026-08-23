@@ -2,7 +2,7 @@
 
 ## 1. Executive summary
 
-Current review milestone: `v60S.271.1-gemini-lab.23 · 2026-08-23`. This is an experimental migration branch of Sentiero from Anthropic + two local ML/LLM experiments to Google Gemini, while preserving Sentiero's deterministic offline engine. The branch introduces a provider-neutral AI layer, structured-output contracts, Gemini multimodal OCR, explicit quota/error handling, secret separation, LAB storage/cache isolation, and a hardened `peso` boundary.
+Current review milestone: `v60S.271.1-gemini-lab.24 · 2026-08-23`. This is an experimental migration branch of Sentiero from Anthropic + two local ML/LLM experiments to Google Gemini, while preserving Sentiero's deterministic offline engine. The branch introduces a provider-neutral AI layer, structured-output contracts, Gemini multimodal OCR, explicit quota/error handling, secret separation, LAB storage/cache isolation, and a hardened `peso` boundary.
 
 ## 2. Baseline
 
@@ -295,3 +295,16 @@ Language-base hardening is now part of runtime, not just documentation. `lingue/
 - `frontAI` safe diagnostics + `tests/front_ai_contract.js` enumerate concrete front/state consumers for every live Gemini family. Dead `terra` remains explicitly excluded.
 - Language-base handoff hardened: an old controlling service worker can serve the first startup request, so after `controllerchange` Lab 23 force-retries the generation-matched published base. Online fetch uses reload semantics; offline keeps app-shell cache fallback.
 - A real original-app backup is desirable before final replacement: import it only into the LAB, verify migration/state preservation, Gemini key separation, UI rendering, and export round-trip before Claude acceptance.
+
+
+## Lab 24 delta for reviewer
+
+This pass deliberately stays front-end heavy. Physical references from the user identify two UX contracts that were not explicit enough: the Whisper should read like a distinct dialogue object on LCD, and the pre-Fruit threshold must identify itself as loading rather than look broken.
+
+Changes:
+- OLED Whisper untouched; LCD Whisper receives explicit matte graphite/jade styling with no emissive effects, faster reveal and shorter pre-request debounce.
+- Observer-line language no longer exposes the internal density label `rara` or encourages `pattern`; safe historical jargon can be translated before the hard local veto. User-authored task titles are removed from the prose being judged so their vocabulary cannot falsely trigger the system-jargon filter.
+- Fruit pre-screen now says `CARICAMENTO`, identifies `il frutto di ieri`, and explains the skip tap. OLED gets a subtle original gold-light cue; LCD removes it and remains flat/pigment-based. No external game asset is bundled.
+- Backup import resets `baseLingQuando` whenever no base exists, and invalid saved bases reset both object and retry clock.
+
+A real historical backup was converted separately for device import; it is intentionally NOT included in this repository/ZIP. No API key is present in that converted backup.

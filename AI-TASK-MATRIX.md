@@ -1,6 +1,6 @@
 # Sentiero Gemini Lab — AI task matrix
 
-Build: `v60S.271.1-gemini-lab.23`
+Build: `v60S.271.1-gemini-lab.24`
 
 Questa mappa descrive le chiamate vive del runtime. Il dominio continua a funzionare senza Gemini; le righe sotto sono arricchimenti generativi o trasformazioni che hanno un fallback/uscita sicura.
 
@@ -139,3 +139,9 @@ Una chiamata e considerata **viva** solo se ha un consumatore concreto nel prodo
 | `terra` | **scollegata intenzionalmente** dalla v271; non viene contata come chiamata live |
 
 Regola: se una famiglia non ha un posto visibile o una mutazione di stato esplicita e validata, non deve chiamare Gemini in produzione.
+
+
+## Lab 24 — output UX note
+
+- `observer-line` / Sussurro: backend route unchanged. Local preflight still decides whether a call is worth making; after response, jargon-safe refinement + local veto precede persistence/render. UI-only latency reduced (debounce/reveal), not model timeouts or quota policy.
+- `frutto`: route unchanged. The wait state before the result now has an explicit frontend contract (`CARICAMENTO` + object name + skip affordance); no extra Gemini call is introduced.

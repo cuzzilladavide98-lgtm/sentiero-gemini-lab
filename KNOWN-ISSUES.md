@@ -180,3 +180,13 @@ Period distillation now excludes every `peso` day from diary text and behavioral
 - **PENDING physical — readable rare messages:** Perla/Dono now persist in an in-app banner until ×; verify real rare event or use code-level contract only until one naturally appears.
 - **PENDING physical — published language base after SW handoff:** Lab 22 diagnostic showed `baseLingua.origine=incorporata`, `ultimoEsito=scartata`, with `bgv=1` after an old worker controlled startup. Lab 23 retries after `controllerchange`.
 - **PASS automated — front/back wiring:** every live Gemini family has a concrete front/state consumer; `terra` remains intentionally disconnected and excluded.
+
+
+## Lab 24 — aperti / chiusi
+
+- **CHIUSO automated — Sussurro LCD:** resa grafite/giada esplicita, senza ereditare supporto carta o glow OLED. PENDING soltanto verifica estetica fisica su iPhone.
+- **CHIUSO automated — pre-Frutto ambiguo:** la schermata di attesa dice cosa sta facendo e come saltarla. PENDING resa fisica e tempi reali.
+- **CHIUSO — gergo storico Sussurro in input/output:** `rara/pattern/rituale/seme piantato` non vengono piu incoraggiati come lingua visibile; riparazione + veto locale.
+- **CHIUSO — backup senza base ma con timestamp:** l'import non puo piu saltare il refresh linguistico per un vecchio `baseLingQuando` privo di `baseLing`.
+- **NON RISCRITTO:** le vecchie righe del Sussurro gia presenti nel backup restano storia. Lab 24 cambia cio che Sentiero dira da ora in avanti, non falsifica l'archivio.
+- **PENDING physical:** Sussurro reale con un gate naturale, Frutto al prossimo avvio eleggibile, incremento parziale LCD.

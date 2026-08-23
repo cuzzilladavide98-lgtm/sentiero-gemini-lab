@@ -79,3 +79,18 @@ Inoltre la base pubblicata puo essere recuperata dalla cache PWA anche offline. 
 ## Lab 23 — service-worker handoff
 
 A physical Lab 22 diagnostic showed that the new HTML could start while the previous worker still controlled the first static fetch. The generation contract correctly rejected the mismatched `base-it.json`, but the session then stayed on the embedded base. Lab 23 keeps the rejection (coherence first) and adds a forced re-read after `controllerchange`, when the current worker is actually in control.
+
+
+## Lab 24 — il caso Sussurro
+
+L'archivio reale ha mostrato il limite piu chiaramente di qualunque corpus: una voce puo essere grammaticalmente corretta ma parlare la lingua del laboratorio invece della lingua della persona.
+
+Da Lab 24 il Sussurro:
+
+- riceve `quasi vuota` invece del vecchio classificatore `rara`;
+- non viene piu invitato a "nominare il pattern";
+- ha nel gergo controllato `pattern`, `trend`, `plateau`, `giornata rara`, `settimana rara`, `giorni rari`, `seme piantato`;
+- prova una traduzione locale solo per equivalenze sicure e univoche, poi applica comunque il veto;
+- separa il titolo scritto dalla persona dalla prosa scelta da Sentiero prima di giudicare gergo/prescrizione.
+
+Questo e il principio da mantenere: **i dati interni possono avere nomi tecnici; la voce esterna no**.

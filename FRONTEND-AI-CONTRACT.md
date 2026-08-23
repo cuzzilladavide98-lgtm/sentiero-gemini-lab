@@ -1,6 +1,6 @@
 # Sentiero — Frontend ↔ Gemini contract
 
-Build: `v60S.271.1-gemini-lab.23 · 2026-08-23`
+Build: `v60S.271.1-gemini-lab.24 · 2026-08-23`
 
 ## Regola
 
@@ -39,3 +39,27 @@ Una chiamata che produce output ma non ha consumatore e un bug, non una feature.
 - Seme: resta separato perche la riga e anche un comando per piantare la domanda.
 
 `tests/front_ai_contract.js` non controlla soltanto che funzioni e nodi DOM esistano: blocca anche i passaggi di produzione `call -> state/DOM` (per esempio OCR -> textarea Stanza, Observer -> `observerNotes`, Capitolo -> `renderCapitoli`).
+
+
+## Front-end Lab 24 — Sussurro e Frutto
+
+### Sussurro
+
+Percorso di produzione verificato:
+
+`spunta -> observerLineFor -> gate locale -> askObserverLine/sussurroLocale -> raffinaRiga -> rigaDaButtare -> obsLines -> _whisper`
+
+La UI ora dichiara due rese, senza contaminazione:
+
+- **OLED:** pannello sospeso, morbido, emissivo; comportamento storico preservato.
+- **LCD:** dialogo grafite opaco con bordo giada a inchiostro, nessun blur/glow/shadow; etichetta discreta `SUSSURRO` per rendere comprensibile la provenienza della riga.
+
+Il reveal carattere-per-carattere passa da 16 ms a 10 ms e il debounce prima della richiesta da 800 ms a 420 ms. Non cambia il routing Gemini: si riduce soltanto latenza UI evitabile.
+
+Il confine linguistico traduce prima del veto alcune etichette storiche univoche (`pattern`, `rituale`, `giornata rara`, `seme piantato`) e poi applica la base linguistica. Le parole scritte dalla persona nel titolo della cosa completata vengono mascherate prima del veto: il dizionario giudica la prosa scelta da Sentiero, non il nome dato dall'utente.
+
+### Frutto
+
+Il pre-Frutto non e piu una linea pulsante quasi vuota. Dice esplicitamente `CARICAMENTO`, specifica `il frutto di ieri` e rende visibile che un tocco entra subito nell'app. L'omaggio e solo nella grammatica visiva (grande serif dorato + scena di attesa), senza asset o copie da opere esterne.
+
+OLED conserva un leggero fascio luminoso; LCD usa lo stesso grafite del tema sottrattivo e rimuove il fascio.

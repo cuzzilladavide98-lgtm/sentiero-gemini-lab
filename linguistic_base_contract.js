@@ -4,7 +4,7 @@ const h=fs.readFileSync(path.join(root,'index.html'),'utf8');
 const base=JSON.parse(fs.readFileSync(path.join(root,'lingue','base-it.json'),'utf8'));
 const en=fs.readFileSync(path.join(root,'lingue','en.json'),'utf8');
 
-assert(h.includes("gemini-lab.23"),'Lab 23 version missing');
+assert(h.includes("gemini-lab.24"),'Lab 24 version missing');
 assert(h.includes("BASE_ORIGINE+'?g='+encodeURIComponent(_baseGenerazione())"),
        'language base fetch must be generation-addressed');
 assert(h.includes("setTimeout(function(){ try{ const _u=aggiornaBaseLinguistica()"),
@@ -15,14 +15,14 @@ assert(h.includes("gergo:(j&&j.lessico_del_sistema&&j.lessico_del_sistema.gergo)
        'system jargon must survive external-base projection');
 assert(h.includes('function _lingVoceVeto(t,opt)'),
        'cross-family language policy helper must exist');
-assert(h.includes("_lingVoceVeto(r,{prescrizione:true,gergo:true,giudizio:true})"),
+assert(h.includes("_lingVoceVeto(nostro,{prescrizione:true,gergo:true,giudizio:true})"),
        'final reflective gate must use language-base policy');
 assert(h.includes("d.baseLingua={"),'safe diagnostics must expose language-base provenance');
 assert(Array.isArray(base.lessico_del_giudizio.prescrizione)&&base.lessico_del_giudizio.prescrizione.length>=10,
        'published base needs prescription contract');
 assert(base.lessico_del_sistema&&Array.isArray(base.lessico_del_sistema.gergo)&&base.lessico_del_sistema.gergo.length>=10,
        'published base needs system-jargon contract');
-assert.strictEqual(base.per_versione,'v60S.271.1-gemini-lab.23','published base generation must match HTML');
+assert.strictEqual(base.per_versione,'v60S.271.1-gemini-lab.24','published base generation must match HTML');
 assert(!/Anthropic|Claude/.test(JSON.stringify(base)),'published Italian base must not contain legacy provider wording');
 assert(!/Anthropic|Claude/.test(en),'live language package must not contain legacy provider wording');
 

@@ -24,7 +24,7 @@ node tests/desiderio_bench_contract.js
 node tests/capitolo_bench_contract.js
 node tests/diagnostics_contract.js
 node tests/linguistic_base_contract.js
-node tests/lab23_language_runtime_contract.js
+node tests/lab24_language_runtime_contract.js
 python tests/lcd_scope_contract.py
 python tests/lcd_visual_delta_contract.py
 node tests/lcd_subtractive_contract.js
@@ -32,6 +32,12 @@ node tests/persistence_contract.js
 node tests/pietra_protocol_contract.js
 node tests/period_peso_contract.js
 node tests/lab20_resilience_contract.js
+node tests/rate_governor_contract.js
+node tests/lcd_garden_contract.js
+node tests/rare_banner_contract.js
+node tests/front_ai_contract.js
+node tests/lab24_language_runtime_contract.js
+node tests/lab24_whisper_fruit_contract.js
 python tests/asset_contract.py
 ```
 
@@ -120,13 +126,18 @@ Lab 9 aggiunge `background_ocr_contract.js`, `lcd_smooth_contract.js` e `read_on
 
 ### Lab 22
 
-- `lab23_language_runtime_contract.js`: offline cached base boot, cross-family language policy, neutral local fallbacks, and diagnostics that preserve recent Gemini metadata across day rollover.
+- `lab24_language_runtime_contract.js`: offline cached base boot, cross-family language policy, neutral local fallbacks, and diagnostics that preserve recent Gemini metadata across day rollover.
 
 ### Lab 23
 
 - `lcd_garden_contract.js`: il Giardino nascosto usa la stessa grammatica sottrattiva LCD del mondo principale: supporto grafite, pigmento piatto, niente carta avorio e niente bloom/radial glow nei rami LCD; OLED conserva i propri rami emissivi.
 - `rare_banner_contract.js`: Perle e Doni non evaporano piu dopo 9–11 secondi; passano a un banner leggibile e chiudibile con ×. Il Seme resta nella riga del giorno perche e interattivo.
 - `front_ai_contract.js`: ogni famiglia Gemini live ha un consumer reale nel front/state flow; `Terra` e esplicitamente esclusa perche disattivata dalla v271.
-- `lab23_language_runtime_contract.js` e stato esteso al Lab 23: dopo un handoff del Service Worker la base linguistica viene riletta con il worker della generazione corrente; offline continua a usare la copia app-shell.
+- `lab24_language_runtime_contract.js` conserva/estende il contratto introdotto in Lab 23: dopo un handoff del Service Worker la base linguistica viene riletta con il worker della generazione corrente; offline continua a usare la copia app-shell.
 
 `migrate_gemini.py` e `migrate_support.py` sono **strumenti one-shot di migrazione**, non test di regressione. Non vanno lanciati contro un LAB gia migrato: cercano deliberatamente pattern del baseline pre-Gemini e devono fallire quando quei pattern non esistono piu.
+
+
+### Lab 24
+
+- `lab24_whisper_fruit_contract.js`: Sussurro LCD explicitly matte/jade and faster to reveal; accessible status semantics; common-language repair/veto; Frutto pre-screen says CARICAMENTO and is explicitly skippable; LCD Fruit loading has no OLED spotlight; backups without a valid linguistic base reset the stale refresh clock.

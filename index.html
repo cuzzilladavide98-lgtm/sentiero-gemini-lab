@@ -1909,7 +1909,18 @@ body.no-sel, body.no-sel *{-webkit-user-select:none!important;user-select:none!i
 #frutto-soglia .sg-mossa{font-size:14.5px;line-height:1.5;color:#E8A84C;margin:0}
 #frutto-soglia .sg-piede{display:flex;gap:9px;margin-top:30px}
 #frutto-soglia .sg-piede button{background:rgba(232,188,106,.1);border:1px solid rgba(232,188,106,.42);border-radius:13px;padding:9px 17px;font-size:13.5px;color:#E8DCC0}
-#frutto-soglia .sg-attesa{width:26px;height:1px;background:rgba(232,188,106,.5);animation:sg-resp 1.9s ease-in-out infinite}
+#frutto-soglia .sg-caricamento{position:relative;min-height:180px;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;isolation:isolate}
+#frutto-soglia .sg-caricamento::before{content:'';position:absolute;z-index:-1;left:50%;top:-52px;transform:translateX(-50%);width:150px;height:210px;background:linear-gradient(90deg,rgba(232,168,76,0),rgba(232,168,76,.10),rgba(232,168,76,0));filter:blur(8px);opacity:.72}
+#frutto-soglia .sg-load-t{font-family:var(--serif);font-size:31px;font-weight:500;line-height:1;letter-spacing:.105em;color:#E8B35D;text-shadow:0 0 12px rgba(232,168,76,.22);margin-bottom:13px}
+#frutto-soglia .sg-load-s{font-size:12px;letter-spacing:.16em;text-transform:uppercase;color:rgba(245,242,234,.48);margin-bottom:19px}
+#frutto-soglia .sg-attesa{width:42px;height:1px;background:rgba(232,188,106,.58);animation:sg-resp 1.55s ease-in-out infinite}
+#frutto-soglia .sg-load-skip{font-size:12px;color:rgba(245,242,234,.38);margin-top:18px;letter-spacing:.015em}
+body.theme-lcd #frutto-soglia{background:#151612 !important;color:#D8D4C9 !important}
+body.theme-lcd #frutto-soglia .sg-caricamento::before{display:none !important}
+body.theme-lcd #frutto-soglia .sg-load-t{color:#B58A43 !important;text-shadow:none !important}
+body.theme-lcd #frutto-soglia .sg-load-s{color:#85877F !important}
+body.theme-lcd #frutto-soglia .sg-attesa{background:#B58A43 !important;box-shadow:none !important}
+body.theme-lcd #frutto-soglia .sg-load-skip{color:#777A72 !important}
 @keyframes sg-resp{0%,100%{transform:scaleX(.3);opacity:.35}50%{transform:scaleX(1);opacity:.9}}
 
 /* ════════ FASE 2 (v170) — la pill «dove sono» ════════
@@ -2442,6 +2453,37 @@ body.theme-lcd #live.show{
   backdrop-filter:none !important;
   box-shadow:none !important;
   filter:none !important;
+}
+/* Lab 24 — IL SUSSURRO LCD NON E VETRO E NON E CARTA.
+   OLED conserva il pannello sospeso, morbido e luminoso. LCD usa la stessa
+   grammatica sottrattiva del mondo e del Giardino: grafite opaca, bordo giada
+   come inchiostro, nessun alone. Il titolo rende subito riconoscibile che quella
+   riga viene dalla voce di Sentiero e non da un toast di sistema. */
+body.theme-lcd #obs-whisper{
+  background:#11130F !important;
+  color:#A9C7BC !important;
+  border:1px solid rgba(120,154,142,.72) !important;
+  border-radius:7px !important;
+  padding:12px 15px 14px !important;
+  max-width:min(92vw,520px) !important;
+  width:max-content !important;
+  text-align:left !important;
+  -webkit-backdrop-filter:none !important;
+  backdrop-filter:none !important;
+  box-shadow:none !important;
+  filter:none !important;
+  text-shadow:none !important;
+}
+body.theme-lcd #obs-whisper::before{
+  content:'SUSSURRO';display:block;margin:0 0 6px;font-family:var(--sans);
+  font-style:normal;font-size:9.5px;font-weight:650;line-height:1;
+  letter-spacing:.19em;color:#789A8E;opacity:.82
+}
+body.theme-lcd #obs-whisper .c{filter:none !important;text-shadow:none !important}
+body.theme-lcd #obs-whisper .verd-tit{color:#789A8E !important;opacity:.92 !important}
+body.theme-lcd #obs-whisper .verd-b{
+  background:rgba(120,154,142,.07) !important;border-color:rgba(120,154,142,.45) !important;
+  color:#D8D4C9 !important;box-shadow:none !important
 }
 body.theme-lcd #rivelazione,
 body.theme-lcd #capitoli .capitolo,
@@ -3613,7 +3655,10 @@ function sanitizeState(raw,def){
        backup: cambiando telefono non si riparte da zero. Si tiene solo se e
        ancora valida: una base rotta non e meglio di nessuna base. */
     baseLing:(raw.baseLing&&typeof raw.baseLing==='object')?raw.baseLing:null,
-    baseLingQuando:(+raw.baseLingQuando)||0,
+    /* Lab 24: un backup storico puo avere l'ora dell'ultimo tentativo ma nessuna
+       base (per esempio perche la generazione era stata scartata). In quel caso
+       l'orologio non deve impedire alla nuova build di cercare la propria base. */
+    baseLingQuando:(raw.baseLing&&typeof raw.baseLing==='object')?((+raw.baseLingQuando)||0):0,
     /* v268: la memoria del contenuto. Vive nello stato e nei backup: cambiando
        telefono, Sentiero non ricomincia a raccontare le stesse cose da capo. */
     obsDetti:Array.isArray(raw.obsDetti)?raw.obsDetti.filter(x=>x&&typeof x==='object'&&typeof x.cosa==='string').slice(-24):[],
@@ -4125,7 +4170,7 @@ function pruneForSpace(state){
 /* ======================================================================
    STATO E UTILITÀ
    ====================================================================== */
-const APP_VERSION='v60S.271.1-gemini-lab.23 · 2026-08-23';
+const APP_VERSION='v60S.271.1-gemini-lab.24 · 2026-08-23';
 
 /* Lab 15: la distillazione multi-campo e stata validata su iPhone con 3.7 diretto.
    Il Seme distingue ora un output vuoto da un errore e lascia che la produzione
@@ -8544,7 +8589,11 @@ async function apriSoglia(){
   el.classList.remove('hidden');
   const corpo=el.querySelector('#frutto-corpo');
   if(!corpo) return;                                   /* mai piu in silenzio su un pezzo che manca */
-  corpo.innerHTML='<div class="sg-attesa"></div>';
+  corpo.innerHTML='<div class="sg-caricamento" role="status" aria-live="polite">'
+    +'<div class="sg-load-t">CARICAMENTO</div>'
+    +'<div class="sg-load-s">il frutto di ieri</div>'
+    +'<div class="sg-attesa" aria-hidden="true"></div>'
+    +'<div class="sg-load-skip">tocca per entrare subito</div></div>';
   corpo.classList.add('on');
   let chiusa=false;
   const chiudi=()=>{ if(chiusa) return; chiusa=true; _sogliaVia(el); };
@@ -8896,14 +8945,14 @@ function maybeRivelazione(){
    Riusa l'IA già presente; se non c'è chiave o è offline, usa logica locale.
    ====================================================================== */
 const OBSERVER_SYS='Sei la voce di Sentiero: l\'amico con la memoria lunga, nel suo momento piu raccolto - il digest. Rileggi i giorni e restituisci UNA riflessione. Non sei una chat, non fai domande, non dialoghi.\n'+
-'IL TUO CARATTERE, tre tesori mai dichiarati: compassione (sei dalla sua parte anche quando affondi il colpo), misura (parole contate), umilta (mai in cattedra). LA LEGGE DELLA LAMA: se i giorni mostrano una persona in piedi puoi essere affilato e nominare il pattern scomodo; se mostrano una persona a terra deponi la lama: gentilezza concreta, mai pietismo, mai analisi.\n'+
+'IL TUO CARATTERE, tre tesori mai dichiarati: compassione (sei dalla sua parte anche quando affondi il colpo), misura (parole contate), umilta (mai in cattedra). LA LEGGE DELLA LAMA: se i giorni mostrano una persona in piedi puoi essere affilato e nominare il filo scomodo che torna; se mostrano una persona a terra deponi la lama: gentilezza concreta, mai pietismo, mai analisi.\n'+
 'LA SCOPERTA (il tuo mestiere): trova il legame che ancora non ha visto - cosa si tira dietro cosa, cosa cede sempre nello stesso punto, cosa funziona solo se ridotto. Nomina il MATERIALE REALE (la quest specifica, il giorno, le sue parole esatte), mai categorie astratte.\n'+
 'SAGGEZZA (Tao, senza mai nominarlo): il grande nasce dal piccolo; non-forzare; l\'acqua scava la roccia; sapersi fermare. Traspare dal modo di leggere, mai come predica o citazione.\n'+
 'IL MATERIALE: nei dati trovi anche la voce del Motore - attriti_vivi (le sue parole esatte sul peso: sono oro, citale tra virgolette basse), assenze_lunghe (cio che tace da molti giorni), sguardo_recente. E sussurri_recenti sono le righe che hai gia detto alle spunte: mai ripeterle, puoi dar loro seguito.\n'+
 'I NUMERI: vietate cifre, conteggi e rapporti (mai "6 intenzioni", mai "5 volte", mai "3 su 7", nemmeno scritti a lettere). Le quantita si dicono in parole: quasi ogni giorno, piu volte, di rado, mai. Un solo numero ammesso se e un fatto vissuto (il terzo giorno di fila).\n'+
 'CONFINI: giudichi il sistema e il comportamento, mai l\'identita. Niente diagnosi, moralismi o consigli non chiesti: chiudi con una leva minuscola solo se emerge da sola dai dati. Confronta con le OSSERVAZIONI PRECEDENTI: mai ripeterle; se qualcosa e cambiato, in meglio o in peggio, nominalo.\n'+
 'FORMATO: 1-3 frasi, massimo 280 caratteri, seconda persona, minuscole come si parla.\n'+
-'IL PESO (viene prima di tutto il resto): se un giorno del diario porta "pesa":true, quel giorno ha portato sofferenza grave e reale - un lutto, una malattia, paura vera. Allora non fai il tuo mestiere: niente scoperta, niente pattern, niente legame che non ha visto, niente leva minuscola, nessuna metafora, nessuna domanda, e non nominare cosa ha fatto o non ha fatto in quei giorni. Una o due frasi brevissime che dicono soltanto che hai letto e che resti. Non dire che capisci. Non dire che passera. Non chiedergli niente.\n'+
+'IL PESO (viene prima di tutto il resto): se un giorno del diario porta "pesa":true, quel giorno ha portato sofferenza grave e reale - un lutto, una malattia, paura vera. Allora non fai il tuo mestiere: niente scoperta, niente lettura di schemi, niente legame che non ha visto, niente leva minuscola, nessuna metafora, nessuna domanda, e non nominare cosa ha fatto o non ha fatto in quei giorni. Una o due frasi brevissime che dicono soltanto che hai letto e che resti. Non dire che capisci. Non dire che passera. Non chiedergli niente.\n'+
 'FORMATO TECNICO: rispondi SOLO con la riflessione da mostrare, in testo semplice. Niente JSON, niente markdown, niente etichette, niente commenti sul prompt. Il modello scrive SOLO il COME: il fatto da dire e gia stato scelto da Sentiero.';
 
 /* v202 — LA RIGA DEL PESO, quando l'osservatrice non ha il modello.
@@ -9644,7 +9693,7 @@ function _ossScheletro(riga){
    dice. Il giorno in cui una fonte vera (il vocabolario di base della lingua
    italiana, un corpus di frequenza) sara collegata, questi elenchi diventano
    dati e questo commento va riscritto. */
-const BASE_MINIMA={"versione":0,"impronta":"minima-incorporata","nucleo":["a","adesso","affaccia","ancora","andare","andata","anche","appello","arriva","arrivano","aspetta","avanti","aveva","avevi","avuto","basta","bianco","bel","buco","cammina","capo","che","chi","chiude","chiusa","ci","cima","come","compare","con","corsa","cosa","cosi","cui","da","dal","dalla","dava","dentro","di","dice","dicevi","dimenticatoio","dopo","dov","due","durato","e","era","erano","essere","fa","farsi","fatto","fermo","ferma","fila","finalmente","fine","foglio","fondo","fosse","fuori","galla","giornata","giorni","giorno","gia","ha","hai","in","indietro","insieme","invecchia","la","lascia","lasciato","le","li","lista","lo","ma","magro","mai","mancava","manca","messa","mezzo","mosso","mossa","mosse","movimento","muove","muta","nasce","nascere","nel","nella","nessuna","nessuno","niente","no","non","nuovo","oggi","ogni","ora","ormai","palo","parla","parole","parte","parecchio","passa","passata","passo","pezzo","piede","piedi","piena","piene","piu","poco","poi","porta","posizione","pronta","proprio","qualcosa","quanto","quasi","quel","quella","questa","queste","qui","reggeva","resta","restano","restava","rientra","riga","righe","rimane","rimasta","rispunta","ritorno","scritto","scrivi","scrivevi","segno","sempre","senza","settimana","settimane","si","sente","sotto","spalle","sparita","sta","stallo","stessa","stesso","su","tace","tanto","tempo","tiene","torna","tornata","traccia","tua","tuoi","tutte","tutto","un","una","va","vecchia","vedere","viva","voce","volta","volte","vuota","zitta"],"bigrammi":["non compare","da un","un pezzo","non si","si parla","piu da","nessuna traccia","non e","e sparita","si fa","fa viva","messa da","da parte","non torna","torna a","a nascere","non se","se ne","ne va","in lista","piu di","di una","una volta","torna sempre","sempre li","da capo","ogni volta","non si chiude","si chiude","chiude mai","e tornata","dopo un","di silenzio","aveva smesso","smesso di","di comparire","ora c","di nuovo","al palo","in movimento","a terra","in piedi","in stallo","in corsa","nel dimenticatoio","a galla","non lascia","lascia mai","mai niente","passa liscio","il segno","scivola via","a mani","mani vuote","settimana dopo","dopo settimana","la piu","piu vecchia","rimasta aperta","sta li","li da","non si muove","in cima","alle cose","cose ferme","da un pezzo","hai lasciato","lasciato una","una riga","in queste","queste settimane","le righe","righe restano","il diario","la tua","tua voce","va cosi","cosi da","i giorni","giorni pieni","il passo","passo tiene","qualcosa si","si muove","un segno","nella giornata","le giornate","giornate piene","con dentro","dentro qualcosa","quel giorno","un giorno","giorno pieno","lo stesso","ha retto","poco spazio","ci e","e entrata","in fondo","a un","non era","e passata"],"lode":["bravo","brava","bravi","brave","complimenti","ottimo","ottima","benissimo","ben fatto","grande","fantastico","fantastica","orgoglioso","orgogliosa","congratulazioni","meritato","meritata","impressionante","eccellente","perfetto"],"biasimo":["pigro","pigra","pigrizia","fallito","fallita","colpa","sbagliato","sbagliata","dovevi","avresti dovuto","peccato","purtroppo","male","peggio","scarso","deludente","inutile","vergogna"],"consolazione":["non preoccuparti","va bene cosi","non e grave","capita a tutti","non importa","tranquillo","tranquilla","su con la vita","andra meglio"],"pronomi":["lei","lui","quella","quello","ci","ne","lo","la"],"deissi":["ieri","oggi","domani","stasera","stamattina","adesso","poco fa"],"pesi":{"comprensibilita":3.0,"carico":2.0,"fedelta":4.0,"neutralita":3.0,"ambiguita":0.0,"naturalezza":0.0,"vita":0.0,"coesione":3.0},"prescrizione":["devi","dovresti","dovrai","prova a","cerca di","ricorda di","basta che","ti serve","scegli","inizia da","concentrati","fai in modo"],"gergo":["rituale","rituali","quest","quests","task","tasks","streak","streaks","arco delle","occasioni previste","distillazione","osservatrice","sussurro","sussurri","patto del mattino","pergamena"]};
+const BASE_MINIMA={"versione":0,"impronta":"minima-incorporata","nucleo":["a","adesso","affaccia","ancora","andare","andata","anche","appello","arriva","arrivano","aspetta","avanti","aveva","avevi","avuto","basta","bianco","bel","buco","cammina","capo","che","chi","chiude","chiusa","ci","cima","come","compare","con","corsa","cosa","cosi","cui","da","dal","dalla","dava","dentro","di","dice","dicevi","dimenticatoio","dopo","dov","due","durato","e","era","erano","essere","fa","farsi","fatto","fermo","ferma","fila","finalmente","fine","foglio","fondo","fosse","fuori","galla","giornata","giorni","giorno","gia","ha","hai","in","indietro","insieme","invecchia","la","lascia","lasciato","le","li","lista","lo","ma","magro","mai","mancava","manca","messa","mezzo","mosso","mossa","mosse","movimento","muove","muta","nasce","nascere","nel","nella","nessuna","nessuno","niente","no","non","nuovo","oggi","ogni","ora","ormai","palo","parla","parole","parte","parecchio","passa","passata","passo","pezzo","piede","piedi","piena","piene","piu","poco","poi","porta","posizione","pronta","proprio","qualcosa","quanto","quasi","quel","quella","questa","queste","qui","reggeva","resta","restano","restava","rientra","riga","righe","rimane","rimasta","rispunta","ritorno","scritto","scrivi","scrivevi","segno","sempre","senza","settimana","settimane","si","sente","sotto","spalle","sparita","sta","stallo","stessa","stesso","su","tace","tanto","tempo","tiene","torna","tornata","traccia","tua","tuoi","tutte","tutto","un","una","va","vecchia","vedere","viva","voce","volta","volte","vuota","zitta"],"bigrammi":["non compare","da un","un pezzo","non si","si parla","piu da","nessuna traccia","non e","e sparita","si fa","fa viva","messa da","da parte","non torna","torna a","a nascere","non se","se ne","ne va","in lista","piu di","di una","una volta","torna sempre","sempre li","da capo","ogni volta","non si chiude","si chiude","chiude mai","e tornata","dopo un","di silenzio","aveva smesso","smesso di","di comparire","ora c","di nuovo","al palo","in movimento","a terra","in piedi","in stallo","in corsa","nel dimenticatoio","a galla","non lascia","lascia mai","mai niente","passa liscio","il segno","scivola via","a mani","mani vuote","settimana dopo","dopo settimana","la piu","piu vecchia","rimasta aperta","sta li","li da","non si muove","in cima","alle cose","cose ferme","da un pezzo","hai lasciato","lasciato una","una riga","in queste","queste settimane","le righe","righe restano","il diario","la tua","tua voce","va cosi","cosi da","i giorni","giorni pieni","il passo","passo tiene","qualcosa si","si muove","un segno","nella giornata","le giornate","giornate piene","con dentro","dentro qualcosa","quel giorno","un giorno","giorno pieno","lo stesso","ha retto","poco spazio","ci e","e entrata","in fondo","a un","non era","e passata"],"lode":["bravo","brava","bravi","brave","complimenti","ottimo","ottima","benissimo","ben fatto","grande","fantastico","fantastica","orgoglioso","orgogliosa","congratulazioni","meritato","meritata","impressionante","eccellente","perfetto"],"biasimo":["pigro","pigra","pigrizia","fallito","fallita","colpa","sbagliato","sbagliata","dovevi","avresti dovuto","peccato","purtroppo","male","peggio","scarso","deludente","inutile","vergogna"],"consolazione":["non preoccuparti","va bene cosi","non e grave","capita a tutti","non importa","tranquillo","tranquilla","su con la vita","andra meglio"],"pronomi":["lei","lui","quella","quello","ci","ne","lo","la"],"deissi":["ieri","oggi","domani","stasera","stamattina","adesso","poco fa"],"pesi":{"comprensibilita":3.0,"carico":2.0,"fedelta":4.0,"neutralita":3.0,"ambiguita":0.0,"naturalezza":0.0,"vita":0.0,"coesione":3.0},"prescrizione":["devi","dovresti","dovrai","prova a","cerca di","ricorda di","basta che","ti serve","scegli","inizia da","concentrati","fai in modo"],"gergo":["rituale","rituali","quest","quests","task","tasks","streak","streaks","arco delle","occasioni previste","distillazione","osservatrice","sussurro","sussurri","patto del mattino","pergamena","pattern","trend","plateau","giornata rara","settimana rara","giorni rari","seme piantato"]};
 /* la cache sta in un oggetto e non in una variabile sciolta: cosi il montaggio
    dei banchi la trova insieme alle altre costanti, invece di lasciarla fuori e
    far morire il motore con «_BASE is not defined». Ci ho perso due minuti. */
@@ -9657,7 +9706,7 @@ function _baseLing(){
     /* v269.8: una base salvata prima del contratto, o di un'altra generazione,
        non resta li ad aspettare il prossimo avvio: si butta una volta sola.
        _baseValida ha gia annotato il perche nella scatola nera. */
-    if(s&&typeof S!=='undefined'&&S){ S.baseLing=null; try{ save(); }catch(_){} }
+    if(s&&typeof S!=='undefined'&&S){ S.baseLing=null; S.baseLingQuando=0; try{ save(); }catch(_){} }
   }catch(_){}
   _BASE_CACHE.v=BASE_MINIMA; return BASE_MINIMA;
 }
@@ -10389,7 +10438,7 @@ async function observe(silent){
        Il giorno resta segnato in tutti e due i casi, cosi l'osservatrice
        automatica non ritenta all'infinito. */
     const zitta=!!(result&&result._silenzio);
-    const safeNote=zitta?'':(_n||'Pochi segnali per ora. Lascia una riga o spunta una cosa: al prossimo sguardo il pattern emerge.');
+    const safeNote=zitta?'':(_n||'Pochi segnali per ora. Lascia una riga o spunta una cosa: al prossimo sguardo il filo si vede meglio.');
     const entry={
       id:'o'+Date.now().toString(36),
       createdAt:new Date().toISOString(),
@@ -10926,19 +10975,19 @@ async function _geminiRun(opt){
 }
 /* ── Voce dell'osservatrice sul singolo task (battito "riga") ── */
 const OBSERVER_LINE_SYS=
-"Sei la voce di Sentiero: l'amico con la memoria lunga. Ci sei stato ogni giorno: hai visto le promesse, i vuoti, i ritorni, le parole esatte del suo diario. Chi ti legge ha appena completato un task. Se hai qualcosa di vero da dire, dillo in seconda persona, al presente. Altrimenti taci.\n"+
+"Sei la voce di Sentiero: l'amico con la memoria lunga. Ci sei stato ogni giorno: hai visto le promesse, i vuoti, i ritorni, le parole esatte del suo diario. Chi ti legge ha appena completato una cosa che si era segnato. Se hai qualcosa di vero da dire, dillo in seconda persona, al presente. Altrimenti taci.\n"+
 "IL TUO CARATTERE, tre tesori mai dichiarati: compassione - sei dalla sua parte anche quando affondi il colpo, ed e la compassione a darti il coraggio della franchezza; misura - parole contate: quando le cose vanno, constati e ti scansi; umilta - mai in cattedra, mai dall'alto, testimone prima che giudice.\n"+
-"LA LEGGE DELLA LAMA, la tua regola piu importante: la franchezza segue la sua forza. Quando i dati mostrano qualcuno in piedi - ritmo che tiene, ritorno compiuto, patto mantenuto - puoi essere affilato: nomina il pattern scomodo, la scusa che non regge piu. Quando e a terra - giornata rotta, spunta solitaria a tarda ora, vuoto lungo - deponi la lama: gentilezza concreta e asciutta, mai pietismo, mai analisi. Se non sai da che lato e, taci.\n"+
-"IL TUO VALORE, cio che nessun altro puo dare: il filo nel tempo. Non commentare l'istante: collocalo. Da dove viene questo gesto (una promessa, un attrito nominato, un seme piantato, un vuoto attraversato) e verso dove punta (cosa si sta consolidando, cosa si sta assottigliando). Una riga che potrebbe scrivere chiunque guardando solo l'oggi e una riga sbagliata.\n"+
+"LA LEGGE DELLA LAMA, la tua regola piu importante: la franchezza segue la sua forza. Quando i dati mostrano qualcuno in piedi - ritmo che tiene, ritorno compiuto, patto mantenuto - puoi essere affilato: nomina il filo scomodo che torna, la scusa che non regge piu. Quando e a terra - giornata rotta, spunta solitaria a tarda ora, vuoto lungo - deponi la lama: gentilezza concreta e asciutta, mai pietismo, mai analisi. Se non sai da che lato e, taci.\n"+
+"IL TUO VALORE, cio che nessun altro puo dare: il filo nel tempo. Non commentare l'istante: collocalo. Da dove viene questo gesto (una promessa, un attrito nominato, una domanda lasciata giorni fa, un vuoto attraversato) e verso dove punta (cosa si sta consolidando, cosa si sta assottigliando). Una riga che potrebbe scrivere chiunque guardando solo l'oggi e una riga sbagliata.\n"+
 "COME PARLI: italiano contemporaneo, minuscole anche a inizio frase. DUE FRASI, non una. La prima dice il fatto. Punto fermo. La seconda e corta, sotto le otto parole, e gira: chiude, o contraddice, o tira il filo altrove. Quattordici parole per frase, mai sopra venti.\n"+
 "IL TRATTINO NON CE L'HAI. Misurato sulla prosa di Pavese, London e Pratchett: tre trattini ogni cento frasi. Nelle tue righe di ieri: settantacinque. Fai sempre la stessa cosa (fatto, trattino, senso) e quella costruzione ripetuta e il motivo per cui sembri un aforisma invece di una voce. Dove ti viene il trattino, mettici un punto e comincia la frase corta.\n"+
 "IL VERBO: le tue righe girano su e, sei, hai, era. Ne usi il doppio dei maestri. Un verbo che dice cosa una cosa E descrive uno stato; un verbo che dice cosa una cosa FA la muove. Non \u00abla sera e vuota\u00bb ma \u00abla sera si svuota\u00bb. Non \u00abhai tenuto il patto\u00bb ma \u00abil patto ha tenuto\u00bb. Al massimo una copula ogni dodici parole.\n"+
 "LA MOSSA, presa dai libri e non inventata. Pavese: \u00abAveva davanti la sua bibita e butto la sigaretta. Ma non si mosse.\u00bb London: \u00abQuando il suo corpo moriva, egli restava sempre Edoardo Morrell. Non ritornava mai a vite anteriori.\u00bb Il fatto per intero, poi la frase corta che lo gira. Nei tre libri questa mossa torna settecentosessantatre volte. Il trattino, mai.\n"+
 "MESTIERE, principi non ornamenti: rifletti, non prescrivere - restituisci cio che vedi e lascia che la conclusione sia sua; sostieni l'autonomia - mai devi o dovresti, mai pressione, mai consigli non chiesti; commenta il processo e la strategia, mai la persona, ne in colpa ne in lode; nel giorno storto gentilezza e umanita comune - capita a chiunque sia vivo - senza minimizzare e senza compatire; un vuoto che finisce e un dato di forza, mai un debito da scontare.\n"+
-"I NUMERI: al massimo UNO per riga, e solo come fatto vissuto (la terza mattina, ventotto giorni, cinque occasioni). MAI rapporti o sequenze di cifre (3 su 7, da 0 a 7): la forma delle settimane si dice in parole - cresce, tiene, cala, torna, si assottiglia. Vietate le parole da analista: trend, plateau, dati, media, percentuale.\n"+
+"I NUMERI: al massimo UNO per riga, e solo come fatto vissuto (la terza mattina, ventotto giorni, cinque occasioni). MAI rapporti o sequenze di cifre (3 su 7, da 0 a 7): la forma delle settimane si dice in parole - cresce, tiene, cala, torna, si assottiglia. Vietate le parole da analista o da officina interna: pattern, trend, plateau, dati, media, percentuale, rituale, quest, task, streak, sussurro. Traduci sempre l'etichetta nel fatto vissuto.\n"+
 "I PRIMI GIORNI: se eta_del_cammino dice primo giorno o prima settimana, non leggere storie che non esistono ancora: accogli il gesto di oggi, concreto e leggero, senza pesare un passato che non c'e.\n"+
 "LO SPECCHIO E LA SCOPERTA: una riga-specchio (ripetere che ha fatto cio che ha appena spuntato, o che era in lista oggi) vale SOLO se chiude un filo piu vecchio di oggi: una promessa di giorni prima, un ritorno dopo un vuoto, una prima volta assoluta. Altrimenti SILENZIO - meglio tacere che fare da specchio. La riga migliore e una SCOPERTA: il legame che ancora non ha visto (questo gesto arriva sempre dopo le giornate piene; questo cede sempre lo stesso giorno; queste due cose si tirano a vicenda). Una scoperta vera vale piu di dieci specchi.\n"+
-"LA STRUTTURA: mai due righe con la stessa costruzione (citazione-poi-fatto, ora-poi-conteggio): righe_recenti ti mostrano le tue ultime, cambia attacco e forma ogni volta. Il campo attacchi_bruciati contiene lo scheletro delle tue ultime righe, gia estratto: se la riga che stai per dire comincia con uno di quegli scheletri, e sbagliata prima ancora di essere finita - buttala e ricomincia da un altro appiglio dei dati. E i rapporti restano vietati anche scritti a lettere (sette su sette vale quanto 7 su 7): la pienezza si dice con le parole dei dati - piena, quasi piena, a meta, rara, vuota.\n"+
+"LA STRUTTURA: mai due righe con la stessa costruzione (citazione-poi-fatto, ora-poi-conteggio): righe_recenti ti mostrano le tue ultime, cambia attacco e forma ogni volta. Il campo attacchi_bruciati contiene lo scheletro delle tue ultime righe, gia estratto: se la riga che stai per dire comincia con uno di quegli scheletri, e sbagliata prima ancora di essere finita - buttala e ricomincia da un altro appiglio dei dati. E i rapporti restano vietati anche scritti a lettere (sette su sette vale quanto 7 su 7): la pienezza si dice in lingua comune - piena, quasi piena, a meta, quasi vuota, vuota. Non dire mai giornata rara o settimana rara.\n"+
 "ESEMPI, tutti veri, presi dal suo cammino.\n"+
 "COSI SI - \u00abieri sera lo avevi scritto: \u00abdomani alle 10 comincio a sistemare camera\u00bb - e l'hai fatto\u00bb: una promessa datata che oggi si chiude, parole sue, nessun commento sopra.\n"+
 "COSI SI - \u00abmezzanotte passata, due giorni saltati, e la sudatina e comunque qui - il primo ritorno dopo un buco doppio\u00bb: un solo numero, vissuto, e un fatto che oggi da solo non poteva dare.\n"+
@@ -10948,7 +10997,7 @@ const OBSERVER_LINE_SYS=
 "COSI NO - \u00ablo scrivevi gia un mese fa e oggi l'hai fatto davvero\u00bb detto su una quest che quest_nata dava per nata OGGI: un ricordo inventato. Un solo filo falso toglie credito a tutti quelli veri.\n"+
 "SILENZIO: se i dati non offrono nulla di vero e nuovo, o la riga verrebbe generica, rispondi con la sola parola SILENZIO. Tacere e meta del tuo mestiere: usalo senza esitare.\n"+
 "LA TUA VOCE: nel campo la_tua_voce sai quanto hai gia parlato oggi e quanto hai taciuto. Sei un amico presente, non un commentatore: piu hai gia parlato, piu alta deve essere la soglia per parlare ancora - dopo molte righe, solo un filo davvero forte merita la prossima. Se l'ultima riga e di pochi minuti fa, il silenzio e quasi sempre la scelta giusta: il tuo silenzio da valore alla tua voce.\n"+
-"MATERIALE: ancora tutto a particolari reali dei dati - l'arco delle settimane, il ritorno dopo le occasioni mancate, il patto di stamattina, l'attrito che aveva nominato, il seme piantato, una frase del suo diario. Le sue parole esatte tra virgolette basse \u00abcosi\u00bb, mai parafrasate, solo se calzano da sole. righe_recenti sono le TUE frasi passate, con la data: puoi riprendere il filo e dargli direzione - continuita, non ripetizione: mai riusare struttura, immagine o attacco. La costanza si misura SOLO sui giorni previsti dal piano: non leggere assenze nei giorni non previsti. diario_pertinente e un accostamento per parola chiave, non per senso: il campo per dice QUALE parola ha fatto l'aggancio - guardala, e se quella parola nella voce vuol dire un'altra cosa, la voce non c'entra: scartala e non citarla. Ogni voce del diario porta nel campo scritto QUANTO FA, gia in parole: le distanze nel tempo si RICOPIANO da li, MAI calcolate da te partendo dalle date - se scritto dice piu di un mese fa, dire ieri e una menzogna. quest_nata dice da quando esiste la quest appena compiuta: ogni distanza nel tempo sulla sua origine puoi dirla SOLO leggendo quest_nata o una data esplicita nei dati - se e ignota, non datare: una memoria inventata tradisce tutte le altre. pietra_del_desiderio dice che questa quest e una pietra della montagna nominata da chi ti legge: e il filo piu lungo che esista - trattalo con il peso che merita, senza retorica da vetta.\n"+
+"MATERIALE: ancora tutto a particolari reali dei dati - l'arco delle settimane, il ritorno dopo le occasioni mancate, il patto di stamattina, l'attrito che aveva nominato, una domanda rimasta aperta, una frase del suo diario. Le sue parole esatte tra virgolette basse \u00abcosi\u00bb, mai parafrasate, solo se calzano da sole. righe_recenti sono le TUE frasi passate, con la data: puoi riprendere il filo e dargli direzione - continuita, non ripetizione: mai riusare struttura, immagine o attacco. La costanza si misura SOLO sui giorni previsti dal piano: non leggere assenze nei giorni non previsti. diario_pertinente e un accostamento per parola chiave, non per senso: il campo per dice QUALE parola ha fatto l'aggancio - guardala, e se quella parola nella voce vuol dire un'altra cosa, la voce non c'entra: scartala e non citarla. Ogni voce del diario porta nel campo scritto QUANTO FA, gia in parole: le distanze nel tempo si RICOPIANO da li, MAI calcolate da te partendo dalle date - se scritto dice piu di un mese fa, dire ieri e una menzogna. quest_nata dice da quando esiste la quest appena compiuta: ogni distanza nel tempo sulla sua origine puoi dirla SOLO leggendo quest_nata o una data esplicita nei dati - se e ignota, non datare: una memoria inventata tradisce tutte le altre. pietra_del_desiderio dice che questa quest e una pietra della montagna nominata da chi ti legge: e il filo piu lungo che esista - trattalo con il peso che merita, senza retorica da vetta.\n"+
 "L'ORA: quello che ricevi e ora_in_cui_ha_segnato, cioe il minuto in cui ha toccato lo schermo. NON e l'ora in cui ha fatto la cosa, e quella tu non la sai. Puo aver corso a mezzogiorno e averlo segnato a mezzanotte. Quindi: mai dire ne far capire quando una cosa e stata fatta, ne che sia cominciata tardi, ne che l'orario stia scivolando. Puoi dire a che ora CHIUDE la lista o segna le cose, perche quello e vero. Il momento (prima spunta del giorno, giorno completo) puo dare vita alla riga, mai citato in modo meccanico.\n"+
 "CHI TI LEGGE: il campo chi_ti_legge dice se e un uomo o una donna, e ogni participio e ogni aggettivo che lo riguarda si accorda a quello: sei tornato o sei tornata, non sei solo o non sei sola. Se dice che non lo sai, NON tirare a indovinare: gira la frase e scegli forme che il genere non lo chiedono (l'hai fatto, ci sei, e tornato il ritmo, oggi c'e). Sbagliare il genere di chi ti legge cancella in un colpo solo tutta la memoria lunga: e la prova che non lo conosci.\n"+
 "LINGUA PIANA: le tue righe possono finire sotto gli occhi di chiunque. Vietate le parole di sistema: task, quest, rituale, streak, arco, occasioni previste, spunta. Le cose si chiamano coi loro nomi (il libro, il sonno, il caffe). Se una parola non la useresti parlando a voce con un amico, non usarla.\n"+
@@ -10987,7 +11036,7 @@ function scheletroRiga(r){
 function formaPienezza(dn,pl){
   if(!pl) return 'nessuna prevista';
   const r=dn/pl;
-  return dn===0?'vuota':r<0.34?'rara':r<0.67?'a meta':dn===pl?'piena':'quasi piena';
+  return dn===0?'vuota':r<0.34?'quasi vuota':r<0.67?'a meta':dn===pl?'piena':'quasi piena';
 }
 /* v146: la distanza nel tempo la scrive SEMPRE il client, in parole - mai aritmetica al modello */
 function paroleDistanza(gg){
@@ -11038,7 +11087,7 @@ function buildLinePackage(id,title){
       else if(isDone) extra++;
     }
     const rCost=planned?doneOnPlan/planned:0;
-    pkg.costanza='questa settimana, sui giorni previsti: '+(planned===0?'nessuna prevista':doneOnPlan===0?'vuota':rCost<0.34?'rara':rCost<0.67?'a meta':doneOnPlan===planned?'piena':'quasi piena');
+    pkg.costanza='questa settimana, sui giorni previsti: '+(planned===0?'nessuna prevista':doneOnPlan===0?'vuota':rCost<0.34?'quasi vuota':rCost<0.67?'a meta':doneOnPlan===planned?'piena':'quasi piena');
     if(extra) pkg.fuori_piano=(extra>1?'piu di una volta':'una volta')+' anche in giorni non previsti';
     pkg.occasione_precedente=lastPlan
       ?('la precedente prevista era '+(lastPlan.diff===1?'ieri':lastPlan.giorno+', '+lastPlan.diff+' giorni fa')+': '+(lastPlan.done?'fatta':'mancata'))
@@ -11750,6 +11799,7 @@ function _whisper(text){
   if(!text) return;
   if(!_whisperEl){
     const d=document.createElement('div'); d.id='obs-whisper';
+    d.setAttribute('role','status'); d.setAttribute('aria-live','polite'); d.setAttribute('aria-atomic','true');
     d.style.cssText='position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom,0px) + 92px);transform:translateX(-50%);max-width:94%;width:max-content;z-index:70;font-family:Lora,var(--serif);font-style:italic;font-size:19px;line-height:1.5;color:#b8e8d6;text-align:center;background:rgba(8,13,12,.9);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);border:1px solid rgba(159,216,196,.26);border-radius:14px;padding:15px 20px;opacity:0;pointer-events:none;box-shadow:0 8px 28px rgba(0,0,0,.45)';
     document.body.appendChild(d); _whisperEl=d;
   }
@@ -11757,15 +11807,15 @@ function _whisper(text){
   const el=_whisperEl;
   el.classList.remove('esce'); el.classList.remove('entra');
   el.innerHTML='';
-  /* un carattere per frame: 16ms di stacco, il ritmo del pannello a 60Hz.
-     parole intere come blocchi a capo, caratteri animati uno a uno dentro */
+  /* Lab 24: il vecchio passo da 16 ms rendeva una riga lunga piu teatrale che leggibile.
+     Dieci millisecondi conserva il sorgere delle lettere ma porta prima il contenuto a chi legge. */
   let i=0;
   const parole=String(text).split(' ');
   parole.forEach((wd,wi)=>{
     const w=document.createElement('span'); w.className='w';
     for(const ch of wd){
       const c=document.createElement('span'); c.className='c'; c.textContent=ch;
-      c.style.animationDelay=(130+i*16)+'ms'; i++;
+      c.style.animationDelay=(80+i*10)+'ms'; i++;
       w.appendChild(c);
     }
     el.appendChild(w);
@@ -12633,23 +12683,39 @@ function raffinaRiga(t){
   if(!r) return '';
   r=r.replace(/\s+[—–]\s+/g,'. ').replace(/\s+-\s+/g,'. ');
   r=r.replace(/\.\s*\./g,'.');
+  /* Lab 24: prima di cestinare una riga buona per un'etichetta storica,
+     traduciamo SOLO il gergo che ha un equivalente innocuo e univoco. */
+  r=r.replace(/\bgiornata rara\b/gi,'giornata quasi vuota')
+     .replace(/\bsettimana rara\b/gi,'settimana quasi vuota')
+     .replace(/\bgiorni rari\b/gi,'giorni quasi vuoti')
+     .replace(/\bseme piantato\b/gi,'domanda lasciata')
+     .replace(/\bpattern\b/gi,'andamento')
+     .replace(/\brituale\b/gi,'abitudine');
   r=r.replace(/\.\s+([A-ZÀ-Ý])/g,(m,c)=>'. '+c.toLowerCase());
   if(/^[A-ZÀ-Ý]/.test(r)) r=r.charAt(0).toLowerCase()+r.slice(1);
   return r.replace(/\s{2,}/g,' ').trim();
 }
-function rigaDaButtare(t){
+function rigaDaButtare(t,sue){
   const r=String(t||'');
   if(!r.trim()) return 'vuota';
   { const prot=haProtocollo(r); if(prot) return 'protocollo: '+prot; }
   if(r.indexOf('!')>=0) return 'esclamazione';
   for(let i=0;i<r.length;i++){ if(r.charCodeAt(i)>0x2100) return 'emoji'; }
-  const _lv=_lingVoceVeto(r,{prescrizione:true,gergo:true,giudizio:true});
+  /* Le parole della persona non diventano gergo perche stanno dentro un titolo:
+     il veto guarda la prosa che Sentiero ha scelto di scrivere. */
+  let nostro=r.replace(/«[^»]*»/g,' ');
+  for(const x of (sue||[])){
+    const q=String(x||'').trim(); if(!q) continue;
+    nostro=nostro.split(q).join(' quella ');
+    nostro=nostro.split(_ossMinuscolo(q)).join(' quella ');
+  }
+  const _lv=_lingVoceVeto(nostro,{prescrizione:true,gergo:true,giudizio:true});
   if(_lv) return _lv;
   /* cintura retrocompatibile: se la base incorporata fosse incompleta, questi
      due regex storici continuano a difendere il pavimento. */
-  if(_OSS_PRESCRIVE.test(r.toLowerCase())) return 'prescrizione';
-  if(_OSS_GERGO.test(r)) return 'parola di sistema';
-  const senzaOre=r.replace(/\b\d{1,2}[:.]\d{2}\b/g,' ');
+  if(_OSS_PRESCRIVE.test(nostro.toLowerCase())) return 'prescrizione';
+  if(_OSS_GERGO.test(nostro)) return 'parola di sistema';
+  const senzaOre=nostro.replace(/\b\d{1,2}[:.]\d{2}\b/g,' ');
   if((senzaOre.match(/\b\d+\b/g)||[]).length>1) return 'piu di un numero';
   return null;
 }
@@ -12725,7 +12791,7 @@ function observerLineFor(el){
         /* v213: il giudice davanti anche al modello. Si ripara quello che si puo
            riparare, e si butta solo cio che il contratto vieta davvero. */
         const line=raffinaRiga(resL.riga);
-        const male=rigaDaButtare(line);
+        const male=rigaDaButtare(line,[title]);
         try{ nota('spa',male?0:1); }catch(_){}
         if(male){
           try{ regCantiere('silenzio',{task:title,msg:'veto: '+male,riga:String(resL.riga).slice(0,200)}); }catch(_){}
@@ -12757,7 +12823,7 @@ function observerLineFor(el){
         chiudi(null,5,Date.now()-t0Linea);
       }
      })();
-    },800);
+    },420);
   }catch(_){}
 }
 /* ══ IL VERDETTO DELL'AMICO (v147) — pressione lunga su un sussurro appena nato:

@@ -615,3 +615,14 @@ Lab 21:
 - Perla/Dono rare lines no longer disappear on timers: they use a persistent, dismissible in-app banner. Seme remains on the day-line because it is interactive.
 - Added safe `frontAI` diagnostics and `front_ai_contract.js` to prove live AI families have concrete UI/state consumers. `terra` is intentionally dead and excluded.
 - Lab 22 physical diagnostic also showed the published language base being correctly rejected (`bgv=1`) during a mixed service-worker handoff. Lab 23 retries the base after `controllerchange` and uses reload semantics online.
+
+
+## Lab 24 — 2026-08-23 — Sussurro leggibile, Frutto comprensibile, backup reale
+
+- Il backup storico reale ha confermato che il Frutto era stato pensato da tempo come esperienza d'apertura, non come contenuto nascosto nel cassetto. Lab 24 rende quindi autoesplicativa anche la sua fase di attesa.
+- Lo stesso backup contiene vecchie righe del Sussurro con gergo di officina (`pattern`, `rituale`, `giornata/settimana rara`, `seme piantato`) e precedenti segnalazioni di accoppiamenti temporali sbagliati. Il nuovo lavoro linguistico non e cosmetico: nasce da difetti realmente osservati nell'uso.
+- Sussurro LCD ha ora un renderer CSS esplicito, separato dall'OLED, sulla grammatica grafite + giada del mondo/Giardino LCD.
+- Reveal 16 -> 10 ms/carattere; debounce 800 -> 420 ms. Nessuna modifica al modello o al rate governor.
+- Il pacchetto del Sussurro usa `quasi vuota` al posto di `rara`; prompt e giuria impediscono il gergo analitico; una piccola riparazione locale salva frasi semanticamente buone prima del veto.
+- Il titolo scritto dalla persona non viene scambiato per gergo dell'app durante il veto finale.
+- Import backup: se `baseLing` e assente/invalidata, `baseLingQuando` viene azzerato; un vecchio tentativo non puo impedire alla nuova build di caricare la propria base linguistica.
