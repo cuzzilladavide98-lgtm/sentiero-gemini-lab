@@ -2,7 +2,7 @@
 
 ## 1. Executive summary
 
-Current review milestone: `v60S.271.1-gemini-lab.20 · 2026-08-22`. This is an experimental migration branch of Sentiero from Anthropic + two local ML/LLM experiments to Google Gemini, while preserving Sentiero's deterministic offline engine. The branch introduces a provider-neutral AI layer, structured-output contracts, Gemini multimodal OCR, explicit quota/error handling, secret separation, LAB storage/cache isolation, and a hardened `peso` boundary.
+Current review milestone: `v60S.271.1-gemini-lab.22 · 2026-08-23`. This is an experimental migration branch of Sentiero from Anthropic + two local ML/LLM experiments to Google Gemini, while preserving Sentiero's deterministic offline engine. The branch introduces a provider-neutral AI layer, structured-output contracts, Gemini multimodal OCR, explicit quota/error handling, secret separation, LAB storage/cache isolation, and a hardened `peso` boundary.
 
 ## 2. Baseline
 
@@ -279,3 +279,10 @@ A separate safety fix hardens `observer-distill`: `buildPeriodPackage()` removes
 ## Lab 20 delta for reviewer
 
 Physical Lab 19 diagnostics show the UI's many cards were mostly closed gates, not API failures. Two real issues were isolated. First, Desire's 260-token cap was nearly saturated by thinking on Flash-Lite (roughly 247/250 thought tokens plus only 9/6 visible tokens), so the T1..T4/P response was truncated before the local parser could validate it. Lab 20 sets Desire reasoning per actual model and raises visible-output margin to 900. Second, structured Distill fell to Flash-Lite while 3.7 was cooling after a 429 and returned HTTP-200 `incomplete`; Lab 20 gives Flash-Lite medium thinking on the normal call and permits one minimal-thinking/3200-token schema recovery, then falls back to the existing deterministic local proposal engine. The lab UI now marks successful, failed, and gate-not-applicable cards explicitly.
+
+
+## Lab 22 delta for reviewer
+
+Latest physical note: the user reports the OCR transcription is improved. The supplied diagnostic was generated after day rollover on Lab 20 and therefore contained zero `geminiOggi` operations; do **not** infer the exact OCR model/background lifecycle from that file. Lab 22 fixes this observability gap by retaining the last technical Gemini events across midnight and adding a previous-day summary.
+
+Language-base hardening is now part of runtime, not just documentation. `lingue/base-it.json` is generation-bound and can be loaded from the PWA cache when offline. Reflective generative families share the same local vocabulary boundaries, with per-job policy: action generators (Sfida/Desiderio/Pietra) may be imperative where the product requires it, while reflective voices reject prescriptive/system/judgment wording.

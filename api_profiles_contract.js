@@ -7,7 +7,7 @@ assert(h.includes("if(mode==='fast') return AI_HEAVY_TASKS.has(task)?'low':'mini
 assert(h.includes("'ocr':'medium','distill':'high','observer':'low','observer-line':'low'"),'Max reasoning must be task-specific, not globally high');
 assert(h.includes("'observer-distill':'medium','fruit':'medium','desiderio':'medium','pietra':'low'"),'Max reasoning matrix must cover long-form and action tasks');
 assert(h.includes("resolution:_ocrMediaResolution()"),'OCR must declare Gemini media resolution');
-assert(h.includes("thinkingToken:rr.reduce"),'diagnostics must aggregate thinking tokens');
+assert(h.includes("thinkingToken:a.reduce"),'diagnostics must aggregate thinking tokens');
 assert(h.includes("profile:String(e.profile||'').slice(0,12)"),'diagnostics must preserve safe profile metadata');
 assert(h.includes("resolution:String(e.resolution||'').slice(0,12)"),'diagnostics must preserve safe media resolution metadata');
 console.log('PASS: three Gemini profiles are behaviorally distinct and diagnostics can compare them');

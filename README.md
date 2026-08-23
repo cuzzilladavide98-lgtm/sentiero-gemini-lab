@@ -23,6 +23,8 @@ node tests/structured_multifield_contract.js
 node tests/desiderio_bench_contract.js
 node tests/capitolo_bench_contract.js
 node tests/diagnostics_contract.js
+node tests/linguistic_base_contract.js
+node tests/lab22_language_runtime_contract.js
 python tests/lcd_scope_contract.py
 python tests/lcd_visual_delta_contract.py
 node tests/lcd_subtractive_contract.js
@@ -109,3 +111,13 @@ Lab 9 aggiunge `background_ocr_contract.js`, `lcd_smooth_contract.js` e `read_on
 ### Lab 20
 
 - `lab20_resilience_contract.js`: model-aware thinking, Desire visible-output margin, tolerant-but-validated Desire protocol parsing, bounded structured-Distill recovery, and explicit bench PASS/SKIP/FAIL markers.
+
+
+### Lab 21
+
+- `linguistic_base_contract.js`: published base is generation-addressed and checked at startup; prescription/system-jargon fields survive projection; local and generative judges share them; safe diagnostics expose only provenance/counts; live language files contain no legacy provider wording.
+
+
+### Lab 22
+
+- `lab22_language_runtime_contract.js`: offline cached base boot, cross-family language policy, neutral local fallbacks, and diagnostics that preserve recent Gemini metadata across day rollover.

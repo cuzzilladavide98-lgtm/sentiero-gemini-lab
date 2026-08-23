@@ -580,3 +580,30 @@ The Desiderio schema experiment remains **PENDING**: Lab 16 did not test it beca
 ## 2026-08-22 — Lab 20
 
 Physical Lab 19 diagnostics separated two real failures from several correctly gated/non-applicable benches. Desire fallback calls returned 247/250 thinking tokens but only 9/6 visible tokens under a 260-token output cap: the protocol was being starved by reasoning. Lab 20 makes thinking model-aware (3.7 Desire=low, Flash-Lite Desire=minimal), raises Desire output margin to 900, and makes the line parser tolerant only to typographic variants while preserving the local 3–4-stage/word-count judge. Distill Flash-Lite in Max no longer inherits 3.7's high thinking; a single schema-recovery pass (minimal thinking, larger output margin) is allowed only after an HTTP-200 schema/incomplete failure, then the existing deterministic local fallback remains authoritative. Bench cards now visibly distinguish PASS, real FAIL and gate-not-applicable states.
+
+
+## 2026-08-22 — Lab 21: linguistic base
+
+Dopo PASS fisico di Lab 20 per Desiderio e structured Distill fallback, il lavoro si sposta sulla qualità trasversale della voce.
+
+Audit:
+- `baseLinguistica:0` in diagnostica significava soltanto che `S.baseLing` non era ancora stato popolato; `_baseLing()` stava comunque usando la base minima incorporata.
+- l'aggiornamento della base partiva quasi solo dopo una distillazione, quindi un utente poteva usare a lungo soltanto la minima pur essendo online;
+- `prescrizione` esisteva in `base-it.json` ma veniva scartata durante la trasformazione e duplicata in regex hardcoded;
+- il pacchetto linguistico conteneva ancora testo provider Anthropic obsoleto.
+
+Lab 21:
+- validazione della base all'avvio con URL versionato;
+- prescrizione + gergo entrano nel contratto validato;
+- giudice e veto generativo leggono la stessa base;
+- diagnostica espone origine/versione/conteggi, senza testo personale;
+- provider legacy rimosso dai pacchetti lingua;
+- nessun corpus esterno incorporato senza decisione esplicita su licenza/ruolo.
+
+
+## Lab 22 — 2026-08-23 — lingua come infrastruttura + diagnostica oltre mezzanotte
+
+- Il test OCR fisico successivo e stato giudicato migliorato dall'utente. La diagnostica fornita era stata scaricata dopo il cambio di giorno e mostrava `geminiOggi=0`, quindi non consente di attribuire retroattivamente quel test a modello/background specifici. Lab 22 corregge questa perdita di evidenza: `geminiUltimi` attraversa la mezzanotte e viene aggiunto `geminiIeri`.
+- La base linguistica pubblicata puo ora essere caricata anche offline dalla cache PWA (`lingue/base-it.json` bare URL); la validazione `per_versione` resta obbligatoria, quindi una cache vecchia viene scartata in favore della base incorporata.
+- La base non e piu usata soltanto dall'Osservatrice: Frutto, Scritto distillato, Seme, Capitolo, Sussurro/Observer via `rigaDaButtare`, e Sfida (con imperativo ammesso) condividono una policy locale per gergo/giudizio/prescrizione coerente col mestiere.
+- Corrette due righe locali che violavano il nuovo contratto (`va bene cosi` nel Frutto di casa; `cerca solo di...` nel Capitolo locale).

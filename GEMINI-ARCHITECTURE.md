@@ -1,6 +1,6 @@
 # Sentiero Gemini Lab — Architecture
 
-Current LAB build: `v60S.271.1-gemini-lab.20 · 2026-08-22`.
+Current LAB build: `v60S.271.1-gemini-lab.22 · 2026-08-23`.
 
 ## Baseline
 
@@ -312,3 +312,17 @@ The same principle is applied to reflection safety: `buildPeriodPackage()` is no
 ### Lab 20 — model-aware reasoning and bounded recovery
 
 Thinking is no longer selected only from the UI profile. The adapter also accounts for the actual serving model: a Flash-Lite fallback must not inherit a reasoning depth chosen for 3.7 when that would consume the visible output budget. Desire uses low on 3.7 and minimal on Flash-Lite. Structured Distill uses high on 3.7 and medium on Flash-Lite; after an HTTP-200 structured `incomplete` from Flash-Lite, one and only one recovery pass uses minimal thinking plus a larger output margin. Failure after that returns to the deterministic local path.
+
+
+## Lab 21 — la lingua è un confine locale, non una delega a Gemini
+
+Ora che le principali route Gemini sono funzionanti, la qualità non può dipendere solo dal prompt. La base linguistica è promossa a infrastruttura locale condivisa:
+
+1. **contenuto** — parole/locuzioni di contratto (giudizio, prescrizione, gergo interno);
+2. **misure** — leggibilità e diagnostiche già locali;
+3. **voce generativa** — ogni frase Gemini passa comunque dal giudice locale;
+4. **fallback locale** — usa lo stesso confine, quindi Base e Generativa non possono divergere sulla lingua proibita.
+
+Il file `lingue/base-it.json` resta statico e identico per tutti. Non riceve testo dell'utente. Viene validato per generazione e può restringere/misurare, mai concedere nuovi permessi.
+
+Le liste di frequenza/corpora esterni restano un cantiere separato. In particolare la naturalezza resta sospesa (`peso 0`) finché non esiste una fonte con licenza e funzione dichiarate.

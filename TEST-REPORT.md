@@ -1,8 +1,8 @@
-# Test Report — Sentiero Gemini Lab 17
+# Test Report — Sentiero Gemini Lab 21
 
 Date: 2026-08-22  
 Baseline: `v60S.271.1 · 2026-08-20`  
-LAB: `v60S.271.1-gemini-lab.20 · 2026-08-22`
+LAB: `v60S.271.1-gemini-lab.22 · 2026-08-23`
 
 ## Automated tests executed
 
@@ -36,7 +36,7 @@ Result: same-device export/import leaves the Gemini key in place while the expor
 
 ### 6. PWA cache isolation — PASS
 
-LAB uses cache generation `sentiero-gemini-lab-271-20`; activation deletes only LAB-prefixed caches; static lookup is scoped to the LAB cache; Gemini API traffic bypasses the service worker.
+LAB uses cache generation `sentiero-gemini-lab-271-22`; activation deletes only LAB-prefixed caches; static lookup is scoped to the LAB cache; Gemini API traffic bypasses the service worker.
 
 ### 7. Gemini adapter/contracts — PASS
 
@@ -339,3 +339,20 @@ Physical PENDING: observer-distill quality on the now-safe package, OCR Max back
 - Physical Lab 19 diagnostics classified: one 3.7 429/cooldown, Desire protocol starvation, and one Flash-Lite structured Distill `incomplete`; gate-dependent `non testato` cards are not failures.
 - New contracts verify model-aware thinking, Desire output budget/parser, and the single bounded Distill recovery.
 - Laboratory result cards now distinguish success, real failure and temporarily non-applicable gates.
+
+
+## Lab 21 — base linguistica / dizionario come infrastruttura
+
+- La base linguistica pubblicata viene verificata all'avvio, non soltanto dopo una distillazione serale.
+- La fetch usa un identificatore di generazione: una cache di un Service Worker precedente non può far accettare una base di una build diversa.
+- `prescrizione` e gergo di sistema entrano nella base validata e vengono usati dal giudice locale e dal veto finale dei testi generativi.
+- Il matching è su parola/locuzione intera: termini come `male` non possono colpire per sottostringa parole come `formale`.
+- La diagnostica distingue base `incorporata` da base `pubblicata-validata`, con versione/impronta e soli conteggi tecnici.
+- Rimossi i riferimenti provider obsoleti Anthropic dai pacchetti linguistici live.
+- Nessun corpus esterno è stato incorporato: `naturalezza` resta peso zero finché una fonte reale e licenziata non viene scelta e testata.
+
+
+## Lab 22 additions
+
+- `lab22_language_runtime_contract.js`: base pubblicata caricabile da cache offline, policy di voce per famiglia, correzione delle due frasi locali fuori contratto, diagnostica Gemini cross-day.
+- Physical OCR note is qualitative PASS/improved only; the supplied post-midnight Lab 20 diagnostic does not prove the serving model or background cleanup for that earlier call.

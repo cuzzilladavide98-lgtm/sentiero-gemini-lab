@@ -4073,7 +4073,7 @@ function pruneForSpace(state){
 /* ======================================================================
    STATO E UTILITÀ
    ====================================================================== */
-const APP_VERSION='v60S.271.1-gemini-lab.20 · 2026-08-22';
+const APP_VERSION='v60S.271.1-gemini-lab.22 · 2026-08-23';
 
 /* Lab 15: la distillazione multi-campo e stata validata su iPhone con 3.7 diretto.
    Il Seme distingue ora un output vuoto da un errore e lascia che la produzione
@@ -6168,25 +6168,45 @@ function diagnosticaSicura(){
       baseLinguistica:(S&&S.baseLing)?1:0
     };
   }catch(_){}
+  try{
+    const _b=_baseLing();
+    d.baseLingua={
+      origine:(S&&S.baseLing)?'pubblicata-validata':'incorporata',
+      versione:(_b&&_b.versione)|0,
+      impronta:String((_b&&_b.impronta)||'').slice(0,80),
+      parole:Array.isArray(_b&&_b.nucleo)?_b.nucleo.length:0,
+      prescrizioni:Array.isArray(_b&&_b.prescrizione)?_b.prescrizione.length:0,
+      gergo:Array.isArray(_b&&_b.gergo)?_b.gergo.length:0,
+      ultimoEsito:String((_BASE_ULTIMO_ESITO&&_BASE_ULTIMO_ESITO.esito)||'').slice(0,32),
+      canale:String((_BASE_ULTIMO_ESITO&&_BASE_ULTIMO_ESITO.canale)||'').slice(0,20)
+    };
+  }catch(_){}
   /* Solo contatori tecnici del giorno: nessun prompt, risposta o contenuto. */
   try{
-    const tk=todayKey(), rr=(S.registro||[]).filter(e=>e&&e.tipo==='gemini'&&String(e.t||'').slice(0,10)===tk);
-    d.geminiOggi={
-      operazioni:rr.length,
-      richiesteApi:rr.reduce((n,e)=>n+(Number.isFinite(e.api)?e.api:0),0),
-      riuscite:rr.filter(e=>e.msg==='ok').length,
-      fallite:rr.filter(e=>String(e.msg||'').startsWith('errore:')).length,
-      sospese:rr.filter(e=>String(e.msg||'').startsWith('pausa:')).length,
-      rateLimit429:rr.reduce((n,e)=>{ const hops=(String(e.salti||'').match(/:429/g)||[]).length; return n+Math.max(Number(e.http)===429?1:0,hops); },0),
-      inputToken:rr.reduce((n,e)=>n+(Number.isFinite(e.tin)?e.tin:0),0),
-      outputToken:rr.reduce((n,e)=>n+(Number.isFinite(e.tout)?e.tout:0),0),
-      thinkingToken:rr.reduce((n,e)=>n+(Number.isFinite(e.think)?e.think:0),0),
-      retry:rr.reduce((n,e)=>{ const m=String(e.salti||'').match(/retry:(\d+)/); return n+(m?Number(m[1]):0); },0),
-      background:rr.filter(e=>Number(e.background)===1).length,
-      pollBackground:rr.reduce((n,e)=>n+(Number(e.poll)||0),0),
-      deleteBackgroundFallite:rr.filter(e=>Number(e.deleted)<0).length
-    };
-    d.geminiUltimi=rr.slice(-8).map(e=>({task:String(e.task||'').slice(0,24),model:String(e.model||'').slice(0,32),profile:String(e.profile||'').slice(0,12),resolution:String(e.resolution||'').slice(0,12),status:String(e.status||'').slice(0,16),format:String(e.format||'').slice(0,8),msg:String(e.msg||'').slice(0,32),ms:Number(e.ms)||0,tin:Number(e.tin)||0,tout:Number(e.tout)||0,think:Number(e.think)||0,http:Number(e.http)||0,api:Number(e.api)||0,background:Number(e.background)||0,poll:Number(e.poll)||0,deleted:Number(e.deleted)||0,rate:String(e.rate||'').slice(0,40),wait:Number(e.wait)||0,salti:String(e.salti||'').slice(0,120)}));
+    const tk=todayKey(), tutti=(S.registro||[]).filter(e=>e&&e.tipo==='gemini');
+    const rr=tutti.filter(e=>String(e.t||'').slice(0,10)===tk);
+    const _sommaGemini=function(a){ return {
+      operazioni:a.length,
+      richiesteApi:a.reduce((n,e)=>n+(Number.isFinite(e.api)?e.api:0),0),
+      riuscite:a.filter(e=>e.msg==='ok').length,
+      fallite:a.filter(e=>String(e.msg||'').startsWith('errore:')).length,
+      sospese:a.filter(e=>String(e.msg||'').startsWith('pausa:')).length,
+      rateLimit429:a.reduce((n,e)=>{ const hops=(String(e.salti||'').match(/:429/g)||[]).length; return n+Math.max(Number(e.http)===429?1:0,hops); },0),
+      inputToken:a.reduce((n,e)=>n+(Number.isFinite(e.tin)?e.tin:0),0),
+      outputToken:a.reduce((n,e)=>n+(Number.isFinite(e.tout)?e.tout:0),0),
+      thinkingToken:a.reduce((n,e)=>n+(Number.isFinite(e.think)?e.think:0),0),
+      retry:a.reduce((n,e)=>{ const m=String(e.salti||'').match(/retry:(\d+)/); return n+(m?Number(m[1]):0); },0),
+      background:a.filter(e=>Number(e.background)===1).length,
+      pollBackground:a.reduce((n,e)=>n+(Number(e.poll)||0),0),
+      deleteBackgroundFallite:a.filter(e=>Number(e.deleted)<0).length
+    }; };
+    d.geminiOggi=_sommaGemini(rr);
+    /* Lab 22: una diagnostica presa alle 00:01 non deve cancellare la prova
+       delle 23:59. I contatori restano giornalieri, ma gli ultimi eventi
+       attraversano la mezzanotte e aggiungiamo un riepilogo del giorno prima. */
+    const yd=new Date(tk+'T12:00:00'); yd.setDate(yd.getDate()-1); const yk=yd.toISOString().slice(0,10);
+    d.geminiIeri=_sommaGemini(tutti.filter(e=>String(e.t||'').slice(0,10)===yk));
+    d.geminiUltimi=tutti.slice(-12).map(e=>({quando:String(e.t||'').slice(0,19),task:String(e.task||'').slice(0,24),model:String(e.model||'').slice(0,32),profile:String(e.profile||'').slice(0,12),resolution:String(e.resolution||'').slice(0,12),status:String(e.status||'').slice(0,16),format:String(e.format||'').slice(0,8),msg:String(e.msg||'').slice(0,32),ms:Number(e.ms)||0,tin:Number(e.tin)||0,tout:Number(e.tout)||0,think:Number(e.think)||0,http:Number(e.http)||0,api:Number(e.api)||0,background:Number(e.background)||0,poll:Number(e.poll)||0,deleted:Number(e.deleted)||0,rate:String(e.rate||'').slice(0,40),wait:Number(e.wait)||0,salti:String(e.salti||'').slice(0,120)}));
     const mods=[...new Set([].concat(AI_CHAINS.max.heavy,AI_CHAINS.max.cheap,AI_CHAINS.balanced.heavy,AI_CHAINS.balanced.cheap,AI_CHAINS.fast.heavy))];
     d.geminiCooldown=mods.map(m=>{ const x=_aiRateGet(m); return x?{model:m,kind:x.kind||'limite',code:x.code||'',secondi:Math.max(1,Math.ceil((x.until-Date.now())/1000))}:null; }).filter(Boolean);
   }catch(_){}
@@ -8222,6 +8242,7 @@ function fruttoVeto(S,testo){
   /* v268.2: il protocollo si ferma qui, l'ultimo posto prima della persona.
      Vale come proprieta generale di tutte le uscite, non come toppa sul frutto. */
   const prot=haProtocollo(t); if(prot) return 'protocollo: '+prot;
+  const _lv=_lingVoceVeto(t,{prescrizione:true,gergo:true,giudizio:true}); if(_lv) return _lv;
   if(!t||t.length<40) return 'corto';
   if(t.length>420) return 'lungo';
   const ti=t.toLowerCase();
@@ -8310,7 +8331,7 @@ function _fLocaleForme(F){
     'ieri e passato '+c(q[0])+'. una cosa fatta e una cosa fatta.',
     'di ieri resta '+c(q[0])+'. e abbastanza per oggi.');
   if(q.length&&m.length) forme.push(
-    'ieri e andata '+c(q[0])+', e '+c(m[0])+' no. va bene cosi.');
+    'ieri e andata '+c(q[0])+', mentre '+c(m[0])+' e rimasta fuori. questo e il fatto.');
   if(!q.length&&F.scritto) forme.push(
     'ieri non e passato niente, pero hai lasciato una riga. e gia una traccia.',
     'ieri hai scritto, e non hai chiuso niente. il foglio conta quanto il resto.');   /* «spuntato» e lessico interno: lo vieta fruttoVeto */
@@ -9408,6 +9429,41 @@ const _OSS_PRESCRIVE=/\b(devi|dovresti|dovrai|prova a|cerca di|ricorda di|basta 
    Vietare tutto e facile: costa una riga buona ogni volta che si sbaglia. */
 const _OSS_GERGO=/\b(ritual[ei]|quests?|tasks?|streaks?|arco delle|occasioni previste|distillazione|osservatrice|sussurr[oi]|patto del mattino|pergamena)\b/i;
 
+/* ══ LAB 21 — IL DIZIONARIO È UN CONTRATTO, NON UNA COLLEZIONE DI PAROLE ══
+   Le liste linguistiche possono essere aggiornate dal file statico, ma un file
+   non deve mai poter allargare i permessi dell'app. Qui servono solo a
+   riconoscere classi gia vietate: prescrizione e gergo di sistema.
+   Il matching e per parola/locuzione intera: «male» non deve colpire «formale». */
+function _lingEsc(s){ return String(s||'').replace(/[.*+?^${}()|[\]\\]/g,'\\$&'); }
+function _lingHit(t,lista){
+  const s=String(t||'').toLowerCase();
+  for(const voce of (lista||[])){
+    const v=String(voce||'').trim().toLowerCase(); if(!v) continue;
+    const re=new RegExp('(^|[^a-zà-ÿ0-9])'+_lingEsc(v).replace(/\s+/g,'\\s+')+'(?=$|[^a-zà-ÿ0-9])','i');
+    if(re.test(s)) return v;
+  }
+  return '';
+}
+function _lingContratto(){
+  try{ return _baseLing(); }catch(_){ return null; }
+}
+/* Lab 22 — UNA BASE, POLITICHE DIVERSE PER MESTIERE.
+   Prescrizione/gergo sono confini duri nelle voci riflessive; lode, biasimo e
+   consolazione sono parole di giudizio che alcuni mestieri (Frutto, Capitolo,
+   Scritto, Seme) devono scartare, mentre una Sfida puo essere imperativa per
+   definizione. La base fornisce le classi; il mestiere decide quali valgono. */
+function _lingVoceVeto(t,opt){
+  opt=opt||{};
+  let s=String(t||'').replace(/«[^»]*»/g,' ');
+  const B=_lingContratto(); if(!B) return '';
+  if(opt.prescrizione!==false){ const h=_lingHit(s,B.prescrizione||[]); if(h) return 'prescrizione: '+h; }
+  if(opt.gergo!==false){ const h=_lingHit(s,B.gergo||[]); if(h) return 'parola di sistema: '+h; }
+  if(opt.giudizio===true){
+    for(const k of ['lode','biasimo','consolazione']){ const h=_lingHit(s,B[k]||[]); if(h) return k+': '+h; }
+  }
+  return '';
+}
+
 /* v262 — LE SUE CIFRE NON SONO LE NOSTRE.
    Il divieto sui numeri serve a impedire che l'app faccia i conti in faccia a
    qualcuno: «aspetta da 3 giorni» e sbagliata, e resta bocciata per sempre. Ma
@@ -9444,8 +9500,13 @@ function _ossGiudica(riga, precedenti, sue){
   }
   if(/\d/.test(_nostro)) return 'cifra';                           /* le quantita si dicono in parole */
   if(/^[A-Z]/.test(t)) return 'attacco maiuscolo';
-  if(_OSS_PRESCRIVE.test(t.toLowerCase())) return 'prescrive';
-  if(_OSS_GERGO.test(t)) return 'parola nostra';   /* v249: il gergo interno non esce mai */
+  /* Lab 21: il giudice guarda la PROSA NOSTRA, non le parole citate della persona,
+     e usa la base linguistica come sorgente unica quando disponibile. */
+  const _BL=_lingContratto();
+  const _pr=_lingHit(_nostro,(_BL&&_BL.prescrizione)||[]);
+  if(_pr||_OSS_PRESCRIVE.test(_nostro.toLowerCase())) return 'prescrive'+(_pr?(': '+_pr):'');
+  const _ge=_lingHit(_nostro,(_BL&&_BL.gergo)||[]);
+  if(_ge||_OSS_GERGO.test(_nostro)) return 'parola nostra'+(_ge?(': '+_ge):'');   /* v249/Lab21 */
   const fr=t.split(/(?<=[.?…])\s+/).filter(x=>x.trim());
   const parole=t.split(/\s+/).filter(Boolean);
   if(fr.some(f=>f.split(/\s+/).length>OSS_SOGLIE.frase)) return 'frase lunga';
@@ -9511,7 +9572,7 @@ function _ossScheletro(riga){
    dice. Il giorno in cui una fonte vera (il vocabolario di base della lingua
    italiana, un corpus di frequenza) sara collegata, questi elenchi diventano
    dati e questo commento va riscritto. */
-const BASE_MINIMA={"versione":0,"impronta":"minima-incorporata","nucleo":["a","adesso","affaccia","ancora","andare","andata","anche","appello","arriva","arrivano","aspetta","avanti","aveva","avevi","avuto","basta","bianco","bel","buco","cammina","capo","che","chi","chiude","chiusa","ci","cima","come","compare","con","corsa","cosa","cosi","cui","da","dal","dalla","dava","dentro","di","dice","dicevi","dimenticatoio","dopo","dov","due","durato","e","era","erano","essere","fa","farsi","fatto","fermo","ferma","fila","finalmente","fine","foglio","fondo","fosse","fuori","galla","giornata","giorni","giorno","gia","ha","hai","in","indietro","insieme","invecchia","la","lascia","lasciato","le","li","lista","lo","ma","magro","mai","mancava","manca","messa","mezzo","mosso","mossa","mosse","movimento","muove","muta","nasce","nascere","nel","nella","nessuna","nessuno","niente","no","non","nuovo","oggi","ogni","ora","ormai","palo","parla","parole","parte","parecchio","passa","passata","passo","pezzo","piede","piedi","piena","piene","piu","poco","poi","porta","posizione","pronta","proprio","qualcosa","quanto","quasi","quel","quella","questa","queste","qui","reggeva","resta","restano","restava","rientra","riga","righe","rimane","rimasta","rispunta","ritorno","scritto","scrivi","scrivevi","segno","sempre","senza","settimana","settimane","si","sente","sotto","spalle","sparita","sta","stallo","stessa","stesso","su","tace","tanto","tempo","tiene","torna","tornata","traccia","tua","tuoi","tutte","tutto","un","una","va","vecchia","vedere","viva","voce","volta","volte","vuota","zitta"],"bigrammi":["non compare","da un","un pezzo","non si","si parla","piu da","nessuna traccia","non e","e sparita","si fa","fa viva","messa da","da parte","non torna","torna a","a nascere","non se","se ne","ne va","in lista","piu di","di una","una volta","torna sempre","sempre li","da capo","ogni volta","non si chiude","si chiude","chiude mai","e tornata","dopo un","di silenzio","aveva smesso","smesso di","di comparire","ora c","di nuovo","al palo","in movimento","a terra","in piedi","in stallo","in corsa","nel dimenticatoio","a galla","non lascia","lascia mai","mai niente","passa liscio","il segno","scivola via","a mani","mani vuote","settimana dopo","dopo settimana","la piu","piu vecchia","rimasta aperta","sta li","li da","non si muove","in cima","alle cose","cose ferme","da un pezzo","hai lasciato","lasciato una","una riga","in queste","queste settimane","le righe","righe restano","il diario","la tua","tua voce","va cosi","cosi da","i giorni","giorni pieni","il passo","passo tiene","qualcosa si","si muove","un segno","nella giornata","le giornate","giornate piene","con dentro","dentro qualcosa","quel giorno","un giorno","giorno pieno","lo stesso","ha retto","poco spazio","ci e","e entrata","in fondo","a un","non era","e passata"],"lode":["bravo","brava","bravi","brave","complimenti","ottimo","ottima","benissimo","ben fatto","grande","fantastico","fantastica","orgoglioso","orgogliosa","congratulazioni","meritato","meritata","impressionante","eccellente","perfetto"],"biasimo":["pigro","pigra","pigrizia","fallito","fallita","colpa","sbagliato","sbagliata","dovevi","avresti dovuto","peccato","purtroppo","male","peggio","scarso","deludente","inutile","vergogna"],"consolazione":["non preoccuparti","va bene cosi","non e grave","capita a tutti","non importa","tranquillo","tranquilla","su con la vita","andra meglio"],"pronomi":["lei","lui","quella","quello","ci","ne","lo","la"],"deissi":["ieri","oggi","domani","stasera","stamattina","adesso","poco fa"],"pesi":{"comprensibilita":3.0,"carico":2.0,"fedelta":4.0,"neutralita":3.0,"ambiguita":0.0,"naturalezza":0.0,"vita":0.0,"coesione":3.0}};
+const BASE_MINIMA={"versione":0,"impronta":"minima-incorporata","nucleo":["a","adesso","affaccia","ancora","andare","andata","anche","appello","arriva","arrivano","aspetta","avanti","aveva","avevi","avuto","basta","bianco","bel","buco","cammina","capo","che","chi","chiude","chiusa","ci","cima","come","compare","con","corsa","cosa","cosi","cui","da","dal","dalla","dava","dentro","di","dice","dicevi","dimenticatoio","dopo","dov","due","durato","e","era","erano","essere","fa","farsi","fatto","fermo","ferma","fila","finalmente","fine","foglio","fondo","fosse","fuori","galla","giornata","giorni","giorno","gia","ha","hai","in","indietro","insieme","invecchia","la","lascia","lasciato","le","li","lista","lo","ma","magro","mai","mancava","manca","messa","mezzo","mosso","mossa","mosse","movimento","muove","muta","nasce","nascere","nel","nella","nessuna","nessuno","niente","no","non","nuovo","oggi","ogni","ora","ormai","palo","parla","parole","parte","parecchio","passa","passata","passo","pezzo","piede","piedi","piena","piene","piu","poco","poi","porta","posizione","pronta","proprio","qualcosa","quanto","quasi","quel","quella","questa","queste","qui","reggeva","resta","restano","restava","rientra","riga","righe","rimane","rimasta","rispunta","ritorno","scritto","scrivi","scrivevi","segno","sempre","senza","settimana","settimane","si","sente","sotto","spalle","sparita","sta","stallo","stessa","stesso","su","tace","tanto","tempo","tiene","torna","tornata","traccia","tua","tuoi","tutte","tutto","un","una","va","vecchia","vedere","viva","voce","volta","volte","vuota","zitta"],"bigrammi":["non compare","da un","un pezzo","non si","si parla","piu da","nessuna traccia","non e","e sparita","si fa","fa viva","messa da","da parte","non torna","torna a","a nascere","non se","se ne","ne va","in lista","piu di","di una","una volta","torna sempre","sempre li","da capo","ogni volta","non si chiude","si chiude","chiude mai","e tornata","dopo un","di silenzio","aveva smesso","smesso di","di comparire","ora c","di nuovo","al palo","in movimento","a terra","in piedi","in stallo","in corsa","nel dimenticatoio","a galla","non lascia","lascia mai","mai niente","passa liscio","il segno","scivola via","a mani","mani vuote","settimana dopo","dopo settimana","la piu","piu vecchia","rimasta aperta","sta li","li da","non si muove","in cima","alle cose","cose ferme","da un pezzo","hai lasciato","lasciato una","una riga","in queste","queste settimane","le righe","righe restano","il diario","la tua","tua voce","va cosi","cosi da","i giorni","giorni pieni","il passo","passo tiene","qualcosa si","si muove","un segno","nella giornata","le giornate","giornate piene","con dentro","dentro qualcosa","quel giorno","un giorno","giorno pieno","lo stesso","ha retto","poco spazio","ci e","e entrata","in fondo","a un","non era","e passata"],"lode":["bravo","brava","bravi","brave","complimenti","ottimo","ottima","benissimo","ben fatto","grande","fantastico","fantastica","orgoglioso","orgogliosa","congratulazioni","meritato","meritata","impressionante","eccellente","perfetto"],"biasimo":["pigro","pigra","pigrizia","fallito","fallita","colpa","sbagliato","sbagliata","dovevi","avresti dovuto","peccato","purtroppo","male","peggio","scarso","deludente","inutile","vergogna"],"consolazione":["non preoccuparti","va bene cosi","non e grave","capita a tutti","non importa","tranquillo","tranquilla","su con la vita","andra meglio"],"pronomi":["lei","lui","quella","quello","ci","ne","lo","la"],"deissi":["ieri","oggi","domani","stasera","stamattina","adesso","poco fa"],"pesi":{"comprensibilita":3.0,"carico":2.0,"fedelta":4.0,"neutralita":3.0,"ambiguita":0.0,"naturalezza":0.0,"vita":0.0,"coesione":3.0},"prescrizione":["devi","dovresti","dovrai","prova a","cerca di","ricorda di","basta che","ti serve","scegli","inizia da","concentrati","fai in modo"],"gergo":["rituale","rituali","quest","quests","task","tasks","streak","streaks","arco delle","occasioni previste","distillazione","osservatrice","sussurro","sussurri","patto del mattino","pergamena"]};
 /* la cache sta in un oggetto e non in una variabile sciolta: cosi il montaggio
    dei banchi la trova insieme alle altre costanti, invece di lasciarla fuori e
    far morire il motore con «_BASE is not defined». Ci ho perso due minuti. */
@@ -9580,7 +9641,7 @@ function _baseValida(b){
       try{ nota('bgv',_tim?1:0); }catch(_){}   /* n1=1 timbro sbagliato, 0 assente */
       return false;
     }
-    const liste=['nucleo','bigrammi','lode','biasimo','pronomi','deissi'];
+    const liste=['nucleo','bigrammi','lode','biasimo','consolazione','prescrizione','gergo','pronomi','deissi'];
     for(const k of liste){ if(!Array.isArray(b[k])) return false; }
     if(!b.nucleo.length||!b.pesi||typeof b.pesi!=='object') return false;
     if(b.nucleo.length>60000) return false;                 /* niente file enormi sul telefono */
@@ -9608,21 +9669,23 @@ function _baseValida(b){
    telefono non riparte da zero culturalmente. */
 const BASE_ORIGINE='lingue/base-it.json';
 const BASE_OGNI_MS=1000*60*60*24*7;     /* una volta a settimana basta e avanza */
+let _BASE_ULTIMO_ESITO={esito:'non provata',canale:'',quando:0};
 async function aggiornaBaseLinguistica(forza){
   try{
     if(!forza){
-      if(typeof navigator!=='undefined'&&navigator&&navigator.onLine===false) return {esito:'offline'};
       const ultimo=(S&&S.baseLingQuando)||0;
-      if(Date.now()-ultimo<BASE_OGNI_MS) return {esito:'recente'};
+      if(Date.now()-ultimo<BASE_OGNI_MS){ _BASE_ULTIMO_ESITO={esito:'recente',canale:'stato',quando:Date.now()}; return {esito:'recente'}; }
     }
-    const r=await fetch(BASE_ORIGINE,{cache:'no-cache'});
-    if(!r||!r.ok) return {esito:'non raggiungibile'};
+    /* Lab 22: offline non vuol dire "non leggere". Il service worker precarica
+       base-it.json: al primo avvio senza rete la base pubblicata deve poter
+       arrivare dalla cache dell'app shell. Online usiamo invece un URL timbrato
+       per non mescolare una generazione vecchia con HTML nuovo. */
+    const online=!(typeof navigator!=='undefined'&&navigator&&navigator.onLine===false);
+    const url=online?(BASE_ORIGINE+'?g='+encodeURIComponent(_baseGenerazione())):BASE_ORIGINE;
+    const r=await fetch(url,{cache:online?'no-cache':'force-cache'});
+    if(!r||!r.ok){ _BASE_ULTIMO_ESITO={esito:'non raggiungibile',canale:online?'rete':'cache-shell',quando:Date.now()}; return {esito:'non raggiungibile'}; }
     const j=await r.json();
-    /* la forma pubblicata e piu larga di quella che serve al motore: si prende
-       solo cio che la giuria usa, e si prende solo se e tutto al suo posto. */
     const b={
-      /* v269.8: il timbro viaggia per primo. Era questa la riga mancante: senza,
-         il controllo di generazione non aveva niente da controllare. */
       per_versione:String((j&&j.per_versione)||''),
       versione:(j&&j.versione)|0, impronta:String((j&&j.impronta)||''),
       nucleo:(j&&j.nucleo&&j.nucleo.parole)||[],
@@ -9630,17 +9693,20 @@ async function aggiornaBaseLinguistica(forza){
       lode:(j&&j.lessico_del_giudizio&&j.lessico_del_giudizio.lode)||[],
       biasimo:(j&&j.lessico_del_giudizio&&j.lessico_del_giudizio.biasimo)||[],
       consolazione:(j&&j.lessico_del_giudizio&&j.lessico_del_giudizio.consolazione)||[],
+      prescrizione:(j&&j.lessico_del_giudizio&&j.lessico_del_giudizio.prescrizione)||[],
+      gergo:(j&&j.lessico_del_sistema&&j.lessico_del_sistema.gergo)||[],
       pronomi:(j&&j.trappole_di_ambiguita&&j.trappole_di_ambiguita.pronome_sospeso)||[],
       deissi:(j&&j.trappole_di_ambiguita&&j.trappole_di_ambiguita.deissi)||[],
       pesi:(j&&j.pesi_della_giuria)||{}
     };
-    if(!_baseValida(b)) return {esito:'scartata: non ha passato i controlli'};
-    if(b.versione<=((S&&S.baseLing&&S.baseLing.versione)|0)&&!forza) return {esito:'gia aggiornata'};
+    if(!_baseValida(b)){ _BASE_ULTIMO_ESITO={esito:'scartata',canale:online?'rete':'cache-shell',quando:Date.now()}; return {esito:'scartata: non ha passato i controlli'}; }
+    if(b.versione<=((S&&S.baseLing&&S.baseLing.versione)|0)&&!forza){ _BASE_ULTIMO_ESITO={esito:'gia aggiornata',canale:online?'rete':'cache-shell',quando:Date.now()}; return {esito:'gia aggiornata'}; }
     S.baseLing=b; S.baseLingQuando=Date.now(); _BASE_CACHE.v=null;
     try{ save(); }catch(_){}
-    try{ regCantiere('base-linguistica',{msg:'versione '+b.versione+' · '+b.nucleo.length+' parole · impronta '+b.impronta}); }catch(_){}
-    return {esito:'aggiornata',versione:b.versione,parole:b.nucleo.length};
-  }catch(e){ return {esito:'errore'}; }
+    _BASE_ULTIMO_ESITO={esito:'aggiornata',canale:online?'rete':'cache-shell',quando:Date.now()};
+    try{ regCantiere('base-linguistica',{msg:'versione '+b.versione+' · '+b.nucleo.length+' parole · '+_BASE_ULTIMO_ESITO.canale+' · impronta '+b.impronta}); }catch(_){}
+    return {esito:'aggiornata',versione:b.versione,parole:b.nucleo.length,canale:_BASE_ULTIMO_ESITO.canale};
+  }catch(e){ _BASE_ULTIMO_ESITO={esito:'errore',canale:'',quando:Date.now()}; return {esito:'errore'}; }
 }
 
 
@@ -12501,7 +12567,12 @@ function rigaDaButtare(t){
   { const prot=haProtocollo(r); if(prot) return 'protocollo: '+prot; }
   if(r.indexOf('!')>=0) return 'esclamazione';
   for(let i=0;i<r.length;i++){ if(r.charCodeAt(i)>0x2100) return 'emoji'; }
-  if(/\b(devi|dovresti|dovrai|prova a|cerca di|ricorda di)\b/i.test(r)) return 'prescrizione';
+  const _lv=_lingVoceVeto(r,{prescrizione:true,gergo:true,giudizio:true});
+  if(_lv) return _lv;
+  /* cintura retrocompatibile: se la base incorporata fosse incompleta, questi
+     due regex storici continuano a difendere il pavimento. */
+  if(_OSS_PRESCRIVE.test(r.toLowerCase())) return 'prescrizione';
+  if(_OSS_GERGO.test(r)) return 'parola di sistema';
   const senzaOre=r.replace(/\b\d{1,2}[:.]\d{2}\b/g,' ');
   if((senzaOre.match(/\b\d+\b/g)||[]).length>1) return 'piu di un numero';
   return null;
@@ -12710,6 +12781,7 @@ function buildPeriodPackage(){
 function observerDistillVeto(t){
   const s=String(t||'').trim(); if(!s) return 'vuoto';
   const prot=haProtocollo(s); if(prot) return 'protocollo: '+prot;
+  const _lv=_lingVoceVeto(s,{prescrizione:true,gergo:true,giudizio:true}); if(_lv) return _lv;
   if(s.length<50) return 'troppo corto';
   if(s.length>1400) return 'troppo lungo';
   if(/```|\b(?:the prompt|system instruction|assistant:|analysis:)\b/i.test(s)) return 'meta';
@@ -13657,6 +13729,9 @@ async function askSfida(id){
   let f=clampStr(String((res&&res.text)||''),80).trim();
   try{ const p=_geminiStructuredJson(f); if(p&&typeof p.sfida==='string') f=clampStr(p.sfida,80).trim(); }catch(_){}
   if(!f||f.toLowerCase()===t.titolo.trim().toLowerCase()) throw new Error('vuota');
+  /* Qui l'imperativo e il prodotto, quindi la prescrizione e ammessa; restano
+     vietati gergo interno e verdetti sulla persona. */
+  if(_lingVoceVeto(f,{prescrizione:false,gergo:true,giudizio:true})) throw new Error('qualita');
   return f;
 }
 function pattoMark(patto,tk,checksDay){
@@ -14512,6 +14587,11 @@ function semeFiltro(testo,mem,tipo){
   if(/\d/.test(t)) return false;
   if(tipo!=='rientro'&&!/\?$/.test(t)) return false;
   if(/(se non avessi paura|immagina (se|di)|sogna|io migliore|non avere paura|zona di comfort)/i.test(t)) return false;
+  /* Una domanda puo contenere il verbo "scegli" senza essere un ordine; per
+     questo qui la prescrizione non usa il dizionario alla cieca. Si vietano
+     invece gli attacchi chiaramente imperativi, oltre a giudizio e gergo. */
+  if(/^\s*(?:devi|dovresti|dovrai|prova a|cerca di|ricorda di|basta che|ti serve|scegli|inizia da|concentrati|fai in modo)/i.test(t)) return false;
+  if(_lingVoceVeto(t,{prescrizione:false,gergo:true,giudizio:true})) return false;
   const norm=s=>String(s||'').toLowerCase().replace(/[^a-z\u00e0-\u00f9 ]/g,'').slice(0,60);
   if((mem||[]).some(m=>norm(m)===norm(t))) return false;
   return true;
@@ -15598,7 +15678,7 @@ function capitoloRigaLocale(f){
   if(s.oro>0&&rAtt>=0.6) return 'Tra le pietre brilla l\u2019oro dei patti mantenuti. La parola data a se stessi pesa piu della voglia.';
   if(fine>inizio*2) return 'Il mese e cresciuto camminando: il finale dice piu dell\u2019inizio.';
   if(inizio>fine*2) return 'Partenza piena, finale sottile. Il fuoco che dura e piu raro di quello che divampa.';
-  if(rAtt>=0.5) return 'Un mese a giorni alterni: il ritmo c\u2019e, cerca solo di non spezzarsi ai bordi.';
+  if(rAtt>=0.5) return 'Un mese a giorni alterni: il ritmo compare, poi si interrompe ai bordi.';
   return 'Poche pietre, ma vere. Il sentiero non misura la lunghezza del passo: misura che tu sia passato.';
 }
 const CAPITOLO_SYS='Sei la voce di Sentiero. Un mese si chiude: rileggilo e restituisci UNA riga sola, in italiano semplice, senza parole di sistema (task, quest, arco, rituale). Corta: sotto le quindici parole, nessun trattino.\n'+
@@ -15619,6 +15699,7 @@ async function askCapitolo(f,mese){
   let riga=clampStr(String((res&&res.text)||''),160).trim();
   try{ const p=_geminiStructuredJson(riga); if(p&&typeof p.riga==='string') riga=clampStr(p.riga,160).trim(); }catch(_){}
   if(!riga) throw new Error('vuota');
+  if(_lingVoceVeto(riga,{prescrizione:true,gergo:true,giudizio:true})) throw new Error('qualita');
   return riga;
 }
 let _capitoliBusy=false;
@@ -17022,6 +17103,11 @@ if('serviceWorker' in navigator){
 }
 try{ initHaptic(); }catch(_){}
 try{ initDay(); }catch(_){}
+/* Lab 21: la base pubblicata viene verificata all'avvio, non soltanto dopo una
+   distillazione serale. La query porta la generazione e non puo quindi ricevere
+   dal vecchio service worker una base di un'altra build. Offline resta la base
+   incorporata, senza bloccare nulla. */
+try{ setTimeout(function(){ try{ const _u=aggiornaBaseLinguistica(); if(_u&&_u.catch) _u.catch(function(){}); }catch(_){} },1200); }catch(_){}
 /* v255 — L'ASPETTO SI METTE ALL'AVVIO, DA SOLO.
    applyTheme() vive dentro renderSettings(), e dalla v253 renderSettings non
    gira piu quando il pannello e chiuso: cioe quasi mai, e all'avvio mai.

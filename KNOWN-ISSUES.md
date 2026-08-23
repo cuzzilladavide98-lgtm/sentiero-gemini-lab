@@ -156,3 +156,19 @@ Period distillation now excludes every `peso` day from diary text and behavioral
 - Lab 19 physical diagnostics: the many `non testato` cards were not failures; only Desire wire parsing and a Flash-Lite structured Distill fallback failed.
 - Desire truncation had a measurable budget signature (roughly 250 thought tokens plus only 6–9 visible tokens under a 260-token cap). Lab 20 raises the cap and lowers Flash-Lite thinking for this task. Physical retest pending.
 - Structured Distill on Flash-Lite can occasionally return an `incomplete` Interaction. Lab 20 adds one bounded schema-recovery call; if it still fails, Sentiero saves the diary and uses its deterministic local proposal engine rather than accepting partial JSON.
+
+
+## Lab 21 — base linguistica: ciò che resta volutamente aperto
+
+- `naturalezza` resta diagnostica a peso zero: le sequenze incorporate sono storicamente auto-derivate e non devono fingere di essere frequenza dell'italiano.
+- PAISÀ è un candidato utile per frequenze d'uso (corpus web 2010, licenza del corpus/frequency lists CC BY-NC-SA); l'età e il vincolo non-commerciale vanno accettati esplicitamente prima di incorporare dati derivati.
+- CoLFIS offre liste di frequenza gratuite e autorevoli per italiano scritto, ma il corpus è anni 1992–1994 e non rappresenta il parlato contemporaneo.
+- NVdB è ottimo concettualmente per il vocabolario di base, ma la pagina di pubblicazione non basta da sola a dimostrare una licenza di redistribuzione adatta al bundle. Nessun dato NVdB viene incorporato in Lab 21.
+
+
+## Lab 22 — aperti / chiusi
+
+- **CHIUSO — diagnostica al cambio giorno:** gli ultimi eventi Gemini non vengono piu persi dalla vista alle 00:00; restano disponibili come metadati tecnici in `geminiUltimi`, con riepilogo `geminiIeri`.
+- **CHIUSO — base pubblicata offline:** un primo avvio senza rete puo usare `base-it.json` gia precaricato dal service worker; una generazione non allineata viene scartata.
+- **PENDING fisico — base linguistica Lab 22:** dopo un avvio online/offline controllare in Diagnostica `baseLingua.origine/versione/canale`.
+- **PENDING gate-dependent:** Frutto, Sussurro, Pietra, Sfida, Capitolo continuano a essere testati solo quando lo stato reale apre il relativo gate.
