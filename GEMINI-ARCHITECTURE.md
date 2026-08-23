@@ -1,6 +1,6 @@
 # Sentiero Gemini Lab — Architecture
 
-Current LAB build: `v60S.271.1-gemini-lab.22 · 2026-08-23`.
+Current LAB build: `v60S.271.1-gemini-lab.23 · 2026-08-23`.
 
 ## Baseline
 
@@ -326,3 +326,10 @@ Ora che le principali route Gemini sono funzionanti, la qualità non può dipend
 Il file `lingue/base-it.json` resta statico e identico per tutti. Non riceve testo dell'utente. Viene validato per generazione e può restringere/misurare, mai concedere nuovi permessi.
 
 Le liste di frequenza/corpora esterni restano un cantiere separato. In particolare la naturalezza resta sospesa (`peso 0`) finché non esiste una fonte con licenza e funzione dichiarate.
+
+
+## Lab 23 — Frontend is a contract, not a screenshot
+
+The migration now treats every live AI family as a pipeline with a named UI/state consumer. `diagnosticaSicura()` exposes a content-free `frontAI` map and `tests/front_ai_contract.js` fails if a live family loses its front consumer. `terra` is deliberately excluded because its runtime preparation function is intentionally short-circuited from v271.
+
+The LCD hidden garden was also brought under the same subtractive visual grammar as the main world: graphite support, flat pigment, no paper renderer, no radial hearth/cairn/firefly glow on LCD. OLED keeps the original emissive path.

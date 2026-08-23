@@ -74,3 +74,8 @@ La base ora serve piu famiglie, ma **non con la stessa severita**. Questo evita 
 - OCR: nessun filtro linguistico: trascrivere non significa riscrivere.
 
 Inoltre la base pubblicata puo essere recuperata dalla cache PWA anche offline. Il timbro `per_versione` resta il confine: una base vecchia non entra mai in una sessione nuova.
+
+
+## Lab 23 — service-worker handoff
+
+A physical Lab 22 diagnostic showed that the new HTML could start while the previous worker still controlled the first static fetch. The generation contract correctly rejected the mismatched `base-it.json`, but the session then stayed on the embedded base. Lab 23 keeps the rejection (coherence first) and adds a forced re-read after `controllerchange`, when the current worker is actually in control.

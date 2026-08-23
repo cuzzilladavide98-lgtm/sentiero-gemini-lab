@@ -607,3 +607,11 @@ Lab 21:
 - La base linguistica pubblicata puo ora essere caricata anche offline dalla cache PWA (`lingue/base-it.json` bare URL); la validazione `per_versione` resta obbligatoria, quindi una cache vecchia viene scartata in favore della base incorporata.
 - La base non e piu usata soltanto dall'Osservatrice: Frutto, Scritto distillato, Seme, Capitolo, Sussurro/Observer via `rigaDaButtare`, e Sfida (con imperativo ammesso) condividono una policy locale per gergo/giudizio/prescrizione coerente col mestiere.
 - Corrette due righe locali che violavano il nuovo contratto (`va bene cosi` nel Frutto di casa; `cerca solo di...` nel Capitolo locale).
+
+
+## Lab 23 — 2026-08-23 — front-end contract, Garden LCD, readable rare messages
+
+- Physical Lab 22 screenshot exposed the last conceptual `theme-carta` survivor: the hidden Garden canvas still painted an ivory support in LCD. LCD Garden now paints graphite and removes radial glow constructs while OLED keeps its original path.
+- Perla/Dono rare lines no longer disappear on timers: they use a persistent, dismissible in-app banner. Seme remains on the day-line because it is interactive.
+- Added safe `frontAI` diagnostics and `front_ai_contract.js` to prove live AI families have concrete UI/state consumers. `terra` is intentionally dead and excluded.
+- Lab 22 physical diagnostic also showed the published language base being correctly rejected (`bgv=1`) during a mixed service-worker handoff. Lab 23 retries the base after `controllerchange` and uses reload semantics online.

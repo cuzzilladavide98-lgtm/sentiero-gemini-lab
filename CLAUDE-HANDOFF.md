@@ -2,7 +2,7 @@
 
 ## 1. Executive summary
 
-Current review milestone: `v60S.271.1-gemini-lab.22 · 2026-08-23`. This is an experimental migration branch of Sentiero from Anthropic + two local ML/LLM experiments to Google Gemini, while preserving Sentiero's deterministic offline engine. The branch introduces a provider-neutral AI layer, structured-output contracts, Gemini multimodal OCR, explicit quota/error handling, secret separation, LAB storage/cache isolation, and a hardened `peso` boundary.
+Current review milestone: `v60S.271.1-gemini-lab.23 · 2026-08-23`. This is an experimental migration branch of Sentiero from Anthropic + two local ML/LLM experiments to Google Gemini, while preserving Sentiero's deterministic offline engine. The branch introduces a provider-neutral AI layer, structured-output contracts, Gemini multimodal OCR, explicit quota/error handling, secret separation, LAB storage/cache isolation, and a hardened `peso` boundary.
 
 ## 2. Baseline
 
@@ -286,3 +286,12 @@ Physical Lab 19 diagnostics show the UI's many cards were mostly closed gates, n
 Latest physical note: the user reports the OCR transcription is improved. The supplied diagnostic was generated after day rollover on Lab 20 and therefore contained zero `geminiOggi` operations; do **not** infer the exact OCR model/background lifecycle from that file. Lab 22 fixes this observability gap by retaining the last technical Gemini events across midnight and adding a previous-day summary.
 
 Language-base hardening is now part of runtime, not just documentation. `lingue/base-it.json` is generation-bound and can be loaded from the PWA cache when offline. Reflective generative families share the same local vocabulary boundaries, with per-job policy: action generators (Sfida/Desiderio/Pietra) may be imperative where the product requires it, while reflective voices reject prescriptive/system/judgment wording.
+
+
+## Lab 23 delta for reviewer
+
+- Frontend focus: hidden Garden LCD renderer no longer paints the legacy paper support. LCD uses the same graphite/subtractive grammar as the main world; OLED rendering remains on its original code path.
+- Rare amber Perla/Dono messages no longer auto-expire after ~9–11 seconds. They render in an in-app dismissible banner and remain until the user presses ×. Interactive Seme stays separate because its day-line is a control, not decoration.
+- `frontAI` safe diagnostics + `tests/front_ai_contract.js` enumerate concrete front/state consumers for every live Gemini family. Dead `terra` remains explicitly excluded.
+- Language-base handoff hardened: an old controlling service worker can serve the first startup request, so after `controllerchange` Lab 23 force-retries the generation-matched published base. Online fetch uses reload semantics; offline keeps app-shell cache fallback.
+- A real original-app backup is desirable before final replacement: import it only into the LAB, verify migration/state preservation, Gemini key separation, UI rendering, and export round-trip before Claude acceptance.

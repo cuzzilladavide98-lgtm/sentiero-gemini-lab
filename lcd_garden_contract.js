@@ -1,0 +1,11 @@
+const fs=require('fs'),path=require('path'),assert=require('assert');
+const h=fs.readFileSync(path.join(__dirname,'..','index.html'),'utf8');
+assert(h.includes("body.theme-lcd #giardino{background:#151612 !important"),'LCD garden must use graphite support');
+assert(h.includes("ctx2.fillStyle=_inkG?'#151612':'#070a09'"),'LCD garden canvas must not paint paper');
+assert(!h.includes("ctx2.fillStyle=_inkG?'#F2EFE6':'#070a09'"),'legacy paper canvas must be gone');
+assert(h.includes("if(!_inkG){ for(let k=0;k<=30;k++)"),'river radial glow must be OLED-only');
+assert(h.includes("if(_inkG){\n      ctx2.fillStyle='rgba('+ORO+',0.48)'"),'LCD hearth must be flat pigment, not radial glow');
+assert(h.includes("if(!_inkG){ ctx2.fillStyle='rgba('+CIELO2+',0.12)'"),'LCD diary firefly must not draw outer glow');
+assert(h.includes("if(!_inkG){ const gv=ctx2.createRadialGradient"),'LCD empty cairn must not glow');
+assert(h.includes("ctx2.strokeStyle=_inkG?('rgba('+CORE2+',0.30)'):g3"),'LCD meteor trail must be flat');
+console.log('PASS: LCD garden uses graphite/pigment rendering while OLED glow path remains separate');

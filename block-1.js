@@ -1037,7 +1037,7 @@ function pruneForSpace(state){
 /* ======================================================================
    STATO E UTILITÀ
    ====================================================================== */
-const APP_VERSION='v60S.271.1-gemini-lab.22 · 2026-08-23';
+const APP_VERSION='v60S.271.1-gemini-lab.23 · 2026-08-23';
 
 /* Lab 15: la distillazione multi-campo e stata validata su iPhone con 3.7 diretto.
    Il Seme distingue ora un output vuoto da un errore e lascia che la produzione
@@ -3104,6 +3104,25 @@ function _chiediGenerazioneWorker(){
    privati - quella e la strada per cui, prima o poi, ne resta uno.
    Dello stato escono soltanto CONTEGGI: quante note, quante cose, quanti byte.
    Un numero non e un contenuto, e serve a capire se il telefono e sotto sforzo. */
+function _frontAIWiring(){
+  const id=x=>!!document.getElementById(x);
+  const fn=x=>{ try{ return typeof window[x]==='function'; }catch(_){ return false; } };
+  /* Non misura se Gemini e bravo: misura se ogni uscita del motore ha ancora
+     un posto REALE nel front. `terra` resta esclusa: dalla v271 e scollegata
+     intenzionalmente e preparaDomandaTerra() ritorna subito. */
+  return {
+    distill:fn('askDistill')&&id('proposte'),
+    ocr:fn('leggiPagina')&&id('st-letto')&&id('stanza-txt'),
+    observer:fn('askObserver')&&id('list-diario'),
+    sussurro:fn('observerLineFor')&&fn('_whisper'),
+    frutto:fn('fruttoDiOggi')&&id('frutto-soglia'),
+    seme:fn('semeScrivi')&&id('day-line'),
+    desiderio:fn('askDesiderioResult')&&fn('_stanzaApri'),
+    pietra:fn('prossimaPietra')&&fn('_stanzaApri'),
+    sfida:fn('askSfida')&&id('list-quest-today'),
+    capitolo:fn('askCapitolo')&&id('capitoli')
+  };
+}
 function diagnosticaSicura(){
   const d={formato:1, quando:new Date().toISOString().slice(0,19)};
   try{ d.versione={html:String(APP_VERSION||''), generazione:_genNumero()}; }catch(_){}
@@ -3144,6 +3163,7 @@ function diagnosticaSicura(){
       ultimoEsito:String((_BASE_ULTIMO_ESITO&&_BASE_ULTIMO_ESITO.esito)||'').slice(0,32),
       canale:String((_BASE_ULTIMO_ESITO&&_BASE_ULTIMO_ESITO.canale)||'').slice(0,20)
     };
+  try{ d.frontAI=_frontAIWiring(); }catch(_){}
   }catch(_){}
   /* Solo contatori tecnici del giorno: nessun prompt, risposta o contenuto. */
   try{
@@ -6646,7 +6666,7 @@ async function aggiornaBaseLinguistica(forza){
        per non mescolare una generazione vecchia con HTML nuovo. */
     const online=!(typeof navigator!=='undefined'&&navigator&&navigator.onLine===false);
     const url=online?(BASE_ORIGINE+'?g='+encodeURIComponent(_baseGenerazione())):BASE_ORIGINE;
-    const r=await fetch(url,{cache:online?'no-cache':'force-cache'});
+    const r=await fetch(url,{cache:online?'reload':'force-cache'});
     if(!r||!r.ok){ _BASE_ULTIMO_ESITO={esito:'non raggiungibile',canale:online?'rete':'cache-shell',quando:Date.now()}; return {esito:'non raggiungibile'}; }
     const j=await r.json();
     const b={
@@ -9274,14 +9294,14 @@ function _stanzaApri(){
   function eBack(x){ const c=1.7; return 1+(c+1)*Math.pow(x-1,3)+c*Math.pow(x-1,2); }
   function quadro(now){
     const T=RIDOTTO?99999:(now-T0);
-    ctx2.fillStyle=_inkG?'#F2EFE6':'#070a09'; ctx2.fillRect(0,0,W,H2);   /* il fondo: notte o carta */
+    ctx2.fillStyle=_inkG?'#151612':'#070a09'; ctx2.fillRect(0,0,W,H2);   /* LCD: grafite, OLED: notte */
     for(let i=0;i<stelle.length;i++){ const s=stelle[i];
-      ctx2.fillStyle='rgba('+CORE2+','+(0.25+0.3*Math.abs(Math.sin(now/1000/s.f)))+')';
+      ctx2.fillStyle='rgba('+CORE2+','+(_inkG?0.30:(0.25+0.3*Math.abs(Math.sin(now/1000/s.f))))+')';
       ctx2.beginPath(); ctx2.arc(s.x*W,s.y*H2,s.r,0,7); ctx2.fill(); }
-    for(let k=0;k<=30;k++){ const p=corso(k/30);
+    if(!_inkG){ for(let k=0;k<=30;k++){ const p=corso(k/30);
       const gr=ctx2.createRadialGradient(p.x,p.y,0,p.x,p.y,26);
       gr.addColorStop(0,'rgba('+CIELO2+',0.045)'); gr.addColorStop(1,'rgba(0,0,0,0)');
-      ctx2.fillStyle=gr; ctx2.beginPath(); ctx2.arc(p.x,p.y,26,0,7); ctx2.fill(); }
+      ctx2.fillStyle=gr; ctx2.beginPath(); ctx2.arc(p.x,p.y,26,0,7); ctx2.fill(); } }
     for(let i=0;i<acqua.length;i++){ const f=acqua[i];
       if(!RIDOTTO){ f.t+=f.v; if(f.t>1){ f.t=0; f.off=rr(-1,1); } }
       const p=corso(f.t), tg=tang(f.t), sp=Math.sin(now/700+f.off*7)*4;
@@ -9290,18 +9310,22 @@ function _stanzaApri(){
       const col=f.h<0.55?CIELO2:(f.h<0.85?CORE2:ORO);
       ctx2.fillStyle='rgba('+col+','+(0.25+0.35*f.t+vic*0.3)+')';
       ctx2.beginPath(); ctx2.arc(x,y,f.r+vic*0.8,0,7); ctx2.fill(); }
-    const puls=1+0.08*Math.sin(now/430)+0.03*Math.sin(now/97);
+    const puls=_inkG?1:(1+0.08*Math.sin(now/430)+0.03*Math.sin(now/97));
     const R=Math.min(W,H2)*0.055*puls;
-    const gf=ctx2.createRadialGradient(FUOCO.x,FUOCO.y,0,FUOCO.x,FUOCO.y,R*3.2);
-    gf.addColorStop(0,'rgba('+CORE2+',0.9)'); gf.addColorStop(0.25,'rgba('+ORO+',0.55)');
-    gf.addColorStop(0.6,'rgba('+AMBRA2+',0.18)'); gf.addColorStop(1,'rgba(0,0,0,0)');
-    ctx2.fillStyle=gf; ctx2.beginPath(); ctx2.arc(FUOCO.x,FUOCO.y,R*3.2,0,7); ctx2.fill();
+    if(_inkG){
+      ctx2.fillStyle='rgba('+ORO+',0.48)'; ctx2.beginPath(); ctx2.arc(FUOCO.x,FUOCO.y,3.4,0,7); ctx2.fill();
+      ctx2.strokeStyle='rgba('+ORO+',0.25)'; ctx2.lineWidth=1; ctx2.beginPath(); ctx2.arc(FUOCO.x,FUOCO.y,R*1.12,0,7); ctx2.stroke();
+    }else{
+      const gf=ctx2.createRadialGradient(FUOCO.x,FUOCO.y,0,FUOCO.x,FUOCO.y,R*3.2);
+      gf.addColorStop(0,'rgba('+CORE2+',0.9)'); gf.addColorStop(0.25,'rgba('+ORO+',0.55)');
+      gf.addColorStop(0.6,'rgba('+AMBRA2+',0.18)'); gf.addColorStop(1,'rgba(0,0,0,0)');
+      ctx2.fillStyle=gf; ctx2.beginPath(); ctx2.arc(FUOCO.x,FUOCO.y,R*3.2,0,7); ctx2.fill();
+    }
     for(let i=0;i<piante.length;i++){ const pl=piante[i], g=pl.g;
       const vita=Math.min(1,Math.max(0,(T-pl.nasce)/700)); if(vita<=0) continue;
       const cre=eBack(vita), ond=RIDOTTO?0:Math.sin(now/900+pl.fase)*2.4;
       const tx=pl.bx+pl.nx*pl.h*cre+ond, ty=pl.by+pl.ny*pl.h*cre;
-      if(i===scelto){ ctx2.fillStyle='rgba('+CORE2+',0.10)';
-        ctx2.beginPath(); ctx2.arc(pl.bx,pl.by,22,0,7); ctx2.fill(); }
+      if(i===scelto){ if(_inkG){ ctx2.strokeStyle='rgba('+CORE2+',0.24)'; ctx2.lineWidth=1; ctx2.beginPath(); ctx2.arc(pl.bx,pl.by,18,0,7); ctx2.stroke(); } else { ctx2.fillStyle='rgba('+CORE2+',0.10)'; ctx2.beginPath(); ctx2.arc(pl.bx,pl.by,22,0,7); ctx2.fill(); } }
       if(g.p===0){
         ctx2.strokeStyle='rgba(120,95,60,0.55)'; ctx2.lineWidth=1.4; ctx2.beginPath();
         ctx2.moveTo(pl.bx,pl.by);
@@ -9329,29 +9353,29 @@ function _stanzaApri(){
         const ly=pl.by+pl.ny*(pl.h+14)+(RIDOTTO?0:Math.cos(now/1300+pl.fase)*5);
         ctx2.fillStyle='rgba('+CIELO2+','+(0.5+0.4*Math.sin(now/500+pl.fase))+')';
         ctx2.beginPath(); ctx2.arc(lx,ly,1.7,0,7); ctx2.fill();
-        ctx2.fillStyle='rgba('+CIELO2+',0.12)'; ctx2.beginPath(); ctx2.arc(lx,ly,5,0,7); ctx2.fill();
+        if(!_inkG){ ctx2.fillStyle='rgba('+CIELO2+',0.12)'; ctx2.beginPath(); ctx2.arc(lx,ly,5,0,7); ctx2.fill(); }
       }
     }
     /* v159: senza desiderio resta comunque un segno tappabile: il posto dove poggerebbe la prima pietra */
     if(!S.desiderio){
-      const gv=ctx2.createRadialGradient(CAIRN.x,CAIRN.y,0,CAIRN.x,CAIRN.y,26);
-      gv.addColorStop(0,'rgba('+ORO+',0.055)'); gv.addColorStop(1,'rgba(0,0,0,0)');
-      ctx2.fillStyle=gv; ctx2.beginPath(); ctx2.arc(CAIRN.x,CAIRN.y,26,0,7); ctx2.fill();
+      if(!_inkG){ const gv=ctx2.createRadialGradient(CAIRN.x,CAIRN.y,0,CAIRN.x,CAIRN.y,26);
+        gv.addColorStop(0,'rgba('+ORO+',0.055)'); gv.addColorStop(1,'rgba(0,0,0,0)');
+        ctx2.fillStyle=gv; ctx2.beginPath(); ctx2.arc(CAIRN.x,CAIRN.y,26,0,7); ctx2.fill(); }
       ctx2.strokeStyle='rgba('+ORO+',0.30)'; ctx2.lineWidth=0.9; ctx2.setLineDash([2,4]);
       ctx2.beginPath(); ctx2.ellipse(CAIRN.x,CAIRN.y,9,4.5,0,0,7); ctx2.stroke(); ctx2.setLineDash([]);
     }
     /* l'ometto di pietre: il desiderio che si muove, una pietra alla volta */
     if(S.desiderio){
       const n=(S.desiderio.pietre||[]).length;
-      const gl=ctx2.createRadialGradient(CAIRN.x,CAIRN.y,0,CAIRN.x,CAIRN.y,30);
-      gl.addColorStop(0,'rgba('+ORO+',0.10)'); gl.addColorStop(1,'rgba(0,0,0,0)');
-      ctx2.fillStyle=gl; ctx2.beginPath(); ctx2.arc(CAIRN.x,CAIRN.y,30,0,7); ctx2.fill();
+      if(!_inkG){ const gl=ctx2.createRadialGradient(CAIRN.x,CAIRN.y,0,CAIRN.x,CAIRN.y,30);
+        gl.addColorStop(0,'rgba('+ORO+',0.10)'); gl.addColorStop(1,'rgba(0,0,0,0)');
+        ctx2.fillStyle=gl; ctx2.beginPath(); ctx2.arc(CAIRN.x,CAIRN.y,30,0,7); ctx2.fill(); }
       if(n===0){ ctx2.strokeStyle='rgba('+ORO+',0.5)'; ctx2.setLineDash([2,3]);
         ctx2.beginPath(); ctx2.ellipse(CAIRN.x,CAIRN.y,8,4,0,0,7); ctx2.stroke(); ctx2.setLineDash([]); }
       let resto=Math.min(n,21), fila=0, yF=CAIRN.y;
       while(resto>0){ const inFila=Math.min(6-fila,resto);
         for(let j=0;j<inFila;j++){ const xs=CAIRN.x+(j-(inFila-1)/2)*9;
-          ctx2.fillStyle=_inkG?'#E6E1D4':'#2c2820'; ctx2.strokeStyle='rgba('+ORO+',0.45)';   /* i sassi */ ctx2.lineWidth=0.8;
+          ctx2.fillStyle=_inkG?'#25261F':'#2c2820'; ctx2.strokeStyle='rgba('+ORO+',0.45)';   /* i sassi */ ctx2.lineWidth=0.8;
           ctx2.beginPath(); ctx2.ellipse(xs,yF,4.6,3,0,0,7); ctx2.fill(); ctx2.stroke(); }
         resto-=inFila; fila++; yF-=5.4; if(fila>5) break; }
       if(n>21){ ctx2.fillStyle='rgba('+CORE2+',0.8)'; ctx2.font='9px sans-serif'; ctx2.textAlign='center';
@@ -9365,11 +9389,11 @@ function _stanzaApri(){
         if(e2>1){ meteora=null; metNext=now+16000+Math.random()*22000; }
         else{
           meteora.px=-30+(W+70)*e2; meteora.py=meteora.y0+H2*0.05*e2;
-          const g3=ctx2.createLinearGradient(meteora.px-64,meteora.py-8,meteora.px,meteora.py);
-          g3.addColorStop(0,'rgba('+CORE2+',0)'); g3.addColorStop(1,'rgba('+CORE2+',0.75)');
-          ctx2.strokeStyle=g3; ctx2.lineWidth=1.6; ctx2.beginPath();
+          let g3=null; if(!_inkG){ g3=ctx2.createLinearGradient(meteora.px-64,meteora.py-8,meteora.px,meteora.py);
+            g3.addColorStop(0,'rgba('+CORE2+',0)'); g3.addColorStop(1,'rgba('+CORE2+',0.75)'); }
+          ctx2.strokeStyle=_inkG?('rgba('+CORE2+',0.30)'):g3; ctx2.lineWidth=_inkG?0.9:1.6; ctx2.beginPath();
           ctx2.moveTo(meteora.px-64,meteora.py-8); ctx2.lineTo(meteora.px,meteora.py); ctx2.stroke();
-          ctx2.fillStyle='rgba('+CORE2+',0.95)'; ctx2.beginPath(); ctx2.arc(meteora.px,meteora.py,2.2,0,7); ctx2.fill();
+          ctx2.fillStyle='rgba('+CORE2+','+(_inkG?0.55:0.95)+')'; ctx2.beginPath(); ctx2.arc(meteora.px,meteora.py,_inkG?1.5:2.2,0,7); ctx2.fill();
         }
       }
     }
@@ -10936,6 +10960,37 @@ function assicuraEnsoCapitolo(c){
   _ensoCapSession.add(c.mese);
   Promise.resolve().then(()=>archiviaEnsoCapitolo(c)).catch(()=>{ _ensoCapSession.delete(c.mese); try{ nota('ens',2); }catch(_){} });
 }
+/* ══ Lab 23 — MESSAGGI CHE SI POSSONO DAVVERO LEGGERE ════════════════════
+   Perla e dono sono rari: proprio per questo non devono evaporare mentre la
+   persona sta guardando altro. Restano nel front finche viene premuta la X.
+   Non entrano nel backup e non cambiano Diario/quest: e solo memoria di UI. */
+const VOCE_BANNER_LS='sentiero-gemini-lab-voce-banner-v1';
+function _voceBannerLeggi(){
+  try{ const x=JSON.parse(localStorage.getItem(VOCE_BANNER_LS)||'null');
+    if(!x||x.tk!==todayKey()||!x.testo){ if(x) localStorage.removeItem(VOCE_BANNER_LS); return null; }
+    return x; }catch(_){ return null; }
+}
+function renderVoceBanner(x){
+  const el=document.getElementById('voce-banner'); if(!el) return false;
+  x=x||_voceBannerLeggi();
+  if(!x){ el.classList.add('hidden'); return false; }
+  const t=document.getElementById('voce-banner-txt'), tag=document.getElementById('voce-banner-tag');
+  if(t) t.textContent=String(x.testo||'');
+  if(tag) tag.textContent=x.tipo==='dono'?'Trovato sul sentiero':'Una riga sul sentiero';
+  el.classList.toggle('dono',x.tipo==='dono');
+  el.classList.remove('hidden'); return true;
+}
+function mostraVoceBanner(testo,tipo){
+  const x={tk:todayKey(),testo:String(testo||'').trim(),tipo:tipo==='dono'?'dono':'perla'};
+  if(!x.testo) return false;
+  try{ localStorage.setItem(VOCE_BANNER_LS,JSON.stringify(x)); }catch(_){}
+  return renderVoceBanner(x);
+}
+function chiudiVoceBanner(){
+  try{ localStorage.removeItem(VOCE_BANNER_LS); }catch(_){}
+  const el=document.getElementById('voce-banner'); if(el) el.classList.add('hidden');
+}
+
 /* ══ IL DONO — poche volte l'anno, vero caso: una riga trovata, mai guadagnata.
    MAI oro, MAI voce dell'osservatrice, MAI numeri. Un tiro al giorno, quiete di
    ventun giorni tra un dono e l'altro, la perla vince, il seme quel giorno tace. ══ */
@@ -10961,19 +11016,7 @@ function donoCandidate(rng,ctx){
   return pool[Math.floor(rng()*pool.length)%pool.length];
 }
 function donoScrivi(testo){
-  const dl=document.querySelector('#day-line'); if(!dl) return false;
-  dl.innerHTML=''; let pi=0;
-  String(testo).split(' ').forEach((wd,wi,arr)=>{
-    const w=document.createElement('span'); w.className='pw';
-    for(const ch of wd){ const c=document.createElement('span'); c.className='pc'; c.textContent=ch;
-      c.style.animationDelay=(90+pi*14)+'ms'; pi++; w.appendChild(c); }
-    dl.appendChild(w);
-    if(wi<arr.length-1){ dl.appendChild(document.createTextNode(' ')); pi++; }
-  });
-  dl.classList.add('perla','dono');
-  setTimeout(()=>{ dl.classList.add('perla-via'); },10600);
-  setTimeout(()=>{ dl.classList.remove('perla','dono','perla-via'); try{ syncDayLine(); }catch(_){} },11100);
-  return true;
+  return mostraVoceBanner(String(testo||'').replace(/\s*·\s*trovato sul sentiero\s*$/i,''),'dono');
 }
 function maybeDono(){
   try{
@@ -10984,7 +11027,7 @@ function maybeDono(){
     if(st.roll===tk) return;                                                   /* un tiro al giorno */
     st.roll=tk;
     const idx=donoCandidate(Math.random,{tk:tk,ultimo:st.ultimo||'',dati:st.dati||[],poolN:DONI.length});
-    if(idx>=0&&donoScrivi(DONI[idx]+' \u00b7 trovato sul sentiero')){
+    if(idx>=0&&donoScrivi(DONI[idx])){
       st.ultimo=tk; st.dati=(st.dati||[]).concat([idx]);
       if(st.dati.length>=DONI.length) st.dati=[];
     }
@@ -11011,18 +11054,8 @@ function perle(){
   if(!L.length) return;
   const dl=document.querySelector('#day-line'); if(!dl) return;
   try{ localStorage.setItem('sentiero-gemini-lab-perla',tk); }catch(_){}
-  /* la perla si SCRIVE: un carattere ogni 14ms, come un pensiero che affiora */
-  dl.innerHTML=''; let pi=0;
-  String(L[0]).split(' ').forEach((wd,wi,arr)=>{
-    const w=document.createElement('span'); w.className='pw';
-    for(const ch of wd){ const c=document.createElement('span'); c.className='pc'; c.textContent=ch;
-      c.style.animationDelay=(90+pi*14)+'ms'; pi++; w.appendChild(c); }
-    dl.appendChild(w);
-    if(wi<arr.length-1){ dl.appendChild(document.createTextNode(' ')); pi++; }
-  });
-  dl.classList.add('perla');
-  setTimeout(()=>{ dl.classList.add('perla-via'); },8500);
-  setTimeout(()=>{ dl.classList.remove('perla'); dl.classList.remove('perla-via'); try{ syncDayLine(); }catch(_){} },9000);
+  /* Lab 23: una perla rara non ha piu una scadenza di nove secondi. */
+  mostraVoceBanner(L[0],'perla');
 }
 function syncDayLine(){   /* striscia di stato in pagina Oggi: eco del cerchio + doppio mini-anello */
   const dl=document.querySelector('#day-line'); if(!dl) return;
@@ -14062,11 +14095,22 @@ if('serviceWorker' in navigator){
         });
       });
     }catch(_){}
-    try{ navigator.serviceWorker.addEventListener('controllerchange',avvisa); }catch(_){}
+    try{ navigator.serviceWorker.addEventListener('controllerchange',function(){
+      avvisa();
+      /* Lab 23: la prima lettura della base puo essere passata dal worker N-1.
+         Quando il worker della build corrente prende davvero il controllo, la
+         rileggiamo una volta: cosi il front non resta per tutta la sessione con
+         la base incorporata pur avendo gia la cache giusta sotto i piedi. */
+      setTimeout(function(){ try{ const u=aggiornaBaseLinguistica(true); if(u&&u.catch) u.catch(function(){}); }catch(_){} },700);
+    }); }catch(_){}
   }).catch(()=>{});
 }
 try{ initHaptic(); }catch(_){}
 try{ initDay(); }catch(_){}
+try{
+  const _vbx=document.getElementById('voce-banner-x'); if(_vbx) _vbx.onclick=chiudiVoceBanner;
+  renderVoceBanner();
+}catch(_){}
 /* Lab 21: la base pubblicata viene verificata all'avvio, non soltanto dopo una
    distillazione serale. La query porta la generazione e non puo quindi ricevere
    dal vecchio service worker una base di un'altra build. Offline resta la base

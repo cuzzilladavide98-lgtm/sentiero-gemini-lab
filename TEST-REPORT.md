@@ -2,7 +2,7 @@
 
 Date: 2026-08-22  
 Baseline: `v60S.271.1 · 2026-08-20`  
-LAB: `v60S.271.1-gemini-lab.22 · 2026-08-23`
+LAB: `v60S.271.1-gemini-lab.23 · 2026-08-23`
 
 ## Automated tests executed
 
@@ -36,7 +36,7 @@ Result: same-device export/import leaves the Gemini key in place while the expor
 
 ### 6. PWA cache isolation — PASS
 
-LAB uses cache generation `sentiero-gemini-lab-271-22`; activation deletes only LAB-prefixed caches; static lookup is scoped to the LAB cache; Gemini API traffic bypasses the service worker.
+LAB uses cache generation `sentiero-gemini-lab-271-23`; activation deletes only LAB-prefixed caches; static lookup is scoped to the LAB cache; Gemini API traffic bypasses the service worker.
 
 ### 7. Gemini adapter/contracts — PASS
 
@@ -354,5 +354,17 @@ Physical PENDING: observer-distill quality on the now-safe package, OCR Max back
 
 ## Lab 22 additions
 
-- `lab22_language_runtime_contract.js`: base pubblicata caricabile da cache offline, policy di voce per famiglia, correzione delle due frasi locali fuori contratto, diagnostica Gemini cross-day.
+- `lab23_language_runtime_contract.js`: base pubblicata caricabile da cache offline, policy di voce per famiglia, correzione delle due frasi locali fuori contratto, diagnostica Gemini cross-day.
 - Physical OCR note is qualitative PASS/improved only; the supplied post-midnight Lab 20 diagnostic does not prove the serving model or background cleanup for that earlier call.
+
+
+## Lab 23 additions
+
+- LCD Garden contract: graphite canvas support, flat-pigment hearth/meteor/cairn/firefly path, OLED isolation.
+- Rare-message banner contract: Perla/Dono persist until dismiss; Seme keeps interactive day-line.
+- Front/AI wiring contract: live Gemini families map to concrete UI/state consumers; dead Terra excluded.
+- Language-base SW handoff: online reload + post-controllerchange forced retry.
+
+### Regression runner note
+
+`tests/migrate_gemini.py` e `tests/migrate_support.py` sono tooling one-shot per trasformare il baseline pre-Gemini e non appartengono alla regression suite di un LAB gia migrato. La suite Lab 23 li esclude intenzionalmente; tutti i test di contratto/statici reali passano.

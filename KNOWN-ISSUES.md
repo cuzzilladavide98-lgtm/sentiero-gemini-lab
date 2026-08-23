@@ -172,3 +172,11 @@ Period distillation now excludes every `peso` day from diary text and behavioral
 - **CHIUSO — base pubblicata offline:** un primo avvio senza rete puo usare `base-it.json` gia precaricato dal service worker; una generazione non allineata viene scartata.
 - **PENDING fisico — base linguistica Lab 22:** dopo un avvio online/offline controllare in Diagnostica `baseLingua.origine/versione/canale`.
 - **PENDING gate-dependent:** Frutto, Sussurro, Pietra, Sfida, Capitolo continuano a essere testati solo quando lo stato reale apre il relativo gate.
+
+
+## Lab 23 — front-end pass
+
+- **PENDING physical — LCD Garden:** automated contract confirms graphite/pigment path and OLED isolation; verify on iPhone that no paper-white hidden garden remains and that the hearth/cairn no longer glow.
+- **PENDING physical — readable rare messages:** Perla/Dono now persist in an in-app banner until ×; verify real rare event or use code-level contract only until one naturally appears.
+- **PENDING physical — published language base after SW handoff:** Lab 22 diagnostic showed `baseLingua.origine=incorporata`, `ultimoEsito=scartata`, with `bgv=1` after an old worker controlled startup. Lab 23 retries after `controllerchange`.
+- **PASS automated — front/back wiring:** every live Gemini family has a concrete front/state consumer; `terra` remains intentionally disconnected and excluded.

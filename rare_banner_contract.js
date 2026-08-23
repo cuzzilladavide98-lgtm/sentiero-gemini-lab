@@ -1,0 +1,13 @@
+const fs=require('fs'),path=require('path'),assert=require('assert');
+const h=fs.readFileSync(path.join(__dirname,'..','index.html'),'utf8');
+assert(h.includes('id="voce-banner"'),'readable rare-message banner missing');
+assert(h.includes('id="voce-banner-x"'),'banner dismiss control missing');
+assert(h.includes("const VOCE_BANNER_LS='sentiero-gemini-lab-voce-banner-v1'"),'banner UI memory missing');
+assert(h.includes("return mostraVoceBanner(String(testo||'')"),'Dono must render through readable banner');
+const perla=h.slice(h.indexOf('function perle()'),h.indexOf('function syncDayLine()'));
+assert(perla.includes("mostraVoceBanner(L[0],'perla')"),'Perla must render through readable banner');
+assert(!perla.includes('8500')&&!perla.includes('9000'),'Perla must not auto-expire after seconds');
+const seme=h.slice(h.indexOf('function semeScrivi'),h.indexOf('function semePianta'));
+assert(seme.includes("dl.classList.add('perla','seme')"),'interactive Seed must keep its day-line interaction');
+assert(h.includes("_vbx.onclick=chiudiVoceBanner"),'banner X must be wired');
+console.log('PASS: rare amber messages persist in-app until dismissed; interactive Seed remains separate');

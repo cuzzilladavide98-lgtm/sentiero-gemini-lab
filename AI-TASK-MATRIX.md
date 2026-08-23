@@ -1,6 +1,6 @@
 # Sentiero Gemini Lab — AI task matrix
 
-Build: `v60S.271.1-gemini-lab.20`
+Build: `v60S.271.1-gemini-lab.23`
 
 Questa mappa descrive le chiamate vive del runtime. Il dominio continua a funzionare senza Gemini; le righe sotto sono arricchimenti generativi o trasformazioni che hanno un fallback/uscita sicura.
 
@@ -12,7 +12,7 @@ Questa mappa descrive le chiamate vive del runtime. Il dominio continua a funzio
 | `observer` | Mente Osservatrice giornaliera | heavy | testo | 420 | medium | 30 | osservatrice locale/silenzio |
 | `observer-distill` | distillazione osservatrice su periodo | heavy | testo | 600 | medium | 30 | output locale/silenzio |
 | `fruit` | frutto del mattino | heavy | testo | 900 | medium | 25 | frutto di casa / silenzio su `peso` |
-| `desiderio` | desiderio grande nella Stanza | cheap | protocollo testuale `T1..T4/P` su entrambi i modelli | 260 | low / minimal | 20 | giuria locale 3–4 tappe + limiti parole; nessuna mutazione se il wire non valida |
+| `desiderio` | desiderio grande nella Stanza | cheap | protocollo testuale `T1..T4/P` su entrambi i modelli | 900 | low / minimal | 20 | giuria locale 3–4 tappe + limiti parole; nessuna mutazione se il wire non valida |
 | `pietra` | prossima pietra del desiderio | cheap | testo discriminato `COMPIUTO` / `PIETRA:` | 120 | low | 15 | una sola decisione semanticamente; parser locale e limite 9 parole |
 | `capitolo` | chiusura del mese | cheap | testo | 200 | low | 12 | capitolo locale |
 | `sfida` | rituale stabile → forma alzata | cheap | testo | 100 | minimal | 10 | forma manuale/locale |
@@ -118,3 +118,24 @@ Every task in the table shares the same adapter-level governor. A `429` cools th
 
 - `desiderio`: compact T1..T4/P on both models; 3.7 low thinking, Flash-Lite minimal; 900 max output tokens so thinking cannot starve the visible protocol.
 - `distill`: structured JSON remains canonical; 3.7 high thinking, Flash-Lite medium. A single Flash-Lite `distill-recovery` call is allowed only after schema/incomplete, with minimal thinking and 3200 max output tokens. The deterministic local engine remains the final fallback.
+
+
+## Lab 23 — front ↔ motore
+
+Una chiamata e considerata **viva** solo se ha un consumatore concreto nel prodotto. La diagnostica espone `frontAI` come mappa booleana e la suite `front_ai_contract.js` protegge il collegamento statico.
+
+| Famiglia | Uscita reale nel front |
+|---|---|
+| `distill` | Diario + `#proposte` + eventuali quest/rituali accettati |
+| `ocr` | Stanza: testo editabile `#stanza-txt`, con indicazione `#st-letto` |
+| `observer` | memoria Osservatrice + resa nel Diario |
+| `observer-line` | sussurro `#obs-whisper`, solo dopo gate locale |
+| `fruit` | soglia mattutina `#frutto-soglia` |
+| `seme` | domanda nel giorno e, se piantata, Diario |
+| `desiderio` | Giardino: cresta + prima pietra |
+| `pietra` | Giardino: passo vivo / conclusione |
+| `sfida` | Oggi, come forma alzata del rituale |
+| `capitolo` | Diario / `#capitoli` + ensō mensile locale |
+| `terra` | **scollegata intenzionalmente** dalla v271; non viene contata come chiamata live |
+
+Regola: se una famiglia non ha un posto visibile o una mutazione di stato esplicita e validata, non deve chiamare Gemini in produzione.
