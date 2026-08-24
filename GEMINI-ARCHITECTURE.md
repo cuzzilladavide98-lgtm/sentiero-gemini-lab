@@ -1,6 +1,6 @@
 # Sentiero Gemini Lab — Architecture
 
-Current LAB build: `v60S.271.1-gemini-lab.24 · 2026-08-23`.
+Current LAB build: `v60S.271.1-gemini-lab.25 · 2026-08-24`.
 
 ## Baseline
 

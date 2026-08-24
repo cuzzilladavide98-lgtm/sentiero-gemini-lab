@@ -4,7 +4,7 @@ const h=fs.readFileSync(path.join(root,'index.html'),'utf8');
 const base=JSON.parse(fs.readFileSync(path.join(root,'lingue','base-it.json'),'utf8'));
 const en=fs.readFileSync(path.join(root,'lingue','en.json'),'utf8');
 
-assert(h.includes("gemini-lab.24"),'Lab 24 version missing');
+assert(h.includes("gemini-lab.25"),'Lab 24 version missing');
 assert(h.includes("BASE_ORIGINE+'?g='+encodeURIComponent(_baseGenerazione())"),
        'language base fetch must be generation-addressed');
 assert(h.includes("setTimeout(function(){ try{ const _u=aggiornaBaseLinguistica()"),
@@ -22,7 +22,7 @@ assert(Array.isArray(base.lessico_del_giudizio.prescrizione)&&base.lessico_del_g
        'published base needs prescription contract');
 assert(base.lessico_del_sistema&&Array.isArray(base.lessico_del_sistema.gergo)&&base.lessico_del_sistema.gergo.length>=10,
        'published base needs system-jargon contract');
-assert.strictEqual(base.per_versione,'v60S.271.1-gemini-lab.24','published base generation must match HTML');
+assert.strictEqual(base.per_versione,'v60S.271.1-gemini-lab.25','published base generation must match HTML');
 assert(!/Anthropic|Claude/.test(JSON.stringify(base)),'published Italian base must not contain legacy provider wording');
 assert(!/Anthropic|Claude/.test(en),'live language package must not contain legacy provider wording');
 

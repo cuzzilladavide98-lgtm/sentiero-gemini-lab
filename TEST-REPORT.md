@@ -2,7 +2,7 @@
 
 Date: 2026-08-22  
 Baseline: `v60S.271.1 · 2026-08-20`  
-LAB: `v60S.271.1-gemini-lab.24 · 2026-08-23`
+LAB: `v60S.271.1-gemini-lab.25 · 2026-08-24`
 
 ## Automated tests executed
 
@@ -36,7 +36,7 @@ Result: same-device export/import leaves the Gemini key in place while the expor
 
 ### 6. PWA cache isolation — PASS
 
-LAB uses cache generation `sentiero-gemini-lab-271-24`; activation deletes only LAB-prefixed caches; static lookup is scoped to the LAB cache; Gemini API traffic bypasses the service worker.
+LAB uses cache generation `sentiero-gemini-lab-271-25`; activation deletes only LAB-prefixed caches; static lookup is scoped to the LAB cache; Gemini API traffic bypasses the service worker.
 
 ### 7. Gemini adapter/contracts — PASS
 
@@ -374,3 +374,10 @@ Physical PENDING: observer-distill quality on the now-safe package, OCR Max back
 
 - `lab24_whisper_fruit_contract.js`: renderer Sussurro LCD separato dall'OLED, tempi UI ridotti, semantica accessibile, lingua comune + titolo utente protetto dal veto, pre-Frutto `CARICAMENTO` esplicito/skippabile, variante LCD senza spotlight, reset del clock di base linguistica nei backup senza base.
 - Il backup reale e stato convertito **fuori dal repository**: nessun testo personale entra nei test o nel pacchetto Lab. La conversione preserva tutte le sezioni di storia e rimuove soltanto campo chiave legacy, diagnostiche runtime e stato tecnico della base linguistica da rigenerare.
+
+
+## Lab 25 — video-derived regressions
+
+- `lab25_fruit_causality_contract.js`: exact 24/08 physical regression — no independent 6 s threshold cutoff; Fruit starts during dawn; explicit skip is day-sticky; late result cannot reappear; loader pointer handler is detached before Share/Enter.
+- `lab25_opening_observer_contract.js`: real Observer content no longer occupies a 2.6 s amber splash; persistent FIFO banner with truthful visibility/dismiss read semantics and LCD matte-jade styling.
+- `VIDEO-OBSERVATIONS-2026-08-24.md` records the frame-level physical evidence and scope decisions.

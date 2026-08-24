@@ -2,7 +2,7 @@
 
 ## 1. Executive summary
 
-Current review milestone: `v60S.271.1-gemini-lab.24 · 2026-08-23`. This is an experimental migration branch of Sentiero from Anthropic + two local ML/LLM experiments to Google Gemini, while preserving Sentiero's deterministic offline engine. The branch introduces a provider-neutral AI layer, structured-output contracts, Gemini multimodal OCR, explicit quota/error handling, secret separation, LAB storage/cache isolation, and a hardened `peso` boundary.
+Current review milestone: `v60S.271.1-gemini-lab.25 · 2026-08-24`. This is an experimental migration branch of Sentiero from Anthropic + two local ML/LLM experiments to Google Gemini, while preserving Sentiero's deterministic offline engine. The branch introduces a provider-neutral AI layer, structured-output contracts, Gemini multimodal OCR, explicit quota/error handling, secret separation, LAB storage/cache isolation, and a hardened `peso` boundary.
 
 ## 2. Baseline
 
@@ -308,3 +308,10 @@ Changes:
 - Backup import resets `baseLingQuando` whenever no base exists, and invalid saved bases reset both object and retry clock.
 
 A real historical backup was converted separately for device import; it is intentionally NOT included in this repository/ZIP. No API key is present in that converted backup.
+
+
+## Lab 25 delta for reviewer
+
+Physical video, not synthetic fixtures, found the morning race. At ~07:44 the new Fruit loading threshold stayed for ~6 s then closed with no Fruit; at ~07:46 a relaunch displayed that Fruit. Root cause: `SOGLIA_ATTESA=6000` controlled only the UI while the 60 s Fruit API task continued and saved `visto:false`. Lab 25 treats the morning threshold as one transaction: generation begins during dawn, loading waits for the actual result, explicit skip is persisted for the day, and a late result cannot surprise a later launch.
+
+The same video showed a full Observer note as ~2.6 s amber opening text. That content is now a queued persistent banner (`L’Osservatrice`) with real-visibility/X read semantics. This is a front-end contract correction; Observer/Whisper generation models and reasoning were not weakened.

@@ -4,9 +4,9 @@ const h=fs.readFileSync(path.join(root,'index.html'),'utf8');
 const sw=fs.readFileSync(path.join(root,'sw.js'),'utf8');
 const base=JSON.parse(fs.readFileSync(path.join(root,'lingue','base-it.json'),'utf8'));
 
-assert(h.includes("const APP_VERSION='v60S.271.1-gemini-lab.24 · 2026-08-23'"),'Lab 24 marker missing');
-assert(sw.includes("sentiero-gemini-lab-271-24"),'Lab 24 SW cache missing');
-assert.strictEqual(base.per_versione,'v60S.271.1-gemini-lab.24','base generation mismatch');
+assert(h.includes("const APP_VERSION='v60S.271.1-gemini-lab.25 · 2026-08-24'"),'Lab 25 marker missing');
+assert(sw.includes("sentiero-gemini-lab-271-25"),'Lab 24 SW cache missing');
+assert.strictEqual(base.per_versione,'v60S.271.1-gemini-lab.25','base generation mismatch');
 
 // Published base must still be loadable from the app-shell cache when navigator says offline.
 assert(h.includes("const url=online?(BASE_ORIGINE+'?g='+encodeURIComponent(_baseGenerazione())):BASE_ORIGINE"),

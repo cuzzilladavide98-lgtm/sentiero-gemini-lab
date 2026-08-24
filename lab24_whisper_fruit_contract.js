@@ -3,8 +3,8 @@ const root=path.join(__dirname,'..');
 const h=fs.readFileSync(path.join(root,'index.html'),'utf8');
 const base=JSON.parse(fs.readFileSync(path.join(root,'lingue','base-it.json'),'utf8'));
 
-assert(h.includes("const APP_VERSION='v60S.271.1-gemini-lab.24 · 2026-08-23'"),'Lab 24 marker missing');
-assert.strictEqual(base.per_versione,'v60S.271.1-gemini-lab.24','language base generation mismatch');
+assert(h.includes("const APP_VERSION='v60S.271.1-gemini-lab.25 · 2026-08-24'"),'Lab 25 marker missing');
+assert.strictEqual(base.per_versione,'v60S.271.1-gemini-lab.25','language base generation mismatch');
 
 // Sussurro LCD: matte dialogue frame, explicitly different from OLED inline styling.
 assert(h.includes('body.theme-lcd #obs-whisper{\n  background:#11130F !important;'),'LCD Whisper needs explicit graphite surface');

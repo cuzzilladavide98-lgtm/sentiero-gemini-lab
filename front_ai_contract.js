@@ -14,7 +14,7 @@ for(const [name,parts] of Object.entries({
   ocr:[`const r=await leggiPagina(dataUrl,ctrl?ctrl.signal:null);`,`if(txt) txt.value=t;`,`stanzaFase('testo')`],
   observer:[`const dalModello=await askObserver(digest);`,`S.observerNotes.push(entry);`],
   sussurro:[`observerLineFor(el);`,`d.id='obs-whisper'`],
-  frutto:[`fr=await fruttoDiOggi();`,`corpo.innerHTML='<div class="sg-testa">il frutto di ieri</div>'`],
+  frutto:[`frVal=gia||await fruttoDiOggi();`,`_fruttoDisegna(corpo,fr,chiudi);`],
   seme:[`if(!semeScrivi(testo,id)) return;`,`function semeScrivi(testo,semeId)`],
   desiderio:[`pack=await askDesiderioResult(testo,ostacolo)`,`S.desiderio={id:`],
   pietra:[`t=await prossimaPietra();`,`cardDesiderio();`],

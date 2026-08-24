@@ -190,3 +190,11 @@ Period distillation now excludes every `peso` day from diary text and behavioral
 - **CHIUSO — backup senza base ma con timestamp:** l'import non puo piu saltare il refresh linguistico per un vecchio `baseLingQuando` privo di `baseLing`.
 - **NON RISCRITTO:** le vecchie righe del Sussurro gia presenti nel backup restano storia. Lab 24 cambia cio che Sentiero dira da ora in avanti, non falsifica l'archivio.
 - **PENDING physical:** Sussurro reale con un gate naturale, Frutto al prossimo avvio eleggibile, incremento parziale LCD.
+
+
+## Lab 25 — physical morning sequence
+
+- **CLOSED — Fruit loading detached from Fruit delivery:** the Lab 24 six-second UI cutoff could close before Gemini completed, causing the Fruit to reappear on a later launch.
+- **CLOSED — loader gesture leaking into Fruit controls:** the loading `pointerdown` listener is removed before Share/Enter are active.
+- **CLOSED — Observer note as fleeting amber splash:** real Observer content is queued into the persistent in-app banner; the opening threshold contains ritual copy only.
+- **PENDING physical:** confirm on iPhone that a slow morning Fruit now follows the visible loading screen in the same launch, and that `L’Osservatrice` remains until read/dismissed in Oggi.

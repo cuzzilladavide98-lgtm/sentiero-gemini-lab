@@ -1040,7 +1040,7 @@ function pruneForSpace(state){
 /* ======================================================================
    STATO E UTILITÀ
    ====================================================================== */
-const APP_VERSION='v60S.271.1-gemini-lab.24 · 2026-08-23';
+const APP_VERSION='v60S.271.1-gemini-lab.25 · 2026-08-24';
 
 /* Lab 15: la distillazione multi-campo e stata validata su iPhone con 3.7 diretto.
    Il Seme distingue ora un output vuoto da un errore e lascia che la produzione
@@ -5423,72 +5423,126 @@ async function condividiFrutto(f){
    sta li: non e una carta dentro un cassetto, e la cosa che si attraversa per entrare.
    Regole dure: se non c'e un frutto la soglia sparisce SUBITO, e non aspetta mai piu di sei
    secondi. Nessuno deve restare fermo davanti a un'attesa che non porta niente. ─────────── */
-const SOGLIA_ATTESA=6000;
+const SOGLIA_ATTESA_MAX=65000;  /* il vero tetto e quello della chiamata Frutto (60 s) + margine */
+const FRUTTO_SKIP_KEY='sentiero-gemini-lab-frutto-skip';
 function _sogliaVia(el){
   if(!el||el.classList.contains('via')) return;
   el.classList.add('via');
   setTimeout(()=>{ try{ el.classList.add('hidden'); el.innerHTML='<div id="frutto-corpo"></div>'; }catch(_){} },650);
 }
+function _fruttoSaltatoOggi(tk){ try{ return localStorage.getItem(FRUTTO_SKIP_KEY)===tk; }catch(_){ return false; } }
+function _fruttoSegnaSaltato(tk){ try{ localStorage.setItem(FRUTTO_SKIP_KEY,tk); }catch(_){} }
+function _fruttoSegnaVisto(fr,modo){
+  if(!fr||!fr.tk) return;
+  try{
+    (S.frutti||[]).forEach(g=>{ if(g&&g.tk===fr.tk){ g.visto=true; if(modo) g.saltato=modo; } });
+    save();
+  }catch(_){}
+}
+function _fruttoDisegna(corpo,fr,chiudi){
+  if(!corpo||!fr||!fr.lettura) return;
+  corpo.classList.remove('on');
+  corpo.innerHTML='<div class="sg-testa">il frutto di ieri</div>'
+    +'<p class="sg-lettura">'+escapeHtml(fr.lettura)+'</p>'
+    +(fr.mossa?'<p class="sg-mossa">'+escapeHtml(fr.mossa)+'</p>':'')
+    +'<div class="sg-piede"><button id="sg-cond">Condividi</button><button id="sg-entra">Entra</button></div>';
+  requestAnimationFrame(()=>{ try{ corpo.classList.add('on'); }catch(_){} });
+  const bc=corpo.querySelector('#sg-cond');
+  if(bc) bc.onclick=(e)=>{ e.stopPropagation(); condividiFrutto(fr); };
+  const be=corpo.querySelector('#sg-entra');
+  if(be) be.onclick=(e)=>{ e.stopPropagation(); chiudi('entra'); };
+}
 async function apriSoglia(){
-  /* v185: qui c'era scritto '#soglia', e nel documento di elementi con quel nome
-     ce n'erano DUE - questo e l'alba. querySelector prende sempre il primo, e il
-     primo e l'alba, che non ha nessun corpo dentro. Da li in giu era tutto morto:
-     corpo era null, corpo.innerHTML lanciava, e siccome apriSoglia e async il
-     try/catch attorno alla chiamata non prendeva niente. La porta del frutto non
-     si e mai aperta da quando esiste. */
   const el=document.querySelector('#frutto-soglia'); if(!el) return;
   const tk=todayKey();
-  /* v196: l'alba dura un paio di secondi e si toglie da sola. Il frutto la aspetta,
-     invece di accendersi sotto o sopra mentre lei e ancora in scena. Con un tetto:
-     se per qualunque motivo l'alba restasse li, dopo cinque secondi si va avanti. */
+  const gia=(S.frutti||[]).filter(x=>x&&x.tk===tk)[0];
+  if(gia&&(gia.silenzio||gia.visto)) return;
+  if(_fruttoSaltatoOggi(tk)) return;                       /* «entra subito» vale per tutta la mattina */
+
+  /* ══ LAB 25 — CARICAMENTO E FRUTTO SONO LA STESSA AZIONE ═══════════════
+     I due video reali del 24/08 hanno mostrato il difetto senza ambiguita:
+       07:44  CARICAMENTO per ~6 s -> porta chiusa -> nessun Frutto
+       07:46  riapertura            -> il Frutto compare da solo
+     La causa era SOGLIA_ATTESA=6000: il timer chiudeva SOLO il front-end,
+     mentre fruttoDiOggi() continuava sotto, salvava la risposta e la lasciava
+     non vista. Alla riapertura sembrava che il Frutto fosse nato dal nulla.
+
+     Da qui la promessa e transazionale:
+       alba/splash + generazione in parallelo
+       -> se e gia pronto, Frutto diretto
+       -> se sta lavorando, CARICAMENTO resta finche il lavoro finisce
+       -> tocco «entra subito» = skip ESPLICITO per oggi, mai sorpresa dopo
+       -> errore/silenzio = la porta sparisce appena lo sappiamo.
+
+     Il lavoro parte PRIMA di aspettare l'alba. Cosi i secondi scenografici
+     dell'apertura sono anche secondi utili di rete, non latenza sommata. */
+  let frPronto=false, frVal=null;
+  const lavoro=(async function(){
+    try{ frVal=gia||await fruttoDiOggi(); return frVal; }
+    catch(_){ frVal=null; return null; }
+    finally{ frPronto=true; }
+  })();
+
+  /* L'alba resta davanti, ma il backend sta gia lavorando dietro. */
   await (async function(){ const t0=Date.now();
     while(document.getElementById('soglia') && Date.now()-t0<5000){
       await new Promise(r=>setTimeout(r,120));
     } })();
-  const gia=(S.frutti||[]).filter(x=>x&&x.tk===tk)[0];
-  if(gia&&(gia.silenzio||gia.visto)) return;                    /* oggi e gia stato: si entra e basta */
-  /* ══ v268.2 — LA PORTA CHIUSA DAVANTI AL FRUTTO DI CASA ═══════════════════
-     Qui c'era: «senza chiave, esci». Ma dalla v208 il frutto senza chiave lo
-     scrive la casa, dentro fruttoDiOggi(), nel ramo !generativa(). Il motore
-     c'era e la porta era chiusa: chi usa Sentiero senza chiave non ha mai visto
-     un frutto, e non poteva saperlo.
-     Adesso decide fruttoDiOggi(), che sa quale strada prendere. Se non esce
-     niente - silenzio, veto, rete - la soglia si chiude da sola due righe piu
-     sotto, come faceva prima. Nessuna chiamata in piu: senza chiave la strada e
-     tutta locale. */
-  el.classList.remove('hidden');
-  const corpo=el.querySelector('#frutto-corpo');
-  if(!corpo) return;                                   /* mai piu in silenzio su un pezzo che manca */
+
+  /* Fast path: il Frutto ha usato il tempo dell'alba. Niente finto loading. */
+  if(frPronto){
+    const fr=frVal;
+    if(!fr||!fr.lettura) return;
+    el.classList.remove('hidden','via');
+    const corpo=el.querySelector('#frutto-corpo'); if(!corpo) return;
+    let chiusa=false;
+    const chiudi=()=>{ if(chiusa) return; chiusa=true; _sogliaVia(el); };
+    _fruttoSegnaVisto(fr,'mostrato');
+    _fruttoDisegna(corpo,fr,chiudi);
+    try{ regCantiere('frutto-porta',{msg:'pronto durante alba'}); }catch(_){}
+    return;
+  }
+
+  el.classList.remove('hidden','via');
+  const corpo=el.querySelector('#frutto-corpo'); if(!corpo) return;
   corpo.innerHTML='<div class="sg-caricamento" role="status" aria-live="polite">'
     +'<div class="sg-load-t">CARICAMENTO</div>'
     +'<div class="sg-load-s">il frutto di ieri</div>'
     +'<div class="sg-attesa" aria-hidden="true"></div>'
     +'<div class="sg-load-skip">tocca per entrare subito</div></div>';
   corpo.classList.add('on');
-  let chiusa=false;
-  const chiudi=()=>{ if(chiusa) return; chiusa=true; _sogliaVia(el); };
-  el.addEventListener('pointerdown',chiudi);                    /* un tocco e si entra, sempre */
-  const tetto=setTimeout(chiudi,SOGLIA_ATTESA);
-  let fr=null;
-  try{ fr=await fruttoDiOggi(); }catch(_){ fr=null; }
+
+  let chiusa=false,saltata=false,scaduta=false;
+  const chiudi=(motivo)=>{ if(chiusa) return; chiusa=true; _sogliaVia(el); try{ regCantiere('frutto-porta',{msg:String(motivo||'chiusa')}); }catch(_){} };
+  /* Il gesto di skip esiste SOLO durante CARICAMENTO. Prima restava attaccato
+     alla soglia anche dopo il Frutto: un pointerdown su «Condividi» poteva
+     iniziare a chiudere la schermata prima ancora del click del pulsante. */
+  const salta=function(){
+    if(!corpo.querySelector('.sg-caricamento')) return;
+    saltata=true; _fruttoSegnaSaltato(tk); chiudi('saltato dalla persona');
+  };
+  el.addEventListener('pointerdown',salta);
+  const tetto=setTimeout(function(){
+    scaduta=true; _fruttoSegnaSaltato(tk); chiudi('tetto tecnico');
+  },SOGLIA_ATTESA_MAX);
+
+  const fr=await lavoro;
   clearTimeout(tetto);
+  try{ el.removeEventListener('pointerdown',salta); }catch(_){}
+
+  /* Se la persona ha detto «entra subito» (o il backend ha superato persino
+     il suo tetto), un risultato tardivo puo essere conservato nella storia ma
+     NON deve tenderle un agguato alla riapertura. */
+  if(saltata||scaduta){
+    if(fr&&fr.lettura) _fruttoSegnaVisto(fr,saltata?'saltato':'timeout');
+    return;
+  }
   if(chiusa) return;
-  if(!fr||!fr.lettura){ chiudi(); return; }                     /* silenzio, veto o rete: via subito */
-  (S.frutti||[]).forEach(g=>{ if(g&&g.tk===fr.tk) g.visto=true; });
-  save();
-  corpo.classList.remove('on');
-  setTimeout(()=>{
-    if(chiusa) return;
-    corpo.innerHTML='<div class="sg-testa">il frutto di ieri</div>'
-      +'<p class="sg-lettura">'+escapeHtml(fr.lettura)+'</p>'
-      +(fr.mossa?'<p class="sg-mossa">'+escapeHtml(fr.mossa)+'</p>':'')
-      +'<div class="sg-piede"><button id="sg-cond">Condividi</button><button id="sg-entra">Entra</button></div>';
-    corpo.classList.add('on');
-    const bc=corpo.querySelector('#sg-cond');
-    if(bc) bc.onclick=(e)=>{ e.stopPropagation(); condividiFrutto(fr); };
-    const be=corpo.querySelector('#sg-entra');
-    if(be) be.onclick=(e)=>{ e.stopPropagation(); chiudi(); };
-  },250);
+  if(!fr||!fr.lettura){ chiudi('silenzio o errore'); return; }
+
+  _fruttoSegnaVisto(fr,'mostrato');
+  _fruttoDisegna(corpo,fr,chiudi);
+  try{ regCantiere('frutto-porta',{msg:'caricamento -> frutto'}); }catch(_){}
 }
 /* ══════ MOTORE MAESTRIA fase 1: il modello legge, il client conta ══════ */
 function processMastery(mo){
@@ -10566,34 +10620,20 @@ function applyTheme(){ try{
     }catch(_){}
     return null;
   })();
-  /* ══ v268.4 — «VISTA» VUOL DIRE STATA IN SCENA, NON MESSA IN SCENA ════════
-     Fino alla v268.3 la nota veniva segnata come vista nell'istante in cui il
-     testo veniva assegnato all'elemento. Se in quell'istante l'app era in
-     secondo piano - riapertura dallo sfondo, telefono che si blocca, iOS che
-     ricarica la pagina mentre lo schermo e spento - la nota risultava letta e
-     spariva per sempre: maybeObserveAuto ne fa una nuova solo il giorno dopo, e
-     quella non tornava piu. Nessuna ricevuta di lettura: si segna alla fine del
-     tempo in cui e stata davvero sullo schermo, e solo se lo schermo c'era. */
-  function _segnaVista(ult){
-    try{ if(document.hidden) return; }catch(_){}
-    if(!ult||ult.vista) return;
-    ult.vista=true; try{ save(); }catch(_){}
-    try{ regCantiere('osservatrice',{msg:'letta all\'apertura'}); }catch(_){}
-  }
-  function _consegna(ult,ms){
-    if(!ult) return;
-    const s=document.getElementById('soglia-saluto');
-    if(s){ s.textContent=ult.note; s.style.color='rgba(232,168,76,.92)'; }
-    /* la soglia nasce «aria-hidden»: e giusto finche e decorazione. Nel momento
-       in cui ci mettiamo dentro un CONTENUTO, tenerla nascosta a chi legge con
-       una voce sintetica e lo stesso guasto di prima, in un'altra forma. */
-    try{ sg.setAttribute('aria-hidden','false'); }catch(_){}
-    setTimeout(function(){ _segnaVista(ult); }, ms||2600);
+  /* Lab 25: la ricevuta di lettura dell'Osservatrice non vive piu nella
+     splash. La gestisce il banner persistente: visibilita reale oppure X. */
+  function _consegnaBanner(ult){
+    if(!ult||!ult.note) return false;
+    /* Lab 25 — il video reale mostrava una frase dell'Osservatrice in arancione
+       per 2,6 secondi fra apertura e Frutto. Era proprio la classe di frase che
+       la persona aveva descritto come "sfuggente". Il rito d'apertura torna a
+       essere rito; il CONTENUTO vero va nel banner persistente con X. */
+    try{ return mostraVoceBanner(ult.note,'osservatrice',{ref:ult.id}); }catch(_){ return false; }
   }
   if(!prima || (rmq.matches&&!animaSempre)){
-    if(_oss){ _consegna(_oss,2600); setTimeout(fine,2600); }   /* ferma, ma leggibile */
-    else setTimeout(fine,180);
-    return;                                                    /* micro-entrata */
+    if(_oss) _consegnaBanner(_oss);
+    setTimeout(fine,180);                                      /* micro-entrata: il contenuto resta nel banner */
+    return;
   }
   const hnow=new Date().getHours();
   const F=(hnow>=5&&hnow<9)?{c:'232,168,76',s:"il mattino ha l'oro in bocca"}:
@@ -10631,9 +10671,7 @@ function applyTheme(){ try{
          e il saluto resta quello di sempre. Il silenzio continua a non mostrare
          niente, come deve. */
   let testo=F.s, durata=1.9;
-  if(_oss){ testo=_oss.note; durata=2.6;
-    try{ sg.setAttribute('aria-hidden','false'); }catch(_){}
-    setTimeout(function(){ _segnaVista(_oss); }, 2600); }
+  if(_oss) _consegnaBanner(_oss);                            /* non piu una frase vera in una splash da 2,6 s */
   const sal=document.getElementById('soglia-saluto');
   if(sal){ sal.textContent=testo; sal.style.color='rgba('+F.c+',.92)'; }
   try{ document.body.style.setProperty('--alba-d',(durata-0.55).toFixed(2)+'s');
@@ -10989,30 +11027,66 @@ function assicuraEnsoCapitolo(c){
    persona sta guardando altro. Restano nel front finche viene premuta la X.
    Non entrano nel backup e non cambiano Diario/quest: e solo memoria di UI. */
 const VOCE_BANNER_LS='sentiero-gemini-lab-voce-banner-v1';
-function _voceBannerLeggi(){
-  try{ const x=JSON.parse(localStorage.getItem(VOCE_BANNER_LS)||'null');
-    if(!x||x.tk!==todayKey()||!x.testo){ if(x) localStorage.removeItem(VOCE_BANNER_LS); return null; }
-    return x; }catch(_){ return null; }
+let _voceBannerAnnulla=null;
+function _voceBannerCoda(){
+  try{
+    const x=JSON.parse(localStorage.getItem(VOCE_BANNER_LS)||'null');
+    const a=Array.isArray(x)?x:(x?[x]:[]);                  /* compatibile con Lab 23/24: prima c'era un solo oggetto */
+    return a.filter(v=>v&&v.tk===todayKey()&&v.testo).slice(0,4);
+  }catch(_){ return []; }
+}
+function _voceBannerSalva(a){
+  try{
+    const q=(a||[]).filter(v=>v&&v.tk===todayKey()&&v.testo).slice(0,4);
+    if(q.length) localStorage.setItem(VOCE_BANNER_LS,JSON.stringify(q));
+    else localStorage.removeItem(VOCE_BANNER_LS);
+  }catch(_){}
+}
+function _voceBannerLeggi(){ const q=_voceBannerCoda(); return q.length?q[0]:null; }
+function _voceBannerSegnaOsservatrice(x){
+  if(!x||x.tipo!=='osservatrice'||!x.ref) return;
+  try{
+    const n=(S.observerNotes||[]).find(v=>v&&v.id===x.ref);
+    if(n&&!n.vista){ n.vista=true; save(); try{ regCantiere('osservatrice',{msg:'letta nel banner'}); }catch(_){} }
+  }catch(_){}
 }
 function renderVoceBanner(x){
   const el=document.getElementById('voce-banner'); if(!el) return false;
+  try{ if(_voceBannerAnnulla){ _voceBannerAnnulla(); _voceBannerAnnulla=null; } }catch(_){}
   x=x||_voceBannerLeggi();
-  if(!x){ el.classList.add('hidden'); return false; }
+  if(!x){ el.classList.add('hidden'); el.classList.remove('dono','osservatrice'); return false; }
   const t=document.getElementById('voce-banner-txt'), tag=document.getElementById('voce-banner-tag');
   if(t) t.textContent=String(x.testo||'');
-  if(tag) tag.textContent=x.tipo==='dono'?'Trovato sul sentiero':'Una riga sul sentiero';
+  if(tag) tag.textContent=x.tipo==='dono'?'Trovato sul sentiero':(x.tipo==='osservatrice'?'L\u2019Osservatrice':'Una riga sul sentiero');
   el.classList.toggle('dono',x.tipo==='dono');
-  el.classList.remove('hidden'); return true;
+  el.classList.toggle('osservatrice',x.tipo==='osservatrice');
+  el.classList.remove('hidden');
+  /* Lab 25: l'osservazione non e "vista" perche e stata messa nel DOM. Deve
+     essere stata davvero davanti agli occhi, come il Lascito. Se resta dietro
+     la pagina Parla, il contatore non mente. */
+  if(x.tipo==='osservatrice'&&x.ref){
+    try{ _voceBannerAnnulla=quandoDavveroVisibile(el,1600,function(){ _voceBannerSegnaOsservatrice(x); }); }catch(_){}
+  }
+  return true;
 }
-function mostraVoceBanner(testo,tipo){
-  const x={tk:todayKey(),testo:String(testo||'').trim(),tipo:tipo==='dono'?'dono':'perla'};
+function mostraVoceBanner(testo,tipo,opt){
+  opt=opt||{};
+  const tp=tipo==='dono'?'dono':(tipo==='osservatrice'?'osservatrice':'perla');
+  const x={tk:todayKey(),testo:String(testo||'').trim(),tipo:tp};
+  if(opt.ref) x.ref=String(opt.ref).slice(0,64);
   if(!x.testo) return false;
-  try{ localStorage.setItem(VOCE_BANNER_LS,JSON.stringify(x)); }catch(_){}
-  return renderVoceBanner(x);
+  const q=_voceBannerCoda();
+  const dup=q.some(v=>(x.ref&&v.ref===x.ref)||(!x.ref&&v.tipo===x.tipo&&v.testo===x.testo));
+  if(!dup){ q.push(x); _voceBannerSalva(q); }
+  return renderVoceBanner();
 }
 function chiudiVoceBanner(){
-  try{ localStorage.removeItem(VOCE_BANNER_LS); }catch(_){}
-  const el=document.getElementById('voce-banner'); if(el) el.classList.add('hidden');
+  const q=_voceBannerCoda(); const x=q.shift()||null;
+  if(x) _voceBannerSegnaOsservatrice(x);                  /* una X esplicita conta come lettura/decisione */
+  _voceBannerSalva(q);
+  try{ if(_voceBannerAnnulla){ _voceBannerAnnulla(); _voceBannerAnnulla=null; } }catch(_){}
+  if(q.length) renderVoceBanner(q[0]);
+  else{ const el=document.getElementById('voce-banner'); if(el){ el.classList.add('hidden'); el.classList.remove('dono','osservatrice'); } }
 }
 
 /* ══ IL DONO — poche volte l'anno, vero caso: una riga trovata, mai guadagnata.

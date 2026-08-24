@@ -1,6 +1,6 @@
 # Sentiero — Frontend ↔ Gemini contract
 
-Build: `v60S.271.1-gemini-lab.24 · 2026-08-23`
+Build: `v60S.271.1-gemini-lab.25 · 2026-08-24`
 
 ## Regola
 
@@ -63,3 +63,12 @@ Il confine linguistico traduce prima del veto alcune etichette storiche univoche
 Il pre-Frutto non e piu una linea pulsante quasi vuota. Dice esplicitamente `CARICAMENTO`, specifica `il frutto di ieri` e rende visibile che un tocco entra subito nell'app. L'omaggio e solo nella grammatica visiva (grande serif dorato + scena di attesa), senza asset o copie da opere esterne.
 
 OLED conserva un leggero fascio luminoso; LCD usa lo stesso grafite del tema sottrattivo e rimuove il fascio.
+
+
+## Lab 25 — time is part of the contract
+
+A result is not correctly wired merely because it eventually reaches a DOM node. The physical morning recordings established a stronger invariant:
+
+`trigger -> visible in-flight state -> result on the same causal surface (or explicit user skip)`
+
+For the Fruit, a loading screen that closes before the result and a result that appears on the next launch is a wiring failure even when both backend and final renderer are individually correct. For opening Observer content, rendering a real sentence for 2.6 s is also a delivery failure even if the sentence is technically visible. Lab 25 adds regression tests for both classes.

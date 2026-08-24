@@ -38,6 +38,8 @@ node tests/rare_banner_contract.js
 node tests/front_ai_contract.js
 node tests/lab24_language_runtime_contract.js
 node tests/lab24_whisper_fruit_contract.js
+node tests/lab25_fruit_causality_contract.js
+node tests/lab25_opening_observer_contract.js
 python tests/asset_contract.py
 ```
 
@@ -141,3 +143,10 @@ Lab 9 aggiunge `background_ocr_contract.js`, `lcd_smooth_contract.js` e `read_on
 ### Lab 24
 
 - `lab24_whisper_fruit_contract.js`: Sussurro LCD explicitly matte/jade and faster to reveal; accessible status semantics; common-language repair/veto; Frutto pre-screen says CARICAMENTO and is explicitly skippable; LCD Fruit loading has no OLED spotlight; backups without a valid linguistic base reset the stale refresh clock.
+
+
+### Lab 25
+
+- `lab25_fruit_causality_contract.js`: regression from the two real 24/08 videos: Fruit generation starts during dawn, the loading threshold cannot auto-close at 6 s, explicit skip is sticky for the day, late results cannot reappear on next launch, and the loading pointer handler is detached before Share/Enter.
+
+- `lab25_opening_observer_contract.js`: the real Observer sentence seen in the 24/08 launch video is no longer a 2.6 s amber splash; it is queued in the persistent in-app banner, with truthful visibility/X read semantics and LCD-specific matte styling.

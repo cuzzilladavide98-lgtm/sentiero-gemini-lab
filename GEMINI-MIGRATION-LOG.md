@@ -626,3 +626,8 @@ Lab 21:
 - Il pacchetto del Sussurro usa `quasi vuota` al posto di `rara`; prompt e giuria impediscono il gergo analitico; una piccola riparazione locale salva frasi semanticamente buone prima del veto.
 - Il titolo scritto dalla persona non viene scambiato per gergo dell'app durante il veto finale.
 - Import backup: se `baseLing` e assente/invalidata, `baseLingQuando` viene azzerato; un vecchio tentativo non puo impedire alla nuova build di caricare la propria base linguistica.
+
+
+## 2026-08-24 — Lab 25 — causal morning front-end from physical video
+
+Two physical iPhone recordings exposed a front-end race that static/API tests could not: the 6-second Fruit loading threshold closed while `fruttoDiOggi()` kept running. The completed Fruit was persisted unseen and surfaced on the next launch. Lab 25 starts Fruit work during dawn, binds loading to real completion, makes explicit skip sticky for the day, and detaches the loading gesture before Fruit controls. The same recordings also showed a real Observer note being used as 2.6-second amber splash copy; it now goes to a persistent queued `L’Osservatrice` banner with truthful read semantics. See `VIDEO-OBSERVATIONS-2026-08-24.md`.
